@@ -35,3 +35,7 @@ The site is an installable web app (manifest, icons and an offline service worke
 - **Android (Chrome):** menu (⋮) → Install app (or Add to Home screen).
 
 It then opens full-screen with its own icon and works offline, except the Video tab, which needs a connection.
+
+## Where the chord shapes come from
+
+`src/shapes.js` holds shapes from two open chord lists (see `THIRD-PARTY.md`). Shapes with a wrong note or an impossible fingering were thrown out. Rare chords that are in neither list are worked out from their notes and marked "calculated" on the site. The easy F and the standard power chords were added by hand.

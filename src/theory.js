@@ -140,27 +140,18 @@ const A_SHAPES = {
   m7b5: [null,0,1,0,1,null], aug: [null,0,3,2,2,1],
 };
 const N = null;
-// Open-position shapes with hand-picked fingering.
-const OPEN = {
-  "C|maj": [[N,3,2,0,1,0],[0,3,2,0,1,0]], "G|maj": [[3,2,0,0,0,3],[3,2,0,0,0,4]],
-  "D|maj": [[N,N,0,2,3,2],[0,0,0,1,3,2]], "A|maj": [[N,0,2,2,2,0],[0,0,1,2,3,0]],
-  "E|maj": [[0,2,2,1,0,0],[0,2,3,1,0,0]], "A|min": [[N,0,2,2,1,0],[0,0,2,3,1,0]],
-  "E|min": [[0,2,2,0,0,0],[0,2,3,0,0,0]], "D|min": [[N,N,0,2,3,1],[0,0,0,2,3,1]],
-  "A|7": [[N,0,2,0,2,0],[0,0,2,0,3,0]], "B|7": [[N,2,1,2,0,2],[0,2,1,3,0,4]],
-  "C|7": [[N,3,2,3,1,0],[0,3,2,4,1,0]], "D|7": [[N,N,0,2,1,2],[0,0,0,2,1,3]],
-  "E|7": [[0,2,0,1,0,0],[0,2,0,1,0,0]], "G|7": [[3,2,0,0,0,1],[3,2,0,0,0,1]],
-  "C|maj7": [[N,3,2,0,0,0],[0,3,2,0,0,0]], "D|maj7": [[N,N,0,2,2,2],[0,0,0,1,2,3]],
-  "A|maj7": [[N,0,2,1,2,0],[0,0,2,1,3,0]], "G|maj7": [[3,2,0,0,0,2],[3,2,0,0,0,1]],
-  "F|maj7": [[N,N,3,2,1,0],[0,0,3,2,1,0]], "A|m7": [[N,0,2,0,1,0],[0,0,2,0,1,0]],
-  "E|m7": [[0,2,0,0,0,0],[0,2,0,0,0,0]], "D|m7": [[N,N,0,2,1,1],[0,0,0,2,1,1]],
-  "A|sus2": [[N,0,2,2,0,0],[0,0,1,2,0,0]], "A|sus4": [[N,0,2,2,3,0],[0,0,1,2,4,0]],
-  "D|sus2": [[N,N,0,2,3,0],[0,0,0,1,3,0]], "D|sus4": [[N,N,0,2,3,3],[0,0,0,1,2,3]],
-  "E|sus4": [[0,2,2,2,0,0],[0,2,3,4,0,0]], "C|add9": [[N,3,2,0,3,0],[0,3,2,0,4,0]],
-  "E|9": [[0,2,0,1,0,2],[0,2,0,1,0,3]], "E|m6": [[0,2,2,0,2,0],[0,2,3,0,4,0]],
-};
-const EASY_F = { frets: [N,N,3,2,1,1], fingers: [0,0,3,2,1,1], barre: { from: 4, to: 5, fret: 1 }, base: 1, label: "Easy version" };
-
-
+// Shapes that appear in published chord lists (src/shapes.js). Anything else is worked out below and marked "calculated".
+const PUB = typeof PUBLISHED !== "undefined" ? { chords: PUBLISHED, slash: PUBLISHED_SLASH } : (m => ({ chords: m.PUBLISHED, slash: m.PUBLISHED_SLASH }))(require("./shapes.js"));
+function readShape(code, root, typeId) {
+  const frets = [...code.slice(0, 6)].map(c => c === "x" ? null : parseInt(c, 36)), pressed = frets.filter(f => f > 0);
+  const fingers = code.length > 6 ? [...code.slice(6)].map(Number) : fingerFrets(frets).fingers;
+  const lo = pressed.length ? Math.min(...pressed) : 1, hi = pressed.length ? Math.max(...pressed) : 1, ones = fingers.map((f, i) => f === 1 ? i : -1).filter(i => i >= 0);
+  const barre = ones.length > 1 ? { from: ones[0], to: ones[ones.length - 1], fret: frets[ones[0]] } : null;
+  const is = (shapes, open) => { const sh = typeId && shapes[typeId], d = (pcOf(root) - open + 12) % 12; return sh && sh.every((f, i) => (f === null ? null : f + d) === frets[i]); };
+  const form = is(E_SHAPES, 4) ? "E shape, " : is(A_SHAPES, 9) ? "A shape, " : "";
+  const label = frets.includes(0) && hi <= 4 ? "Open" : (barre ? "Barre, " : form ? "Movable, " : "Shape, ") + form + "fret " + lo;
+  return { frets, fingers, barre, base: hi <= 4 ? 1 : lo, label };
+}
 // ---- Fingering solver ----
 // Given the frets for six strings (null = muted, 0 = open) it finds which finger goes where, or returns null
 // when no human hand can make the shape. Rules: four fingers; one finger sits on one fret only (but may lie flat
@@ -223,15 +214,6 @@ function fingerFrets(frets) {
   return { fingers, barre };
 }
 
-// The top four strings of an open D, slid up. Only used for Eb, where it is the low, easy version.
-const D_SHAPES = { maj: [N,N,0,2,3,2], min: [N,N,0,2,3,1], "7": [N,N,0,2,1,2], maj7: [N,N,0,2,2,2], m7: [N,N,0,2,1,1], sus2: [N,N,0,2,3,0], sus4: [N,N,0,2,3,3] };
-
-function movable(shape, fret, label) {
-  const frets = shape.map(r => r === null ? null : r + fret);
-  const fg = fingerFrets(frets);
-  if (!fg) return null;
-  return { frets, fingers: fg.fingers, barre: fg.barre, base: fret > 0 ? fret : 1, label };
-}
 function chordName(root, typeId, bass) { return root + TYPE[typeId].sym + (bass && pcOf(bass) !== pcOf(root) ? "/" + bass : ""); }
 // The name people actually use: C#m, not Dbm. Works for slash chords too.
 function niceRoot(root, typeId) { return bestRoot(root, TYPE[typeId].f); }
@@ -315,49 +297,28 @@ function generatedVoicings(root, typeId, bass) {
   return GEN_CACHE[key] = out;
 }
 
-const SLASH = {
-  "G|maj|B": [N,2,0,0,0,3], "G|maj|D": [N,N,0,0,0,3], "G|maj|F#": [2,N,0,0,0,3], "D|maj|F#": [2,0,0,2,3,2], "D|maj|A": [N,0,0,2,3,2], "D|maj|C": [N,3,0,2,3,2],
-  "C|maj|G": [3,3,2,0,1,0], "C|maj|E": [0,3,2,0,1,0], "C|maj|B": [N,2,2,0,1,0], "A|min|G": [3,0,2,2,1,0], "A|min|E": [0,0,2,2,1,0], "A|min|F#": [2,0,2,2,1,0],
-  "F|maj|C": [N,3,3,2,1,1], "F|maj|A": [N,0,3,2,1,1], "A|maj|E": [0,0,2,2,2,0], "A|maj|C#": [N,4,2,2,2,0], "E|maj|G#": [4,2,2,1,0,0], "E|maj|B": [N,2,2,1,0,0],
-  "E|min|B": [N,2,2,0,0,0], "D|min|C": [N,3,0,2,3,1], "D|min|F": [N,N,3,2,3,1], "D|min|A": [N,0,0,2,3,1], "B|min|A": [N,0,4,4,3,2],
-};
-function autoFinger(frets) {
-  const fg = fingerFrets(frets); if (!fg) return null;
-  const fretted = frets.filter(f => f > 0), minF = fretted.length ? Math.min(...fretted) : 1;
-  return { frets, fingers: fg.fingers, barre: fg.barre, base: 1, label: fg.barre ? "Barre, fret " + minF : "Open" };
-}
+const calculated = list => list.map(v => ({ ...v, calc: true }));
+// Guitar shapes often drop a note, usually the 5. Say which one, so the picture and the note list never disagree.
 function chordVoicings(root, typeId, bass) {
+  const tones = chordNotes(niceRoot(root, typeId), typeId);
+  return findVoicings(root, typeId, bass).map(v => {
+    const has = new Set(v.frets.map((f, i) => f === null ? -1 : (STD_PC[i] + f) % 12)), left = tones.filter(n => !has.has(n.pc)).map(n => n.name.length > 2 ? plainName(n.name) : n.name);
+    return left.length ? { ...v, label: v.label + ", leaves out " + left.join(" and ") } : v;
+  });
+}
+function findVoicings(root, typeId, bass) {
   root = ROOTS.find(r => pcOf(r) === pcOf(root));   // "Fb" and "E" are the same shapes
   if (bass && pcOf(bass) !== pcOf(root)) {
-    const key = Object.keys(SLASH).find(k => { const [r, ty, b] = k.split("|"); return ty === typeId && pcOf(r) === pcOf(root) && pcOf(b) === pcOf(bass); });
-    const gen = generatedVoicings(root, typeId, bass);
-    if (!key) return gen;
-    const first = autoFinger(SLASH[key]);
-    if (!first) return gen;
-    const k0 = first.frets.join(",");
-    return [first, ...gen.filter(v => v.frets.join(",") !== k0)].slice(0, 3);
+    const list = PUB.slash[root + "|" + typeId + "|" + ROOTS.find(r => pcOf(r) === pcOf(bass))];
+    return list ? list.split(" ").map(c => readShape(c, root)) : calculated(generatedVoicings(root, typeId, bass));
   }
-  const out = [], seen = new Set(), pc = pcOf(root);
-  const add = v => { const k = v.frets.join(","); if (!seen.has(k)) { seen.add(k); out.push(v); } };
-  const o = OPEN[root + "|" + typeId];
-  if (o) add({ frets: o[0], fingers: o[1], barre: null, base: 1, label: "Open" });
-  if (root === "F" && typeId === "maj") add(EASY_F);
-  const cands = [];
-  if (E_SHAPES[typeId]) cands.push(movable(E_SHAPES[typeId], (pc - 4 + 12) % 12, "E shape"));
-  if (typeId === "69") cands.push(movable([N,1,0,0,1,1], (pc - 9 + 12 - 1 + 12) % 12, "A shape"));
-  else if (A_SHAPES[typeId]) cands.push(movable(A_SHAPES[typeId], (pc - 9 + 12) % 12, "A shape"));
-  if (pc === 3 && D_SHAPES[typeId]) cands.push(movable(D_SHAPES[typeId], 1, "D shape"));
-  const low = v => Math.min(...v.frets.filter(f => f > 0));
-  // If the only movable shape is far up the neck, show an easier one near the nut first.
-  const found = cands.filter(Boolean);
-  if (!o && found.length && Math.min(...found.map(low)) >= 6) generatedVoicings(root, typeId).filter(v => low(v) <= 4).slice(0, 2).forEach(add);
-  cands.filter(Boolean).sort((a, b) => a.base - b.base).forEach(v => {
-    if (v.base === 1 && !v.barre && v.frets.every(f => f === null || f <= 4) && v.frets.some(f => f === 0)) v.label = "Open";
-    else v.label = (v.barre ? "Barre" : "Movable") + ", " + v.label + ", fret " + (v.base);
-    if (out.length < 4) add(v);
+  const list = PUB.chords[root + "|" + typeId];
+  if (!list) return calculated(generatedVoicings(root, typeId));
+  return list.split(" ").map(c => {
+    const v = readShape(c, root, typeId);
+    if (root === "F" && typeId === "maj" && c.startsWith("xx3211")) v.label = "Easy version";
+    return v;
   });
-  if (out.length < 3) generatedVoicings(root, typeId).forEach(v => { if (out.length < 3) add(v); });
-  return out;
 }
 
 // ---- Scales ----
@@ -529,4 +490,4 @@ function parseChordText(text) {
   if (bass && pcOf(bass) === pcOf(root.root)) bass = "";
   return { root: root.root, type, bass };
 }
-if (typeof module !== "undefined") module.exports = { bestRoot, niceRoot, niceName, plainName, PROGRESSIONS, parseChordText, pcOf, spell, CHORD_TYPES, TYPE, ROOTS, chordVoicings, chordNotes, chordName, bassOptions, pentaBoxes, scaleNotes, SCALES, keyChords, TUNINGS, openFreq, STD_PC };
+if (typeof module !== "undefined") module.exports = { fingerFrets, bestRoot, niceRoot, niceName, plainName, PROGRESSIONS, parseChordText, pcOf, spell, CHORD_TYPES, TYPE, ROOTS, chordVoicings, chordNotes, chordName, bassOptions, pentaBoxes, scaleNotes, SCALES, keyChords, TUNINGS, openFreq, STD_PC };

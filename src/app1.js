@@ -25,23 +25,23 @@ function chordSVG(v, opts = {}) {
     ? `<line class="nut" x1="${left - 1}" y1="${top}" x2="${left + gap * 5 + 1}" y2="${top}"/>`
     : `<line class="grid-line" x1="${left}" y1="${top}" x2="${left + gap * 5}" y2="${top}"/>`;
   for (let r = 0; r < rows; r++) s += `<text class="fret-no" x="${left - 11}" y="${top + fh * r + fh / 2 + 3}" text-anchor="middle">${base + r}</text>`;
-  if (v.barre) {
-    const a = x(v.barre.from), b = x(v.barre.to), y = top + fh * (v.barre.fret - base) + fh / 2;
-    s += `<rect class="bar" x="${Math.min(a, b) - 8}" y="${y - 8}" width="${Math.abs(b - a) + 16}" height="16" rx="8"/>`;
-  }
+  // A finger that presses more than one string is drawn as a bar, whichever finger it is.
+  const bars = [1, 2, 3, 4].map(n => v.fingers.map((f, i) => f === n && v.frets[i] > 0 ? i : -1).filter(i => i >= 0)).filter(b => b.length > 1);
+  bars.forEach(b => {
+    const p = x(b[0]), q = x(b[b.length - 1]), y = top + fh * (v.frets[b[0]] - base) + fh / 2;
+    s += `<rect class="bar" x="${Math.min(p, q) - 8}" y="${y - 8}" width="${Math.abs(q - p) + 16}" height="16" rx="8"/>`;
+  });
   v.frets.forEach((f, i) => {
-    if (f === null) s += `<text class="mark" x="${x(i)}" y="${top - 9}" text-anchor="middle">x</text>`;
-    else if (f === 0) s += `<text class="mark" x="${x(i)}" y="${top - 9}" text-anchor="middle">o</text>`;
-    else {
-      const y = top + fh * (f - base) + fh / 2;
-      const onBarre = v.barre && f === v.barre.fret && v.fingers[i] === 1 && i >= v.barre.from && i <= v.barre.to;
-      if (!onBarre) s += `<circle class="dot" cx="${x(i)}" cy="${y}" r="8"/>`;
-      if (v.fingers[i] && (!onBarre || i === v.barre.from || i === v.barre.to)) s += `<text class="fnum" x="${x(i)}" y="${y + 4}" text-anchor="middle">${v.fingers[i]}</text>`;
-    }
+    if (f === null || f === 0) { s += `<text class="mark" x="${x(i)}" y="${top - 9}" text-anchor="middle">${f === null ? "x" : "o"}</text>`; return; }
+    const y = top + fh * (f - base) + fh / 2, bar = bars.find(b => b.includes(i));
+    if (!bar) s += `<circle class="dot" cx="${x(i)}" cy="${y}" r="8"/>`;
+    if (v.fingers[i] && (!bar || i === bar[0] || i === bar[bar.length - 1])) s += `<text class="fnum" x="${x(i)}" y="${y + 4}" text-anchor="middle">${v.fingers[i]}</text>`;
   });
   if (names) STRING_LETTERS.forEach((n, i) => { s += `<text class="sname" x="${x(i)}" y="${top + fh * rows + 15}" text-anchor="middle">${n}</text>`; });
   return s + `</svg>`;
 }
+const shapeLabel = v => v.label + (v.calc ? " (calculated)" : "");
+const CALC_NOTE = `<p class="muted calc-note"><b>Calculated:</b> this rare chord is not in the published chord lists this site uses, so the shape was worked out from its notes. The notes are right and it can be fingered, but you may see a different shape elsewhere.</p>`;
 const STRING_LETTERS = ["E","A","D","G","B","e"];
 
 // ---- Chord finder ----
@@ -63,7 +63,7 @@ function renderFinder() {
   $("res-name").textContent = name;
   $("res-type").textContent = nr + " " + TYPE[cType].name.toLowerCase() + (cBass ? ", with " + cBass + " as the lowest note" : "") + (other ? ", also written " + chordName(other, cType) : "");
   $("res-notes").textContent = chordNotes(nr, cType).map(n => noteHint(n.name)).join(" ") + (cBass && !chordNotes(nr, cType).some(n => n.pc === pcOf(cBass)) ? " + " + cBass + " in the bass" : "");
-  $("voicings").innerHTML = !vs.length ? `<p class="muted">No playable shape found for this one within a four-fret reach.</p>` : vs.map(v => `<div class="voicing">${chordSVG(v, { label: name })}<span class="vlabel">${esc(v.label)}</span></div>`).join("");
+  $("voicings").innerHTML = !vs.length ? `<p class="muted">No playable shape found for this one within a four-fret reach.</p>` : vs.map(v => `<div class="voicing">${chordSVG(v, { label: name })}<span class="vlabel">${esc(shapeLabel(v))}</span></div>`).join("") + (vs[0].calc ? CALC_NOTE : "");
   $("all-h").textContent = "Every chord on " + bothNames(cRoot);
   let lastG = "";
   $("library").innerHTML = CHORD_TYPES.map(t => {

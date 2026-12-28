@@ -71,7 +71,7 @@ function detail(r,id){
   const s=isS(id),t=title(r,id),f=F(id),p=path(id),why=WHY[id]||(s?SCALE_NOTES[id.slice(2)]:"");
   const vs=s?[]:chordVoicings(r,id);
   return `<div class="det-txt"><h3>${t}</h3><p class="eq">${f.join(" ")} = ${f.map(l=>nm(spell(best(r,id),l))).join(" ")}</p>${why?`<p>${why}</p>`:""}</div>
-    ${s?"":`<h4>Strum it: the chord</h4><div class="det-shapes">${vs.map((v,i)=>`<figure>${chordSVG(v,{label:t+", "+v.label})}<figcaption>${vs.length>1?i+1+". ":""}${esc(v.label)}</figcaption></figure>`).join("")}</div>`}
+    ${s?"":`<h4>Strum it: the chord</h4><div class="det-shapes">${vs.map((v,i)=>`<figure>${chordSVG(v,{label:t+", "+v.label})}<figcaption>${vs.length>1?i+1+". ":""}${esc(shapeLabel(v))}</figcaption></figure>`).join("")}</div>${vs[0]&&vs[0].calc?CALC_NOTE:""}`}
     <h4>${s?"Play it: one note at a time":"Pick it: the arpeggio"}</h4>${s?"":`<p class="muted">The same notes, one at a time instead of together. You can also hold a shape above and pick its strings one by one.</p>`}
     <div class="det-arp"><figure>${pathSVG(p)}</figure><div><pre class="pt-tab">${pathTab(p)}</pre><p class="muted">${p.got.map(g=>g.l).join(" → ")}. Start on the ${["thick E","A"][p.got[0].s]} string, ${p.got[0].f?"fret "+p.got[0].f:"open"}, then come back down the same way. In this picture the numbers are steps of the ${s?"scale":"chord"}, not fingers.</p></div></div>
     <div class="det-btns">${s?"":`<button type="button" class="btn small" data-hear="${id}" data-how="chord">Hear the chord</button>`}<button type="button" class="btn small" data-hear="${id}" data-how="one">Hear ${s?"the scale":"the arpeggio"}</button><button type="button" class="btn small ghost" data-neck="${id}">Its notes on the whole neck</button></div>`;

@@ -690,3 +690,5 @@ button.kc:hover, button.pc:hover, button.kc:focus-visible, button.pc:focus-visib
 .det h4{font:700 .95rem var(--body);margin:6px 0 0;padding-top:10px;border-top:1px solid var(--line)}
 .det-arp{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}.det-arp figure{margin:0}.det-arp svg.chord{width:100%;max-width:150px}.det-arp .pt-tab{user-select:text;-webkit-user-select:text}
 @media(max-width:620px){.det-arp{grid-template-columns:minmax(0,1fr)}}
+
+.calc-note { flex-basis: 100%; grid-column: 1 / -1; font-size: .88rem; max-width: 62ch; }
