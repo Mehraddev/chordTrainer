@@ -692,3 +692,13 @@ button.kc:hover, button.pc:hover, button.kc:focus-visible, button.pc:focus-visib
 @media(max-width:620px){.det-arp{grid-template-columns:minmax(0,1fr)}}
 
 .calc-note { flex-basis: 100%; grid-column: 1 / -1; font-size: .88rem; max-width: 62ch; }
+
+/* one note from a slider row */
+.cov i.h.one-note{box-shadow:inset 0 0 0 4px #F07A1F;background:rgba(240,122,31,.28)}
+.note-picks{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.note-picks span{font-weight:700;font-size:.92rem}
+.note-box{border:2px solid var(--accent);border-radius:12px;padding:12px 14px;display:grid;gap:8px;min-width:0}
+.note-box h4:first-child{border-top:0;padding-top:0;margin-top:0}.note-box figure>b{font:800 1.15rem var(--display)}
+.note-neck{display:block;width:100%;max-width:640px;height:auto}
+.note-neck .ln{stroke:var(--muted);stroke-width:1.2;opacity:.6}.note-neck .nt{stroke:var(--ink);stroke-width:5}
+.note-neck circle{fill:var(--accent)}.note-neck text{font:600 12px var(--mono);fill:var(--muted);text-anchor:middle}.note-neck text.on{fill:var(--on-accent);font-weight:700;font-size:11px}
+@media(max-width:620px){.note-box{padding:10px}}
