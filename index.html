@@ -585,6 +585,59 @@ svg.chord .fnum.cur { fill: var(--on-accent); }
 .brand-logo { width: 28px; height: 28px; border-radius: 7px; flex: none; }
 @media (max-width: 480px) { .brand-logo { display: none; } }
 
+/* music slide rule */
+.sr-eli5 p { margin: 0 0 8px; }
+.sr-how { padding-left: 22px; display: grid; gap: 6px; margin: 8px 0 0; }
+.sr-controls { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: end; margin: 14px 0; }
+.sr-controls label:not(.check) { display: grid; gap: 4px; font-size: .85rem; }
+.sr-rule-wrap { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.sr-arrow { padding: 10px 12px; min-width: 44px; }
+.sr-rule { --cw: 20px; position: relative; min-width: 0; overflow: hidden; user-select: none; touch-action: pan-y; cursor: grab; border-radius: 14px; background: #2B2118; padding: 8px 0; box-shadow: inset 0 0 0 2px #4A3727; outline-offset: 3px; }
+.sr-rule:active { cursor: grabbing; }
+.sr-top, .sr-bottom, .sr-frame { display: grid; grid-template-columns: repeat(13, var(--cw)); }
+.sr-slot { text-align: center; font: 700 .72rem var(--mono); color: #C9A988; min-height: 1.3em; white-space: nowrap; overflow: hidden; }
+.sr-slot.on { color: #F3D9BC; }
+.sr-bottom .sr-slot { font-size: .66rem; }
+.sr-track { position: relative; height: 54px; overflow: hidden; margin: 4px 0; }
+.sr-strip { position: absolute; left: 0; top: 0; height: 100%; display: flex; transition: transform .25s ease; background: linear-gradient(#F7EFE3, #EADCC7); }
+.sr-cell { width: var(--cw); flex: none; display: grid; place-items: center; font: 800 1.05rem var(--display); color: #2A1A0C; border-right: 1px dashed rgba(42,26,12,.18); }
+.sr-cell.root { color: #A2440E; }
+.sr-frame { position: absolute; inset: 0; pointer-events: none; }
+.sr-hole { background: #3A2B1E; border-right: 1px solid #2B2118; box-shadow: inset 0 2px 4px rgba(0,0,0,.35); }
+.sr-hole.open { background: transparent; box-shadow: inset 0 0 0 3px #3A2B1E, inset 0 0 0 5px #D9A066; border-radius: 6px; }
+.sr-hole.open.home { box-shadow: inset 0 0 0 3px #3A2B1E, inset 0 0 0 6px #F07A1F; }
+.sr-hint { font-size: .85rem; margin: 8px 0 4px; }
+.sr-key-line { font-size: 1.02rem; margin: 6px 0 14px; }
+.sr-cards { display: grid; gap: 14px; }
+.sr-card .pt-chips { margin: 8px 0 12px; }
+.sr-chordrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.sr-chord { display: grid; gap: 2px; justify-items: center; min-width: 64px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); cursor: pointer; font: inherit; }
+.sr-chord small { font: 700 .75rem var(--mono); color: var(--muted); }
+.sr-chord b { font-size: 1.05rem; }
+.sr-chord:hover, .sr-chord:focus-visible { border-color: var(--accent); }
+.sr-chord.dim { opacity: .7; }
+.sr-prog { display: grid; gap: 4px; padding: 10px 0; border-top: 1px solid var(--line); }
+.sr-prog:first-child { border-top: 0; }
+.sr-prog-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.sr-pchip { display: grid; justify-items: center; min-width: 54px; padding: 4px 8px; border-radius: 8px; background: var(--accent-soft); }
+.sr-pchip small { font: 700 .7rem var(--mono); color: var(--muted); }
+.sr-arp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+.sr-arp { display: grid; gap: 2px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+.sr-arp span { font: 600 .95rem var(--mono); }
+.sr-mode { display: grid; gap: 2px; padding: 8px 0; border-top: 1px solid var(--line); }
+.sr-mode.here b { color: var(--accent); }
+.sr-mode .mono { font-family: var(--mono); }
+@media (min-width: 900px) { .sr-cards { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .sr-cell { font-size: .9rem; } .sr-slot { font-size: .6rem; } .sr-bottom .sr-slot { font-size: .55rem; } .sr-arrow { min-width: 38px; padding: 8px; } }
+@media (max-width: 600px) {
+  .sr-rule-wrap { grid-template-columns: 1fr 1fr; grid-template-areas: "rule rule" "l r"; }
+  .sr-rule { grid-area: rule; }
+  #sr-left { grid-area: l; } #sr-right { grid-area: r; }
+  .sr-hole.open { box-shadow: inset 0 0 0 1px #3A2B1E, inset 0 0 0 3px #D9A066; border-radius: 4px; }
+  .sr-hole.open.home { box-shadow: inset 0 0 0 1px #3A2B1E, inset 0 0 0 3px #F07A1F; }
+  .sr-cell { font-size: .95rem; }
+}
+
 body { margin: 0; }
 </style>
 </head>
@@ -594,7 +647,7 @@ body { margin: 0; }
   <div class="wrap">
     <a class="brand" id="home-link" href="#chords" aria-label="chordTrainer home"><img class="brand-logo" src="icons/logo.svg" alt="" width="28" height="28">chord<span>Trainer</span></a>
     <nav class="jump" aria-label="Sections">
-      <a href="#chords">Chords</a><a href="#mine">My chords</a><a href="#exercises">Exercises</a><a href="#drills">Drills</a><a href="#pentatonics">Pentatonics</a><a href="#fretboard">Fretboard</a><a href="#keys">Keys</a><a href="#practice">Trainer</a><a href="#strumming">Strumming</a><a href="#songs">Songs</a><a href="#video">Video</a><a href="#reference">Tuning</a>
+      <a href="#chords">Chords</a><a href="#mine">My chords</a><a href="#exercises">Exercises</a><a href="#drills">Drills</a><a href="#pentatonics">Pentatonics</a><a href="#fretboard">Fretboard</a><a href="#keys">Keys</a><a href="#sliderule">Slide rule</a><a href="#practice">Trainer</a><a href="#strumming">Strumming</a><a href="#songs">Songs</a><a href="#video">Video</a><a href="#reference">Tuning</a>
     </nav>
     <div class="hand" role="group" aria-label="Which hand do you play with">
       <button id="hand-left" type="button" data-hand="left">Left<span class="hh">-handed</span></button>
@@ -894,6 +947,77 @@ body { margin: 0; }
       <div class="fb-info">
         <div class="notechips" id="fb-chips"></div>
         <p id="fb-note" class="muted"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="sliderule" aria-labelledby="sr-h">
+    <h2 id="sr-h">Music slide rule</h2>
+    <p class="lede">One tool that shows you the scale, the chords, the progressions, the arpeggios and the modes of any key. Slide the notes, and everything changes key together.</p>
+
+    <div class="panel sr-eli5">
+      <h3 class="sub-h">How it works, like you're 5</h3>
+      <p>Music has only <b>12 notes</b>. They go round and round like the numbers on a clock: after B comes C again.</p>
+      <p>The long strip of notes is like a <b>train</b>. On top of it sits a <b>card with holes</b> cut in it. You can only see the notes that are under a hole. Those are the notes of your scale.</p>
+      <p>The holes never move. Only the train moves. So <b>every key uses exactly the same holes</b>. That's the big secret of music theory: it's the same pattern, just slid to a new starting note.</p>
+      <ol class="sr-how">
+        <li><b>Pick a card.</b> Major is the happy one. Start with that.</li>
+        <li><b>Slide the train</b> with the arrows (or drag it) until your song's key sits in the hole marked <b>1</b>.</li>
+        <li><b>Read the holes.</b> The notes are your scale. The word under each hole is the chord that lives there.</li>
+        <li><b>Scroll down</b> to see the chords to play, ready-made progressions, arpeggios and modes, all in your key.</li>
+      </ol>
+    </div>
+
+    <div class="panel sr-controls">
+      <label for="sr-frame">Card (which holes)
+        <select id="sr-frame">
+          <option value="major">Major scale (happy)</option>
+          <option value="minor">Minor scale (sad)</option>
+          <option value="majpent">Major pentatonic (5 holes)</option>
+          <option value="minpent">Minor pentatonic (5 holes)</option>
+        </select></label>
+      <label for="sr-key">Key (note in hole 1) <select id="sr-key"></select></label>
+      <label class="check" for="sr-sev"><input type="checkbox" id="sr-sev"> Show 7th chords</label>
+    </div>
+
+    <div class="sr-rule-wrap">
+      <button class="btn sr-arrow" id="sr-left" type="button" aria-label="Slide the notes left (key goes up)">&#9664;</button>
+      <div class="sr-rule" id="sr-rule" tabindex="0" role="slider" aria-label="Music slide rule. Use left and right arrow keys to change key." aria-valuemin="0" aria-valuemax="11">
+        <div class="sr-top" id="sr-top"></div>
+        <div class="sr-track"><div class="sr-strip" id="sr-strip"></div><div class="sr-frame" id="sr-frame-holes"></div></div>
+        <div class="sr-bottom" id="sr-bottom"></div>
+      </div>
+      <button class="btn sr-arrow" id="sr-right" type="button" aria-label="Slide the notes right (key goes down)">&#9654;</button>
+    </div>
+    <p class="muted sr-hint">Top row: the hole's number (its step in the scale). Middle: the note you can see. Bottom: the chord that lives on that note.</p>
+    <p class="sr-key-line" id="sr-key-line" aria-live="polite"></p>
+
+    <div class="sr-cards">
+      <div class="panel sr-card">
+        <h3 class="sub-h">1. The scale</h3>
+        <p class="muted">The notes in the holes, in order. These notes always sound good together in this key.</p>
+        <div class="pt-chips" id="sr-scale"></div>
+        <button class="btn small ghost" id="sr-neck" type="button">Show this scale on the fretboard</button>
+      </div>
+      <div class="panel sr-card">
+        <h3 class="sub-h">2. The chords in this key</h3>
+        <p class="muted" id="sr-chords-note">Every hole has its own chord. Big Roman numerals (I, IV, V) are major chords. Small ones (ii, iii, vi) are minor. A little circle (vii&deg;) is diminished, a tense chord you can skip for now. Tap a chord to see how to play it.</p>
+        <div class="sr-chordrow" id="sr-chords"></div>
+      </div>
+      <div class="panel sr-card">
+        <h3 class="sub-h">3. Progressions</h3>
+        <p class="muted">A progression is a list of hole numbers. Because the holes never move, the same numbers work in every key. Slide the train and they change key by themselves.</p>
+        <div id="sr-progs"></div>
+      </div>
+      <div class="panel sr-card">
+        <h3 class="sub-h">4. Arpeggios</h3>
+        <p class="muted">An arpeggio is a chord played one note at a time. To build one, start on a hole and take <b>every other hole</b>: 1, skip, 3, skip, 5. That gives you the three notes of the chord.</p>
+        <div id="sr-arps"></div>
+      </div>
+      <div class="panel sr-card">
+        <h3 class="sub-h">5. Modes</h3>
+        <p class="muted" id="sr-modes-note">A mode uses the same notes, but you start counting from a different hole. Starting somewhere new makes a different note feel like home, so the same notes get a new mood. Hole 6 is special: starting there gives you the minor key that shares these notes.</p>
+        <div id="sr-modes"></div>
       </div>
     </div>
   </section>
@@ -2735,6 +2859,165 @@ try {
   const m = localStorage.getItem("ct-vmirror"); $("vid-mirror").checked = m === null ? hand === "left" : m === "1";
   const u = localStorage.getItem("ct-vurl"); if (u) $("vid-url").value = u;
 } catch (e) {}
+
+// ---- Music slide rule ----
+const SR_FRAMES = {
+  major:   { f: ["1","2","3","4","5","6","7"], parent: "major", name: "major" },
+  minor:   { f: ["1","2","b3","4","5","b6","b7"], parent: "minor", name: "minor" },
+  majpent: { f: ["1","2","3","5","6"], parent: "major", name: "major pentatonic" },
+  minpent: { f: ["1","b3","4","5","b7"], parent: "minor", name: "minor pentatonic" },
+};
+const SR_PARENT = { major: ["1","2","3","4","5","6","7"], minor: ["1","2","b3","4","5","b6","b7"] };
+const SR_ROMAN = ["I","II","III","IV","V","VI","VII"];
+const SR_FLAT_KEYS = { major: ["F","Bb","Eb","Ab","Db"], minor: ["D","G","C","F","Bb","Eb"] };
+const SR_SHARP = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"], SR_FLAT = ["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
+const SR_PROGS = {
+  major: [["I","IV","V","I","The three-chord song: thousands of folk, rock and country songs."],
+          ["I","V","vi","IV","The pop loop. Hundreds of hits use it."],
+          ["vi","IV","I","V","The same loop starting on the sad chord."],
+          ["I","vi","IV","V","The 1950s doo-wop sound."],
+          ["ii","V","I","The jazz move: tension, more tension, home."]],
+  minor: [["i","iv","v","i","The basic minor key loop."],
+          ["i","VI","III","VII","A big, dramatic minor loop used in lots of rock and pop."],
+          ["i","VII","VI","VII","A rocky minor loop."],
+          ["i","iv","VII","III","A smooth minor loop."]],
+};
+const SR_MODES = [
+  ["Ionian", "the normal major scale. Happy and bright."],
+  ["Dorian", "minor, but with a hopeful lift. Funk, soul and some rock."],
+  ["Phrygian", "dark, with a Spanish or metal feel."],
+  ["Lydian", "dreamy and floating. Film music loves it."],
+  ["Mixolydian", "major but bluesy and rocky."],
+  ["Aeolian", "the normal minor scale. Sad."],
+  ["Locrian", "very unstable. Rarely used. Fine to skip."],
+];
+let srKey = "C", srFrame = "major", srPos = 0;
+try { const s = JSON.parse(localStorage.getItem("ct-sr") || "{}"); if (ROOTS.includes(s.key)) srKey = s.key; if (SR_FRAMES[s.frame]) srFrame = s.frame; } catch (e) {}
+srPos = pcOf(srKey);
+$("sr-key").innerHTML = ROOTS.map(r => `<option value="${r}">${r}${ROOT_ALT[r] ? " (" + ROOT_ALT[r] + ")" : ""}</option>`).join("");
+$("sr-frame").value = srFrame; $("sr-key").value = srKey;
+
+function srTriad(root, parentF, i, sev) {
+  const rp = pcOf(root), pcs = [0, 2, 4, 6].map(k => (rp + parseLabel(parentF[(i + k) % 7]).semis) % 12);
+  const iv = pcs.map(p => (p - pcs[0] + 12) % 12), q = iv[1] + "," + iv[2] + (sev ? "," + iv[3] : "");
+  const map = { "4,7": "maj", "3,7": "min", "3,6": "dim", "4,8": "aug", "4,7,11": "maj7", "4,7,10": "7", "3,7,10": "m7", "3,6,10": "m7b5", "3,7,11": "mmaj7", "4,8,11": "maj7#5" };
+  const type = map[q] || "maj";
+  const name = spell(root, parentF[i]);
+  const notes = [0, 2, 4].concat(sev ? [6] : []).map(k => spell(root, parentF[(i + k) % 7]));
+  const minorish = /^(min|dim|m7|m7b5|mmaj7)$/.test(type);
+  let rn = SR_ROMAN[i]; if (minorish) rn = rn.toLowerCase();
+  if (type === "dim") rn += "°"; if (type === "m7b5") rn += "ø"; if (type === "aug") rn += "+";
+  return { name, type, label: name + TYPE[type].sym, rn: rn + (sev ? (type === "maj7" ? "maj7" : type === "7" ? "7" : /m7|m7b5|mmaj7/.test(type) ? "7" : "") : ""), notes, deg: parentF[i] };
+}
+function srNameFor(pc, keyRoot, parent) {
+  const flats = (SR_FLAT_KEYS[parent] || []).includes(keyRoot) || keyRoot.length > 1 && keyRoot[1] === "b";
+  return (flats ? SR_FLAT : SR_SHARP)[pc];
+}
+function srCells() { return Math.max(9, Math.min(13, Math.floor(($("sr-rule").clientWidth || 600) / 44))); }
+function renderSlideRule(animate = true) {
+  const fr = SR_FRAMES[srFrame], parentF = SR_PARENT[fr.parent], sev = $("sr-sev").checked, root = srKey;
+  const rp = pcOf(root), holes = new Map(fr.f.map(l => [parseLabel(l).semis % 12, l]));
+  const chords = parentF.map((_, i) => srTriad(root, parentF, i, sev));
+  const chordAt = new Map(parentF.map((l, i) => [parseLabel(l).semis % 12, chords[i]]));
+  const W = $("sr-rule").clientWidth || 600, cw = W / 13;
+  $("sr-rule").style.setProperty("--cw", cw + "px");
+  // strip: 3 octaves of notes so it can slide; cell n shows pitch (n) % 12
+  const strip = $("sr-strip");
+  if (!strip.children.length) strip.innerHTML = Array.from({ length: 48 }, (_, n) => `<span class="sr-cell" data-pc="${n % 12}"></span>`).join("");
+  [...strip.children].forEach(c => {
+    const pc = +c.dataset.pc, d = (pc - rp + 12) % 12;
+    c.textContent = holes.has(d) ? spell(root, holes.get(d)) : srNameFor(pc, root, fr.parent);
+    c.classList.toggle("root", d === 0);
+  });
+  // position: slot 0 of the frame shows pitch srPos; strip cell index = 12 + srPos so we can slide both ways
+  strip.style.transition = animate ? "" : "none";
+  strip.style.transform = `translateX(${-(12 + srPos) * cw}px)`;
+  // the card with holes: 13 slots (1 octave + the top note again)
+  let top = "", mid = "", bot = "";
+  for (let s = 0; s < 13; s++) {
+    const d = s % 12, open = holes.has(d), l = holes.get(d), ch = chordAt.get(d);
+    top += `<span class="sr-slot${open ? " on" : ""}">${open ? (s === 12 ? "1" : esc(l)) : ""}</span>`;
+    mid += `<span class="sr-hole${open ? " open" : ""}${open && d === 0 ? " home" : ""}"></span>`;
+    bot += `<span class="sr-slot${open && ch ? " on" : ""}">${open && ch && s < 12 ? esc(ch.label) : open && s === 12 ? esc(chords[0].label) : ""}</span>`;
+  }
+  $("sr-top").innerHTML = top; $("sr-frame-holes").innerHTML = mid; $("sr-bottom").innerHTML = bot;
+  $("sr-rule").setAttribute("aria-valuenow", rp); $("sr-rule").setAttribute("aria-valuetext", `${root} ${fr.name}`);
+  const scaleNames = fr.f.map(l => spell(root, l));
+  // relative key line
+  const rel = fr.parent === "major" ? `${spell(root, "6")} minor` : `${spell(root, "b3")} major`;
+  $("sr-key-line").innerHTML = `<b>${esc(root)} ${fr.name}</b>: ${scaleNames.map(esc).join(" · ")}. It shares its notes with <b>${esc(rel)}</b>${fr.f.length === 5 ? " (5 of them)" : ""}.`;
+  $("sr-scale").innerHTML = fr.f.map((l, i) => `<span class="nchip${i === 0 ? " root" : ""}">${esc(scaleNames[i])}<small>${esc(l)}</small></span>`).join("");
+  // chords
+  $("sr-chords-note").firstChild.textContent = fr.f.length === 5
+    ? `A pentatonic card has only 5 holes, so it borrows its chords from the full ${fr.parent} scale. Your pentatonic notes sound good over all of these. `
+    : "Every hole has its own chord. ";
+  $("sr-chords").innerHTML = chords.map(c => `<button type="button" class="sr-chord${/dim|m7b5/.test(c.type) ? " dim" : ""}" data-chord="${esc(c.label)}"><small>${esc(c.rn)}</small><b>${esc(c.label)}</b></button>`).join("");
+  // progressions
+  const byRn = {}; chords.forEach(c => { byRn[c.rn.replace(/maj7|7$/, "")] = c; });
+  $("sr-progs").innerHTML = SR_PROGS[fr.parent].map(p => {
+    const rns = p.slice(0, -1), note = p[p.length - 1];
+    return `<div class="sr-prog"><div class="sr-prog-row">${rns.map(r => { const c = byRn[r]; return `<span class="sr-pchip"><small>${r}</small><b>${c ? esc(c.label) : "?"}</b></span>`; }).join("")}</div><span class="muted">${esc(note)}</span></div>`;
+  }).join("");
+  // arpeggios
+  $("sr-arps").innerHTML = `<div class="sr-arp-grid">` + chords.map(c => `<div class="sr-arp"><b>${esc(c.label)}</b><span>${c.notes.map(esc).join(" – ")}</span><small class="muted">holes ${[0, 2, 4, 6].slice(0, c.notes.length).map(k => (parentF.indexOf(c.deg) + k) % 7 + 1).join(", ")}</small></div>`).join("") + `</div>`;
+  // modes (from the major parent)
+  const majRoot = fr.parent === "major" ? root : spell(root, "b3"), majF = SR_PARENT.major;
+  $("sr-modes").innerHTML = SR_MODES.map((m, i) => {
+    const start = spell(majRoot, majF[i]), notes = [0, 1, 2, 3, 4, 5, 6].map(k => spell(majRoot, majF[(i + k) % 7]));
+    const here = (fr.parent === "major" && i === 0) || (fr.parent === "minor" && i === 5);
+    return `<div class="sr-mode${here ? " here" : ""}"><b>Start on hole ${i + 1}: ${esc(start)} ${m[0]}</b><span class="mono">${notes.map(esc).join(" ")}</span><span class="muted">${esc(m[1])}${here ? " (this is the card you're using)" : ""}</span></div>`;
+  }).join("");
+  try { localStorage.setItem("ct-sr", JSON.stringify({ key: srKey, frame: srFrame })); } catch (e) {}
+}
+function srSetPos(p, animate = true) {
+  // keep the strip within its 3 octaves by wrapping without animation
+  srPos = ((p % 12) + 12) % 12;
+  const pref = ROOTS.find(r => pcOf(r) === srPos);
+  srKey = pref; $("sr-key").value = srKey;
+  if (animate && Math.abs(p - srPosRaw) === 1) {
+    // animate the one-step slide, then snap back into range
+    const cw = $("sr-rule").clientWidth / 13, strip = $("sr-strip");
+    strip.style.transition = ""; strip.style.transform = `translateX(${-(12 + p) * cw}px)`;
+    srPosRaw = p; setTimeout(() => { srPosRaw = srPos; renderSlideRule(false); }, 260);
+    return;
+  }
+  srPosRaw = srPos; renderSlideRule(false);
+}
+let srPosRaw = srPos;
+$("sr-left").addEventListener("click", () => srSetPos(srPosRaw + 1));
+$("sr-right").addEventListener("click", () => srSetPos(srPosRaw - 1));
+$("sr-key").addEventListener("change", e => { srSetPos(pcOf(e.target.value), false); srKey = e.target.value; $("sr-key").value = srKey; renderSlideRule(false); });
+$("sr-frame").addEventListener("change", e => { srFrame = e.target.value; renderSlideRule(false); });
+$("sr-sev").addEventListener("change", () => renderSlideRule(false));
+$("sr-rule").addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") { e.preventDefault(); srSetPos(srPosRaw + 1); }
+  if (e.key === "ArrowRight") { e.preventDefault(); srSetPos(srPosRaw - 1); }
+});
+// drag the train
+(() => {
+  let x0 = null, p0 = 0, cw = 1;
+  const strip = $("sr-strip"), rule = $("sr-rule");
+  rule.addEventListener("pointerdown", e => { x0 = e.clientX; p0 = srPos; cw = rule.clientWidth / 13; strip.style.transition = "none"; rule.setPointerCapture(e.pointerId); });
+  rule.addEventListener("pointermove", e => { if (x0 === null) return; strip.style.transform = `translateX(${-(12 + p0) * cw + (e.clientX - x0)}px)`; });
+  const end = e => { if (x0 === null) return; const steps = Math.round((e.clientX - x0) / cw); x0 = null; strip.style.transition = ""; srPosRaw = p0; srSetPos(p0 - steps, false); };
+  rule.addEventListener("pointerup", end); rule.addEventListener("pointercancel", end);
+})();
+$("sr-chords").addEventListener("click", e => {
+  const b = e.target.closest("[data-chord]"); if (!b) return;
+  goTab("chords"); $("cfind").value = b.dataset.chord; $("cfind").dispatchEvent(new Event("input"));
+});
+$("sr-neck").addEventListener("click", () => {
+  $("fb-mode").value = "scale"; $("fb-mode").dispatchEvent(new Event("change"));
+  $("fb-root").value = srKey; $("fb-scale").value = srFrame;
+  $("fb-root").dispatchEvent(new Event("change")); $("fb-scale").dispatchEvent(new Event("change"));
+  goTab("fretboard");
+});
+let srResizeT = null;
+window.addEventListener("resize", () => { clearTimeout(srResizeT); srResizeT = setTimeout(() => { if (!$("sliderule").hidden) renderSlideRule(false); }, 120); });
+// first draw happens when the tab is shown (the rule needs its width)
+const srObs = new MutationObserver(() => { if (!$("sliderule").hidden) renderSlideRule(false); });
+srObs.observe($("sliderule"), { attributes: true, attributeFilter: ["hidden"] });
+renderSlideRule(false);
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

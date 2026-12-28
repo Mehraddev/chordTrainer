@@ -3,7 +3,7 @@
   <div class="wrap">
     <a class="brand" id="home-link" href="#chords" aria-label="chordTrainer home"><img class="brand-logo" src="icons/logo.svg" alt="" width="28" height="28">chord<span>Trainer</span></a>
     <nav class="jump" aria-label="Sections">
-      <a href="#chords">Chords</a><a href="#mine">My chords</a><a href="#exercises">Exercises</a><a href="#drills">Drills</a><a href="#pentatonics">Pentatonics</a><a href="#fretboard">Fretboard</a><a href="#keys">Keys</a><a href="#practice">Trainer</a><a href="#strumming">Strumming</a><a href="#songs">Songs</a><a href="#video">Video</a><a href="#reference">Tuning</a>
+      <a href="#chords">Chords</a><a href="#mine">My chords</a><a href="#exercises">Exercises</a><a href="#drills">Drills</a><a href="#pentatonics">Pentatonics</a><a href="#fretboard">Fretboard</a><a href="#keys">Keys</a><a href="#sliderule">Slide rule</a><a href="#practice">Trainer</a><a href="#strumming">Strumming</a><a href="#songs">Songs</a><a href="#video">Video</a><a href="#reference">Tuning</a>
     </nav>
     <div class="hand" role="group" aria-label="Which hand do you play with">
       <button id="hand-left" type="button" data-hand="left">Left<span class="hh">-handed</span></button>
@@ -303,6 +303,77 @@
       <div class="fb-info">
         <div class="notechips" id="fb-chips"></div>
         <p id="fb-note" class="muted"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="sliderule" aria-labelledby="sr-h">
+    <h2 id="sr-h">Music slide rule</h2>
+    <p class="lede">One tool that shows you the scale, the chords, the progressions, the arpeggios and the modes of any key. Slide the notes, and everything changes key together.</p>
+
+    <div class="panel sr-eli5">
+      <h3 class="sub-h">How it works, like you're 5</h3>
+      <p>Music has only <b>12 notes</b>. They go round and round like the numbers on a clock: after B comes C again.</p>
+      <p>The long strip of notes is like a <b>train</b>. On top of it sits a <b>card with holes</b> cut in it. You can only see the notes that are under a hole. Those are the notes of your scale.</p>
+      <p>The holes never move. Only the train moves. So <b>every key uses exactly the same holes</b>. That's the big secret of music theory: it's the same pattern, just slid to a new starting note.</p>
+      <ol class="sr-how">
+        <li><b>Pick a card.</b> Major is the happy one. Start with that.</li>
+        <li><b>Slide the train</b> with the arrows (or drag it) until your song's key sits in the hole marked <b>1</b>.</li>
+        <li><b>Read the holes.</b> The notes are your scale. The word under each hole is the chord that lives there.</li>
+        <li><b>Scroll down</b> to see the chords to play, ready-made progressions, arpeggios and modes, all in your key.</li>
+      </ol>
+    </div>
+
+    <div class="panel sr-controls">
+      <label for="sr-frame">Card (which holes)
+        <select id="sr-frame">
+          <option value="major">Major scale (happy)</option>
+          <option value="minor">Minor scale (sad)</option>
+          <option value="majpent">Major pentatonic (5 holes)</option>
+          <option value="minpent">Minor pentatonic (5 holes)</option>
+        </select></label>
+      <label for="sr-key">Key (note in hole 1) <select id="sr-key"></select></label>
+      <label class="check" for="sr-sev"><input type="checkbox" id="sr-sev"> Show 7th chords</label>
+    </div>
+
+    <div class="sr-rule-wrap">
+      <button class="btn sr-arrow" id="sr-left" type="button" aria-label="Slide the notes left (key goes up)">&#9664;</button>
+      <div class="sr-rule" id="sr-rule" tabindex="0" role="slider" aria-label="Music slide rule. Use left and right arrow keys to change key." aria-valuemin="0" aria-valuemax="11">
+        <div class="sr-top" id="sr-top"></div>
+        <div class="sr-track"><div class="sr-strip" id="sr-strip"></div><div class="sr-frame" id="sr-frame-holes"></div></div>
+        <div class="sr-bottom" id="sr-bottom"></div>
+      </div>
+      <button class="btn sr-arrow" id="sr-right" type="button" aria-label="Slide the notes right (key goes down)">&#9654;</button>
+    </div>
+    <p class="muted sr-hint">Top row: the hole's number (its step in the scale). Middle: the note you can see. Bottom: the chord that lives on that note.</p>
+    <p class="sr-key-line" id="sr-key-line" aria-live="polite"></p>
+
+    <div class="sr-cards">
+      <div class="panel sr-card">
+        <h3 class="sub-h">1. The scale</h3>
+        <p class="muted">The notes in the holes, in order. These notes always sound good together in this key.</p>
+        <div class="pt-chips" id="sr-scale"></div>
+        <button class="btn small ghost" id="sr-neck" type="button">Show this scale on the fretboard</button>
+      </div>
+      <div class="panel sr-card">
+        <h3 class="sub-h">2. The chords in this key</h3>
+        <p class="muted" id="sr-chords-note">Every hole has its own chord. Big Roman numerals (I, IV, V) are major chords. Small ones (ii, iii, vi) are minor. A little circle (vii&deg;) is diminished, a tense chord you can skip for now. Tap a chord to see how to play it.</p>
+        <div class="sr-chordrow" id="sr-chords"></div>
+      </div>
+      <div class="panel sr-card">
+        <h3 class="sub-h">3. Progressions</h3>
+        <p class="muted">A progression is a list of hole numbers. Because the holes never move, the same numbers work in every key. Slide the train and they change key by themselves.</p>
+        <div id="sr-progs"></div>
+      </div>
+      <div class="panel sr-card">
+        <h3 class="sub-h">4. Arpeggios</h3>
+        <p class="muted">An arpeggio is a chord played one note at a time. To build one, start on a hole and take <b>every other hole</b>: 1, skip, 3, skip, 5. That gives you the three notes of the chord.</p>
+        <div id="sr-arps"></div>
+      </div>
+      <div class="panel sr-card">
+        <h3 class="sub-h">5. Modes</h3>
+        <p class="muted" id="sr-modes-note">A mode uses the same notes, but you start counting from a different hole. Starting somewhere new makes a different note feel like home, so the same notes get a new mood. Hole 6 is special: starting there gives you the minor key that shares these notes.</p>
+        <div id="sr-modes"></div>
       </div>
     </div>
   </section>
