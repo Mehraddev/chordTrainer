@@ -392,6 +392,18 @@ E|-------------|</pre>
     <h2 id="sr-h">Music slide rule</h2>
     <p class="lede">One tool that shows you the scale, the chords, the progressions, the arpeggios and the modes of any key. Slide the notes, and everything changes key together.</p>
 
+    <div class="sr-modes-pick" role="group" aria-label="What to show"><button type="button" class="chip" data-srmode="chords">Everything from one note</button><button type="button" class="chip" data-srmode="scale">Chords in a key</button></div>
+    <div id="sr-chordmode">
+      <ol class="g-list cs-how"><li>Pick your note with the arrows, or drag the strip sideways.</li><li>Each row is a chord or a scale. The notes in its holes are the notes it uses.</li><li><b>Tap any row to see how to play it:</b> the chord to strum and the arpeggio to pick. Tap more to compare them. Tap again to close.</li></ol>
+      <div class="cs">
+        <div class="cs-top"><button class="btn" id="cs-dn" type="button" aria-label="One note down">&#9664;</button><span class="cs-key" id="cs-key" aria-live="polite"></span><button class="btn" id="cs-up" type="button" aria-label="One note up">&#9654;</button>
+          <button type="button" class="chip" data-csset="main" aria-pressed="true">Main chords</button><button type="button" class="chip" data-csset="all" aria-pressed="false">All 83 chords</button><button type="button" class="chip" data-csset="scales" aria-pressed="false">Scales and modes</button>
+          <button type="button" class="btn small ghost" id="cs-all"></button></div>
+        <p class="muted cs-two" id="cs-two"></p>
+        <div class="board" id="cs-board"></div>
+      </div>
+    </div>
+    <div id="sr-scalemode">
     <div class="panel sr-eli5">
       <h3 class="sub-h">How it works, like you're 5</h3>
       <p>Music has only <b>12 notes</b>. They go round and round like the numbers on a clock: after B comes C again.</p>
@@ -456,6 +468,7 @@ E|-------------|</pre>
         <p class="muted" id="sr-modes-note">A mode uses the same notes, but you start counting from a different hole. Starting somewhere new makes a different note feel like home, so the same notes get a new mood. Hole 6 is special: starting there gives you the minor key that shares these notes.</p>
         <div id="sr-modes"></div>
       </div>
+    </div>
     </div>
   </section>
 

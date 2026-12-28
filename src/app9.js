@@ -22,7 +22,7 @@ const TAB_INFO = [
   ["pentatonics", "Pentatonics", "The scale for solos and noodling, box by box."],
   ["fretboard", "Fretboard", "Any scale or note shown over the whole neck. A map, not an exercise."],
   ["keys", "Keys", "Which chords go together, common progressions and a capo chart."],
-  ["sliderule", "Slide rule", "The pattern behind every key. For when you want to know why."],
+  ["sliderule", "Slide rule", "Every chord from one note, side by side, with how to play each. Also shows scales and keys."],
   ["video", "Video", "Plays a YouTube lesson mirrored, slowed down or on a loop."],
   ["reference", "Tuning", "Tune by ear, plus tables of note and interval names."],
 ];
