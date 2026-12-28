@@ -25,7 +25,7 @@ function sbSay(msg) { $("sb-hint").textContent = msg; clearTimeout(sbMsgTimer); 
 
 function renderSlots() {
   $("sb-slots").innerHTML = sbEdit.s.map((v, i) => {
-    const beat = i % 2 === 0, label = beat ? i / 2 + 1 : "&";
+    const beat = i % 2 === 0, label = beat ? i / 2 % 4 + 1 : "&";
     return `<button type="button" class="sb-slot${beat ? " beat" : ""}${v ? " set" : ""}" id="sb-slot-${i}" data-i="${i}" aria-label="Count ${label}: ${ARROW_WORD[v]}"><span>${ARROW[v]}</span><small>${label}</small></button>`;
   }).join("");
 }
@@ -53,6 +53,7 @@ function saveCurrent(asVariation) {
   sbSay(asVariation && !isNew ? "Saved as " + name : "Saved");
 }
 function stopStrumPlay() {
+  if (!sbTimer) return;
   clearTimeout(sbTimer); sbTimer = null;
   document.querySelectorAll("#sb-slots .sb-slot").forEach(b => b.classList.remove("on"));
   $("sb-play").textContent = "Play";
@@ -61,7 +62,7 @@ function strumTick() {
   document.querySelectorAll("#sb-slots .sb-slot").forEach((b, i) => b.classList.toggle("on", i === sbIdx));
   if (sbCtx && sbIdx % 2 === 0) {
     const o = sbCtx.createOscillator(), g = sbCtx.createGain(), t = sbCtx.currentTime;
-    o.frequency.value = sbIdx === 0 ? 1500 : 1000; g.gain.setValueAtTime(sbIdx === 0 ? 0.3 : 0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+    o.frequency.value = sbIdx % 8 === 0 ? 1500 : 1000; g.gain.setValueAtTime(sbIdx % 8 === 0 ? 0.3 : 0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
     o.connect(g).connect(sbCtx.destination); o.start(t); o.stop(t + 0.06);
   }
   sbIdx = (sbIdx + 1) % sbEdit.s.length;
@@ -73,7 +74,7 @@ function initStrum() {
     const b = e.target.closest("button[data-i]"); if (!b) return;
     const i = +b.dataset.i, order = ["", "D", "U"]; sbEdit.s[i] = order[(order.indexOf(sbEdit.s[i]) + 1) % 3];
     b.classList.toggle("set", !!sbEdit.s[i]); b.querySelector("span").textContent = ARROW[sbEdit.s[i]];
-    b.setAttribute("aria-label", `Count ${i % 2 === 0 ? i / 2 + 1 : "&"}: ${ARROW_WORD[sbEdit.s[i]]}`);
+    b.setAttribute("aria-label", `Count ${i % 2 === 0 ? i / 2 % 4 + 1 : "&"}: ${ARROW_WORD[sbEdit.s[i]]}`);
   });
   $("sb-name").addEventListener("input", e => { sbEdit.name = e.target.value; });
   $("sb-len").addEventListener("change", e => { const n = +e.target.value; sbEdit.s = Array.from({ length: n }, (_, i) => sbEdit.s[i] || ""); stopStrumPlay(); renderSlots(); });

@@ -9,8 +9,8 @@ function goTab(id, scroll = true) {
     const on = a.getAttribute("href") === "#" + id;
     if (on) { a.setAttribute("aria-current", "page"); a.scrollIntoView({ block: "nearest", inline: "center" }); } else a.removeAttribute("aria-current");
   });
-  if (typeof stopSpider === "function") stopSpider();
-  if (typeof vidPause === "function" && id !== "video") vidPause();
+  // Nothing should keep clicking or playing once you leave its tab. (ctReady is set when the whole page has loaded.)
+  if (window.ctReady) { if (id !== "practice") { stopSpider(); stopTrainer(); } if (id !== "mine") stopStrumPlay(); if (id !== "pentatonics") ppStop(); if (id !== "video") vidPause(); }
   try { localStorage.setItem("ct-tab", id); } catch (e) {}
   if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
   if (scroll) window.scrollTo(0, 0);
@@ -60,7 +60,7 @@ let qCur = null, qRight = 0, qTotal = 0, qStreak = 0, qLock = false;
 function quizPool() {
   const mode = $("q-pool").value;
   if (mode === "majmin") return ROOTS.flatMap(r => [[r, "maj", 0], [r, "min", 0]]);
-  if (mode === "mine") { const m = mine.filter(c => chordVoicings(c.root, c.type, c.bass).length).map(c => [c.root, c.type, c.vi || 0, c.bass || ""]); if (new Set(m.map(c => chordName(c[0], c[1], c[3]))).size >= 4) return m; }
+  if (mode === "mine") { const m = mine.filter(c => chordVoicings(c.root, c.type, c.bass).length).map(c => [c.root, c.type, c.vi || 0, c.bass || ""]); if (new Set(m.map(c => niceName(c[0], c[1], c[3]))).size >= 4) return m; }
   return QUICK.map(([r, t]) => [r, t, 0]);
 }
 function renderQuizArt() {
@@ -70,18 +70,18 @@ function renderQuizArt() {
 }
 function nextQuiz() {
   const pool = quizPool(); let c = pick(pool);
-  if (qCur && pool.length > 1) while (chordName(c[0], c[1], c[3]) === chordName(qCur[0], qCur[1], qCur[3])) c = pick(pool);
+  if (qCur && pool.length > 1) while (niceName(c[0], c[1], c[3]) === niceName(qCur[0], qCur[1], qCur[3])) c = pick(pool);
   qCur = c; qLock = false; renderQuizArt();
-  const right = chordName(c[0], c[1], c[3]);
-  const others = [...new Set([...pool, ...QUICK.map(([r, t]) => [r, t, 0])].map(x => chordName(x[0], x[1], x[3])))].filter(n => n !== right);
+  const right = niceName(c[0], c[1], c[3]);
+  const others = [...new Set([...pool, ...QUICK.map(([r, t]) => [r, t, 0])].map(x => niceName(x[0], x[1], x[3])))].filter(n => n !== right);
   $("q-opts").innerHTML = shuffle([right, ...shuffle(others).slice(0, 3)]).map(n => `<button type="button" class="chip" data-n="${esc(n)}">${esc(n)}</button>`).join("");
   $("q-msg").textContent = "";
-  if ($("q-pool").value === "mine" && new Set(mine.map(c => c.root + c.type)).size < 4) $("q-msg").textContent = "Add at least 4 chords to My chords to be quizzed on them. Using beginner chords for now.";
+  if ($("q-pool").value === "mine" && new Set(mine.map(c => niceName(c.root, c.type, c.bass))).size < 4) $("q-msg").textContent = "Add at least 4 chords to My chords to be quizzed on them. Using beginner chords for now.";
 }
 function quizScore() { $("q-score").textContent = `${qRight} right out of ${qTotal} · streak ${qStreak} · best streak ${loadNum("ct-quiz-best")}`; }
 $("q-opts").addEventListener("click", e => {
   const b = e.target.closest("button[data-n]"); if (!b || qLock) return; qLock = true;
-  const right = chordName(qCur[0], qCur[1], qCur[3]), ok = b.dataset.n === right;
+  const right = niceName(qCur[0], qCur[1], qCur[3]), ok = b.dataset.n === right;
   qTotal++; if (ok) { qRight++; qStreak++; if (qStreak > loadNum("ct-quiz-best")) saveNum("ct-quiz-best", qStreak); } else qStreak = 0;
   $("q-opts").querySelectorAll("button").forEach(x => { x.disabled = true; if (x.dataset.n === right) x.setAttribute("aria-pressed", "true"); });
   $("q-msg").textContent = ok ? "Yes, " + right + "." : "Not quite. That one is " + right + ".";
@@ -102,7 +102,7 @@ function nextNote() {
   do { c = [Math.floor(Math.random() * 6), Math.floor(Math.random() * (max + 1))]; } while (nCur && c[0] === nCur[0] && c[1] === nCur[1]);
   nCur = c; nLock = false; renderNoteArt();
   $("n-q").textContent = `What note is the ${STRING_WORDS[c[0]]} string${c[1] === 0 ? " played open" : " at fret " + c[1]}?`;
-  $("n-opts").innerHTML = PCNAME.map((n, pc) => `<button type="button" class="chip" data-pc="${pc}">${n}</button>`).join("");
+  $("n-opts").innerHTML = PCBOTH.map((n, pc) => `<button type="button" class="chip" data-pc="${pc}">${n}</button>`).join("");
   $("n-msg").textContent = "";
 }
 function noteScore() { $("n-score").textContent = `${nRight} right out of ${nTotal} · streak ${nStreak} · best streak ${loadNum("ct-note-best")}`; }
@@ -111,7 +111,7 @@ $("n-opts").addEventListener("click", e => {
   const pc = (STD_PC[nCur[0]] + nCur[1]) % 12, ok = +b.dataset.pc === pc;
   nTotal++; if (ok) { nRight++; nStreak++; if (nStreak > loadNum("ct-note-best")) saveNum("ct-note-best", nStreak); } else nStreak = 0;
   $("n-opts").querySelectorAll("button").forEach(x => { x.disabled = true; if (+x.dataset.pc === pc) x.setAttribute("aria-pressed", "true"); });
-  $("n-msg").textContent = ok ? "Yes, " + PCNAME[pc] + "." : "Not quite. It is " + PCNAME[pc] + ".";
+  $("n-msg").textContent = ok ? "Yes, " + PCBOTH[pc] + "." : "Not quite. It is " + PCBOTH[pc] + ".";
   noteScore(); setTimeout(nextNote, ok ? 900 : 2200);
 });
 $("n-range").addEventListener("change", nextNote);

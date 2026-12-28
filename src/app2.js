@@ -19,27 +19,37 @@ function renderCircle() {
     });
   });
   $("circle").innerHTML = s + `</svg>`;
-  $("circle").querySelectorAll("path").forEach(p => p.addEventListener("click", () => { keyRoot = p.dataset.root; keyMode = p.dataset.mode; syncKeyControls(); renderKeys(); }));
-  if (idx >= 0) {
-    const n = idx <= 6 ? idx : 12 - idx, sharp = idx <= 6, list = sharp ? ["F#","C#","G#","D#","A#","E#","B#"] : ["Bb","Eb","Ab","Db","Gb","Cb","Fb"];
-    const rel = onMajor ? MINOR_RING[idx] + " minor" : MAJOR_RING[idx] + " major";
-    $("circle-note").textContent = `${keyRoot} ${keyMode}: ` + (n === 0 ? "no sharps or flats" : `${n} ${sharp ? "sharp" : "flat"}${n > 1 ? "s" : ""} (${list.slice(0, n).join(" ")})`) + `. Relative ${onMajor ? "minor" : "major"}: ${rel}.`;
-  } else $("circle-note").textContent = "Click a key. Outer ring is major, inner ring is the relative minor.";
+  $("circle").querySelectorAll("path").forEach(p => {
+    p.setAttribute("tabindex", "0"); p.setAttribute("role", "button"); p.setAttribute("aria-label", p.dataset.root + " " + p.dataset.mode);
+    const go = () => { keyRoot = p.dataset.root; keyMode = p.dataset.mode; syncKeyControls(); renderKeys(); };
+    p.addEventListener("click", go);
+    p.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  });
+  // Count the sharps or flats from the key's own notes, so the text always matches the chords above.
+  const names = scaleNotes(keyRoot, keyMode).map(n => n.name), acc = names.filter(n => n.length > 1), sharp = acc.some(n => n[1] === "#");
+  const list = (sharp ? ["F#","C#","G#","D#","A#","E#","B#"] : ["Bb","Eb","Ab","Db","Gb","Cb","Fb"]).filter(n => acc.includes(n));
+  const rel = spell(keyRoot, onMajor ? "6" : "b3"), ring = onMajor ? MINOR_RING : MAJOR_RING;
+  const relAlt = ring.includes(rel) ? "" : ` (same as ${ring.find(r => pcOf(r) === pcOf(rel))})`;
+  $("circle-note").textContent = `${keyRoot} ${keyMode}: ` + (acc.length ? `${acc.length} ${sharp ? "sharp" : "flat"}${acc.length > 1 ? "s" : ""} (${list.join(" ")})` : "no sharps or flats") + `. Its partner is ${rel}${relAlt} ${onMajor ? "minor" : "major"}, which uses the same notes.`;
 }
 function syncKeyControls() {
-  $("key-root").value = keyRoot;
+  keyRoot = bestRoot(keyRoot, SCALE[keyMode].f);
+  $("key-root").innerHTML = rootOptions(SCALE[keyMode].f); $("key-root").value = keyRoot;
+  if (PROGRESSIONS[progIdx].mode !== keyMode) progIdx = PROGRESSIONS.findIndex(p => p.mode === keyMode);
+  $("prog").innerHTML = PROGRESSIONS.map((p, i) => p.mode === keyMode ? `<option value="${i}">${p.name}</option>` : "").join(""); $("prog").value = progIdx;
   document.querySelectorAll("[data-mode]").forEach(b => { if (b.classList.contains("chip")) b.setAttribute("aria-pressed", b.dataset.mode === keyMode); });
 }
 function renderKeys() {
   const chords = keyChords(keyRoot, keyMode), sev = $("sevenths").checked;
   $("keychords").innerHTML = chords.map(c => {
     const tid = sev ? c.seventh : c.tri, nm = chordName(c.root, tid), v = chordVoicings(c.root, tid)[0];
-    return `<div class="kc"><span class="num">${c.numeral}</span><span class="cname">${nm}</span>${v ? chordSVG(v, { names: false, label: nm }) : ""}</div>`;
+    return `<button type="button" class="kc" data-chord="${nm}" title="Open ${nm} in the chord finder"><span class="num">${sev && c.seventh === "m7b5" ? c.numeral.replace("°", "ø") : c.numeral}</span><span class="cname">${nm}</span>${v ? chordSVG(v, { names: false, label: nm }) : ""}</button>`;
   }).join("");
   const p = PROGRESSIONS[progIdx];
   $("prog-out").innerHTML = p.steps.map((st, i) => {
-    const c = chords[st - 1], tid = p.name.startsWith("12-bar") ? "7" : p.sevenths ? c.seventh : c.tri;
-    return `<div class="pc"><b>${chordName(c.root, tid)}</b><small>${c.numeral}</small></div>`;
+    const c = chords[st - 1], big5 = p.major5 && st === 5;
+    const tid = big5 ? (sev ? "7" : "maj") : p.name.startsWith("12-bar") ? "7" : p.sevenths || sev ? c.seventh : c.tri;
+    return `<button type="button" class="pc" data-chord="${chordName(c.root, tid)}"><b>${chordName(c.root, tid)}</b><small>${big5 ? "V" : c.numeral}</small></button>`;
   }).join("");
   $("prog-note").textContent = p.note;
   renderCircle();
@@ -47,17 +57,18 @@ function renderKeys() {
 function renderCapo() {
   const shape = $("capo-shape").value, pc = pcOf(shape);
   $("capo-table").innerHTML = Array.from({ length: 10 }, (_, c) => {
-    const p = (pc + c) % 12, nm = PCNAME[p], alt = ROOT_ALT[nm];
-    return `<div><small>${c === 0 ? "No capo" : "Capo " + c}</small><b>${nm}${alt ? " / " + alt : ""}</b></div>`;
+    const nm = PCBOTH[(pc + c) % 12].replace("/", " / ");
+    return `<div><small>${c === 0 ? "No capo" : "Capo " + c}</small><b>${nm}</b></div>`;
   }).join("");
 }
+// Show any chord by name in the chord finder.
+function openChord(name) { goTab("chords"); $("cfind").value = name; $("cfind").dispatchEvent(new Event("input")); $("res-name").scrollIntoView({ block: "center" }); }
 function initKeys() {
-  $("key-root").innerHTML = optionsOf(NOTE_ROOTS); $("key-root").value = keyRoot;
-  $("prog").innerHTML = PROGRESSIONS.map((p, i) => `<option value="${i}">${p.name}</option>`).join("");
   $("key-root").addEventListener("change", e => { keyRoot = e.target.value; renderKeys(); });
   $("sevenths").addEventListener("change", renderKeys);
   document.querySelectorAll("button[data-mode]").forEach(b => b.addEventListener("click", () => { keyMode = b.dataset.mode; syncKeyControls(); renderKeys(); }));
-  $("prog").addEventListener("change", e => { progIdx = +e.target.value; keyMode = PROGRESSIONS[progIdx].mode; syncKeyControls(); renderKeys(); });
+  $("prog").addEventListener("change", e => { progIdx = +e.target.value; renderKeys(); });
+  ["keychords", "prog-out"].forEach(id => $(id).addEventListener("click", e => { const b = e.target.closest("[data-chord]"); if (b) openChord(b.dataset.chord); }));
   $("capo-shape").innerHTML = optionsOf(["C","A","G","E","D"], v => v + " shapes");
   $("capo-shape").value = "G"; $("capo-shape").addEventListener("change", renderCapo);
   syncKeyControls(); renderCapo();
@@ -73,7 +84,7 @@ const PATTERNS = {
   eighths: { lvl: 2, name: "Steady eighths  ↓↑ ↓↑ ↓↑ ↓↑", note: "Constant down-up. Good for fast songs.", songs: "", s: ["D","U","D","U","D","U","D","U"] },
   wtwo:    { lvl: 2, name: "Waltz with ups  ↓ ↓↑ ↓↑", note: "Three beats to the bar, with ups on beats 2 and 3.", songs: "Norwegian Wood, The Only Exception", s: ["D","","D","U","D","U"] },
   ring:    { lvl: 3, name: "Gallop  ↓ ↓↑ ↓ ↓↑", note: "Down, down-up, down, down-up. Repeats twice a bar, so it feels like a horse trotting.", songs: "Ring of Fire, Sweet Home Alabama (verse)", s: ["D","","D","U","D","","D","U"] },
-  riptide: { lvl: 3, name: "Riptide verse  ↓ ↓ ↑↓↑", note: "Down on 1, down on 2, miss beat 3 and then up, down, up. Count 1 2 (3) & 4 & and keep your hand swinging the whole time. Listen to the song and adjust, as people play it a few ways.", songs: "Riptide (verse), Radioactive (verse), Take Me Home Country Road", s: ["D","","D","","","U","D","U"] },
+  riptide: { lvl: 3, name: "Riptide verse  ↓ ↓ ↑↓↑", note: "Down on 1, down on 2, miss beat 3 and then up, down, up. Count 1 2 (3) & 4 & and keep your hand swinging the whole time. Listen to the song and adjust, as people play it a few ways.", songs: "Riptide (verse), Radioactive (verse), Take Me Home, Country Roads", s: ["D","","D","","","U","D","U"] },
   folk:    { lvl: 3, name: "Folk strum  ↓ ↓↑ ↑↓↑", note: "The classic. Keep your hand swinging down and up the whole time and just miss the strings where there is a gap. If you only learn one, learn this one.", songs: "Brown Eyed Girl, Hotel California, Good Riddance, All of Me, Summer of 69, Riptide (chorus)", s: ["D","","D","U","","U","D","U"] },
   offbeat: { lvl: 3, name: "Offbeat  · ↑ · ↑ · ↑ · ↑", note: "Strum only on the 'and'. Gives a reggae feel.", songs: "", s: ["","U","","U","","U","","U"] },
 };
@@ -106,7 +117,7 @@ Object.entries(PATTERNS).sort((x, y) => x[1].lvl - y[1].lvl).forEach(([k, v]) =>
 let running = false, timer = null, slot = 0, bar = 0, current = 0, audio = null;
 function slotsHTML(pat, active = -1, tap = false) {
   return pat.map((s, i) => {
-    const beat = i % 2 === 0, label = beat ? (i / 2 + 1) : "&", arrow = s === "D" ? "↓" : s === "U" ? "↑" : "·";
+    const beat = i % 2 === 0, label = beat ? (pat.length === 16 ? i / 2 % 4 + 1 : i / 2 + 1) : "&", arrow = s === "D" ? "↓" : s === "U" ? "↑" : "·";
     const inner = `<div>${arrow}<small>${label}</small></div>`, cls = `slot ${beat ? "beat" : ""} ${i === active ? "on" : ""}`;
     return tap ? `<button type="button" class="${cls} tap" data-i="${i}" aria-label="Count ${label}: ${s === "D" ? "down" : s === "U" ? "up" : "rest"}. Tap to change">${inner}</button>` : `<div class="${cls}">${inner}</div>`;
   }).join("");
@@ -115,9 +126,9 @@ let work = [...PATTERNS.four.s];
 function trainerChords() { return [{ root: $("c1r").value, type: $("c1t").value }, { root: $("c2r").value, type: $("c2t").value }]; }
 function renderStage() {
   const cs = trainerChords(), now = cs[current], next = cs[1 - current];
-  $("now-name").textContent = chordName(now.root, now.type); $("next-name").textContent = chordName(next.root, next.type);
-  $("now-svg").innerHTML = chordSVG(chordVoicings(now.root, now.type)[0], { label: chordName(now.root, now.type) });
-  $("next-svg").innerHTML = chordSVG(chordVoicings(next.root, next.type)[0], { names: false, label: chordName(next.root, next.type) });
+  $("now-name").textContent = niceName(now.root, now.type); $("next-name").textContent = niceName(next.root, next.type);
+  $("now-svg").innerHTML = chordSVG(chordVoicings(now.root, now.type)[0], { label: niceName(now.root, now.type) });
+  $("next-svg").innerHTML = chordSVG(chordVoicings(next.root, next.type)[0], { names: false, label: niceName(next.root, next.type) });
 }
 function renderStrum(active = -1) { $("strum").innerHTML = slotsHTML(work, active, true); }
 function click(strong) {
@@ -127,21 +138,31 @@ function click(strong) {
   g.gain.setValueAtTime(strong ? 0.35 : 0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
   o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.06);
 }
+let nextAt = 0;
 function tick() {
-  const pat = work, barsPer = +$("bars").value;
-  if (slot % 2 === 0) click(slot === 0);
+  const pat = work, barsPer = +$("bars").value, barLen = pat.length === 16 ? 8 : pat.length;
+  if (slot >= pat.length) slot = 0;
+  if (slot % 2 === 0) click(slot % barLen === 0);
   renderStrum(slot);
   const left = barsPer - (bar % barsPer);
   $("count").textContent = `Bar ${bar % barsPer + 1} of ${barsPer} · change in ${left} bar${left > 1 ? "s" : ""}`;
   slot++;
-  if (slot >= pat.length) { slot = 0; bar++; if (bar % barsPer === 0) { current = 1 - current; renderStage(); } }
-  timer = setTimeout(tick, 60000 / +$("tempo").value / 2);
+  if (slot % barLen === 0) { bar++; if (bar % barsPer === 0) { current = 1 - current; setTimeout(() => { if (running) renderStage(); }, 30000 / +$("tempo").value - 20); } }
+  if (slot >= pat.length) slot = 0;
+  // Aim at a fixed clock instead of "wait again after the work is done", so the beat does not drift.
+  const step = 60000 / +$("tempo").value / 2, now = performance.now();
+  nextAt = nextAt && now - nextAt < step ? nextAt + step : now + step;
+  timer = setTimeout(tick, Math.max(0, nextAt - now));
+}
+function stopTrainer() {
+  if (!running) return;
+  clearTimeout(timer); running = false; nextAt = 0; renderStage(); renderStrum(); $("go").textContent = "Start metronome"; $("count").textContent = "Stopped.";
 }
 function bestKey() { const [a, b] = trainerChords(); return "ct-best-" + chordName(a.root, a.type) + "-" + chordName(b.root, b.type); }
 function loadBest() { let b = null; try { b = localStorage.getItem(bestKey()); } catch (e) {} $("m-best").textContent = b || "–"; }
-let mTimer = null, mLeft = 60, mCount = 0;
+let mKey = "", mTimer = null, mLeft = 60, mCount = 0;
 function initTrainer() {
-  ["c1r","c2r"].forEach(id => $(id).innerHTML = optionsOf(ROOTS));
+  ["c1r","c2r"].forEach(id => $(id).innerHTML = optionsOf(ROOTS, bothNames));
   ["c1t","c2t"].forEach(id => $(id).innerHTML = typeOptions(false));
   $("c1r").value = "G"; $("c2r").value = "D";
   $("pattern").innerHTML = Object.entries(PATTERNS).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join("");
@@ -151,13 +172,13 @@ function initTrainer() {
     $("pattern").value = b.dataset.p; $("pattern").dispatchEvent(new Event("change")); goTab("practice");
   });
   $("go").addEventListener("click", () => {
-    if (running) { clearTimeout(timer); running = false; renderStrum(); $("go").textContent = "Start metronome"; $("count").textContent = "Stopped."; return; }
+    if (running) { stopTrainer(); return; }
     try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) { audio = null; }
-    running = true; slot = 0; bar = 0; current = 0; renderStage(); $("go").textContent = "Stop"; tick();
+    running = true; nextAt = 0; slot = 0; bar = 0; current = 0; renderStage(); $("go").textContent = "Stop"; tick();
   });
   $("tempo").addEventListener("input", e => $("bpm-val").textContent = e.target.value);
   ["c1r","c1t","c2r","c2t"].forEach(id => $(id).addEventListener("change", () => { current = 0; renderStage(); loadBest(); }));
-  $("pattern").addEventListener("change", () => { work = [...PATTERNS[$("pattern").value].s]; slot = 0; renderStrum(); });
+  $("pattern").addEventListener("change", () => { work = [...PATTERNS[$("pattern").value].s]; slot = 0; bar = 0; renderStrum(); });
   $("strum").addEventListener("click", e => {
     const b = e.target.closest("button[data-i]"); if (!b) return;
     const i = +b.dataset.i, order = ["", "D", "U"]; work[i] = order[(order.indexOf(work[i]) + 1) % 3];
@@ -170,13 +191,13 @@ function initTrainer() {
     $("strum-msg").textContent = "Saved to My patterns"; setTimeout(() => $("strum-msg").textContent = "", 2500);
   });
   $("m-start").addEventListener("click", () => {
-    clearInterval(mTimer); mLeft = 60; mCount = 0; $("m-count").textContent = 0; $("m-time").textContent = 60;
+    clearInterval(mTimer); mKey = bestKey(); mLeft = 60; mCount = 0; $("m-count").textContent = 0; $("m-time").textContent = 60;
     $("m-tap").disabled = false; $("m-start").textContent = "Restart";
     mTimer = setInterval(() => {
       mLeft--; $("m-time").textContent = mLeft;
       if (mLeft <= 0) {
         clearInterval(mTimer); $("m-tap").disabled = true; $("m-start").textContent = "Start minute";
-        try { const prev = +(localStorage.getItem(bestKey()) || 0); if (mCount > prev) localStorage.setItem(bestKey(), mCount); } catch (e) {}
+        try { const prev = +(localStorage.getItem(mKey) || 0); if (mCount > prev) localStorage.setItem(mKey, mCount); } catch (e) {}
         loadBest();
       }
     }, 1000);
@@ -194,7 +215,7 @@ try {
 const revealed = new Set();
 function saveMine() { try { localStorage.setItem("ct-mine", JSON.stringify(mine)); } catch (e) {} }
 function addMine(root, type, bass = "") {
-  if (mine.some(c => c.root === root && c.type === type && (c.bass || "") === bass)) return false;
+  if (mine.some(c => c.root === root && c.type === type && (c.bass ? pcOf(c.bass) : -1) === (bass ? pcOf(bass) : -1))) return false;
   mine.push({ root, type, vi: 0, bass }); saveMine(); renderMine(); return true;
 }
 function renderMine() {
@@ -202,10 +223,10 @@ function renderMine() {
   $("mine-empty").hidden = mine.length > 0;
   $("mine-count").textContent = mine.length ? mine.length + (mine.length === 1 ? " chord" : " chords") : "";
   $("mine-grid").innerHTML = mine.map((c, i) => {
-    const vs = chordVoicings(c.root, c.type, c.bass), v = vs[c.vi % vs.length], nm = chordName(c.root, c.type, c.bass);
+    const vs = chordVoicings(c.root, c.type, c.bass), v = vs[c.vi % vs.length], nm = niceName(c.root, c.type, c.bass);
     const key = c.root + "|" + c.type + "|" + (c.bass || ""), open = mode === "all" || revealed.has(key);
     const hideName = mode === "shape" && !open, hideShape = mode === "name" && !open;
-    const notes = chordNotes(c.root, c.type).map(n => n.name).join(" ");
+    const notes = chordNotes(niceRoot(c.root, c.type), c.type).map(n => n.name.length > 2 ? plainName(n.name) : n.name).join(" ");
     return `<div class="mc" id="mc-${i}">
       <div class="mc-top"><b class="mc-name">${hideName ? "?" : nm}</b><button type="button" class="mini" data-act="rm" data-i="${i}" aria-label="Remove ${nm}">Remove</button></div>
       ${hideShape ? `<button type="button" class="reveal" data-act="show" data-i="${i}">Tap to show the shape</button>`
@@ -216,7 +237,7 @@ function renderMine() {
   }).join("");
 }
 function initMine() {
-  $("mine-root").innerHTML = optionsOf(ROOTS); $("mine-root").value = "A";
+  $("mine-root").innerHTML = optionsOf(ROOTS, bothNames); $("mine-root").value = "A";
   $("mine-type").innerHTML = typeOptions(false);
   $("mine-quick").innerHTML = QUICK.map(([r, t]) => `<button type="button" class="chip" id="mq-${r}${t}" data-r="${r}" data-t="${t}">${chordName(r, t)}</button>`).join("");
   $("mine-quick").querySelectorAll("button").forEach(b => b.addEventListener("click", () => addMine(b.dataset.r, b.dataset.t)));
@@ -227,17 +248,24 @@ function initMine() {
       const r = readTyped(txt, $("mine-find-msg"));
       if (!r) return;
       const ok = addMine(r.root, r.type, r.bass);
-      $("mine-find-msg").textContent = ok ? `Added ${chordName(r.root, r.type, r.bass)}.` : `${chordName(r.root, r.type, r.bass)} is already in your list.`;
+      $("mine-find-msg").textContent = ok ? `Added ${niceName(r.root, r.type, r.bass)}.` : `${niceName(r.root, r.type, r.bass)} is already in your list.`;
       if (ok) $("mine-find").value = "";
-    } else addMine($("mine-root").value, $("mine-type").value);
+    } else {
+      const r = $("mine-root").value, t = $("mine-type").value, ok = addMine(r, t);
+      $("mine-find-msg").textContent = ok ? `Added ${niceName(r, t)}.` : `${niceName(r, t)} is already in your list.`;
+    }
   });
-  $("add-mine").addEventListener("click", () => { addMine(cRoot, cType, cBass); $("add-mine").textContent = "Added"; setTimeout(() => $("add-mine").textContent = "Add to my chords", 1200); });
+  $("add-mine").addEventListener("click", () => { const ok = addMine(cRoot, cType, cBass); $("add-mine").textContent = ok ? "Added" : "Already in your list"; setTimeout(() => $("add-mine").textContent = "Add to my chords", 1200); });
   $("mine-mode").addEventListener("change", () => { revealed.clear(); renderMine(); });
   $("mine-shuffle").addEventListener("click", () => {
     for (let i = mine.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [mine[i], mine[j]] = [mine[j], mine[i]]; }
     revealed.clear(); saveMine(); renderMine();
   });
-  $("mine-clear").addEventListener("click", () => { mine = []; revealed.clear(); saveMine(); renderMine(); });
+  let clearArmed = null;
+  $("mine-clear").addEventListener("click", () => {
+    if (!mine.length) return;
+    if (!clearArmed) { $("mine-clear").textContent = "Tap again to clear"; clearArmed = setTimeout(() => { clearArmed = null; $("mine-clear").textContent = "Clear all"; }, 3000); return; }
+    clearTimeout(clearArmed); clearArmed = null; $("mine-clear").textContent = "Clear all"; mine = []; revealed.clear(); saveMine(); renderMine(); });
   $("mine-grid").addEventListener("click", e => {
     const b = e.target.closest("button[data-act]"); if (!b) return;
     const i = +b.dataset.i, c = mine[i];
@@ -255,19 +283,19 @@ const SONGS = [
     "label:Verse", "In a [G]cavern, in a canyon,", "Excavating for a [D]mine,", "Dwelt a [D]miner, forty-[G]niner,", "And his [D]daughter, Clemen[G]tine.",
     "gap", "label:Chorus", "Oh my [G]darling, oh my darling,", "Oh my darling, Clemen[D]tine,", "You are [D]lost and gone for[G]ever,", "Dreadful [D]sorry, Clemen[G]tine." ] },
   { id: "susanna", title: "Oh! Susanna", meta: "Four beats to the bar, one strum per beat. Chords: G, D and C.", chords: ["G","D","C"], lines: [
-    "label:Verse", "I [G]come from Alabama with my [D]banjo on my knee,", "I'm [G]going to Louisiana, my [D]true love for to [G]see.",
-    "It [G]rained all night the day I left, the [D]weather it was dry,", "The [G]sun so hot I froze to death, Su[D]sanna, don't you [G]cry.",
-    "gap", "label:Chorus", "Oh! [C]Susanna, oh [G]don't you cry for [D]me,", "For I [G]come from Alabama with my [D]banjo on my [G]knee." ] },
+    "label:Verse", "I [G]come from Alabama with my banjo on my [D]knee,", "I'm [G]going to Louisiana, my true love [D]for to [G]see.",
+    "It [G]rained all night the day I left, the weather it was [D]dry,", "The [G]sun so hot I froze to death, Susanna, [D]don't you [G]cry.",
+    "gap", "label:Chorus", "[C]Oh! Susanna, oh [G]don't you cry for [D]me,", "For I [G]come from Alabama with my banjo [D]on my [G]knee." ] },
   { id: "grace", title: "Amazing Grace", meta: "Slow, three beats to the bar. Chords: G, C and D.", chords: ["G","C","D"], lines: [
     "label:Verse 1", "A[G]mazing grace, how [C]sweet the [G]sound,", "That [G]saved a wretch like [D]me;", "I [G]once was lost, but [C]now am [G]found,", "Was [G]blind but [D]now I [G]see.",
-    "gap", "label:Verse 2", "'Twas [G]grace that [C]taught my [G]heart to fear,", "And [G]grace my [D]fears re[G]lieved;", "How [G]precious [C]did that [G]grace appear,", "The [G]hour I [D]first be[G]lieved." ] },
+    "gap", "label:Verse 2", "'Twas [G]grace that taught my [C]heart to [G]fear,", "And [G]grace my fears re[D]lieved;", "How [G]precious did that [C]grace ap[G]pear,", "The [G]hour I [D]first be[G]lieved." ] },
   { id: "saints", title: "When the Saints Go Marching In", meta: "Four beats to the bar and a steady, happy tempo. Chords: G, C and D.", chords: ["G","C","D"], lines: [
-    "Oh when the [G]saints go marching in,", "Oh when the saints go marching in,", "Oh Lord I want to be in that [C]number,", "When the [G]saints go [D]marching [G]in." ] },
+    "Oh when the [G]saints go marching in,", "Oh when the saints go marching [D]in,", "Oh [G]Lord I want to be in that [C]number,", "When the [G]saints go [D]marching [G]in." ] },
   { id: "jingle", title: "Jingle Bells", meta: "Four beats to the bar, bouncy. Chords: G, C and D.", chords: ["G","C","D"], lines: [
-    "label:Chorus", "Jingle [G]bells, jingle bells, jingle all the [C]way,", "Oh what [G]fun it is to ride in a one-horse open [D]sleigh, hey!",
-    "Jingle [G]bells, jingle bells, jingle all the [C]way,", "Oh what [G]fun it is to ride in a one-horse open [D]sleigh [G]." ] },
+    "label:Chorus", "Jingle [G]bells, jingle bells, jingle all the way,", "Oh what [C]fun it is to [G]ride in a one-horse open [D]sleigh, hey!",
+    "Jingle [G]bells, jingle bells, jingle all the way,", "Oh what [C]fun it is to [G]ride in a [D]one-horse open [G]sleigh." ] },
   { id: "greensleeves", title: "Greensleeves", meta: "A slow, rocking six. Count 1 2 3, 4 5 6. Chords: Am, G and E.", chords: ["Am","G","E"], lines: [
-    "label:Verse", "A[Am]las my love, you [G]do me wrong,", "To [Am]cast me off dis[E]courteously;", "For I have [Am]loved you [G]well and long,", "De[E]lighting in your [Am]company." ] },
+    "label:Verse", "A[Am]las my love, you [G]do me wrong,", "To [Am]cast me off dis[E]courteously;", "For I have [Am]loved you [G]well and long,", "De[Am]lighting [E]in your [Am]company." ] },
 ];
 let songIdx = 0;
 const SUFFIX = { "": "maj", m: "min", "7": "7", maj7: "maj7", m7: "m7" };
@@ -300,7 +328,7 @@ const TUNE_NOTES = {
 let ringTimer = null;
 function renderTuning() {
   const t = TUNINGS.find(x => x.id === $("tune-sel").value), f = openFreq(t);
-  $("tune-strings").innerHTML = t.names.map((n, i) => `<button type="button" class="tbtn" id="tune-${i}" data-i="${i}">${esc(n.toUpperCase() === n || i < 5 ? n : n)}<small>${f[i].toFixed(1)} Hz</small></button>`).join("");
+  $("tune-strings").innerHTML = t.names.map((n, i) => `<button type="button" class="tbtn" id="tune-${i}" data-i="${i}">${esc(n)}<small>${f[i].toFixed(1)} Hz</small></button>`).join("");
   $("tune-strings").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
     try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) { return; }
     const o = audio.createOscillator(), g = audio.createGain(), now = audio.currentTime;

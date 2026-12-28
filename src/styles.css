@@ -616,3 +616,33 @@ svg.chord .fnum.cur { fill: var(--on-accent); }
   .sr-hole.open.home { box-shadow: inset 0 0 0 1px #3A2B1E, inset 0 0 0 3px #F07A1F; }
   .sr-cell { font-size: .95rem; }
 }
+
+/* start here + how-to folds */
+nav.jump a.grp { margin-left: 10px; position: relative; }
+nav.jump a.grp::before { content: ""; position: absolute; left: -8px; top: 25%; height: 50%; width: 1px; background: var(--line); }
+.g-read { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; align-items: center; margin-bottom: 8px; }
+.g-art svg { max-width: 190px !important; margin: 0 auto; display: block; }
+.g-tab { font-size: .9rem; margin: 0; }
+.g-list { margin: 0; padding-left: 22px; display: grid; gap: 7px; }
+.g-path { list-style: decimal; padding-left: 28px; display: grid; gap: 8px; margin: 10px 0 18px; }
+.g-path li { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.g-path li label { display: inline-flex; gap: 8px; align-items: center; margin-right: 8px; }
+.g-path li a { margin-left: 8px; white-space: nowrap; }
+.g-path li.upnext { border-color: var(--accent); }
+.g-path li.done b { text-decoration: line-through; color: var(--muted); }
+.g-tabs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.g-tabcard { display: grid; gap: 4px; align-content: start; text-decoration: none; color: var(--ink); margin: 0; }
+.g-tabcard:hover, .g-tabcard:focus-visible { border-color: var(--accent); }
+.g-words { display: grid; gap: 10px; margin: 0; }
+.g-words dt { font-weight: 700; } .g-words dd { margin: 0; color: var(--muted); }
+.how { margin: 0 0 18px; }
+.how .g-list { padding-bottom: 6px; max-width: 70ch; }
+.pt-first { margin-bottom: 16px; } .pt-first .pt-steps { margin-bottom: 8px; }
+section a[data-go]:not(.g-tabcard) { color: var(--accent); }
+button.kc, button.pc { font: inherit; color: var(--ink); cursor: pointer; }
+button.kc:hover, button.pc:hover, button.kc:focus-visible, button.pc:focus-visible { border-color: var(--accent); }
+@media (max-width: 600px) { .g-read { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .g-tabs { grid-template-columns: 1fr 1fr; } }
+
+/* wrapped lyric lines need room for the chord names above them */
+.lyrics .line { line-height: 2.5; margin-block: 0; }

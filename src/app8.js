@@ -18,7 +18,8 @@ const SR_PROGS = {
   minor: [["i","iv","v","i","The basic minor key loop."],
           ["i","VI","III","VII","A big, dramatic minor loop used in lots of rock and pop."],
           ["i","VII","VI","VII","A rocky minor loop."],
-          ["i","iv","VII","III","A smooth minor loop."]],
+          ["i","iv","VII","III","A smooth minor loop."],
+          ["i","VII","VI","V","The flamenco one. The last chord is major on purpose, which gives it the Spanish sound."]],
 };
 const SR_MODES = [
   ["Ionian", "the normal major scale. Happy and bright."],
@@ -30,9 +31,11 @@ const SR_MODES = [
   ["Locrian", "very unstable. Rarely used. Fine to skip."],
 ];
 let srKey = "C", srFrame = "major", srPos = 0;
-try { const s = JSON.parse(localStorage.getItem("ct-sr") || "{}"); if (ROOTS.includes(s.key)) srKey = s.key; if (SR_FRAMES[s.frame]) srFrame = s.frame; } catch (e) {}
+try { const s = JSON.parse(localStorage.getItem("ct-sr") || "{}"); if (SR_FRAMES[s.frame]) srFrame = s.frame; if (/^[A-G][#b]?$/.test(s.key || "")) srKey = s.key; } catch (e) {}
 srPos = pcOf(srKey);
-$("sr-key").innerHTML = ROOTS.map(r => `<option value="${r}">${r}${ROOT_ALT[r] ? " (" + ROOT_ALT[r] + ")" : ""}</option>`).join("");
+const srFormula = () => SR_PARENT[SR_FRAMES[srFrame].parent];
+function srSyncKey() { srKey = bestRoot(srKey, srFormula()); $("sr-key").innerHTML = rootOptions(srFormula()); $("sr-key").value = srKey; }
+srSyncKey();
 $("sr-frame").value = srFrame; $("sr-key").value = srKey;
 
 function srTriad(root, parentF, i, sev) {
@@ -83,15 +86,16 @@ function renderSlideRule(animate = true) {
   const scaleNames = fr.f.map(l => spell(root, l));
   // relative key line
   const rel = fr.parent === "major" ? `${spell(root, "6")} minor` : `${spell(root, "b3")} major`;
-  $("sr-key-line").innerHTML = `<b>${esc(root)} ${fr.name}</b>: ${scaleNames.map(esc).join(" · ")}. It shares its notes with <b>${esc(rel)}</b>${fr.f.length === 5 ? " (5 of them)" : ""}.`;
+  $("sr-key-line").innerHTML = `<b>${esc(root)} ${fr.name}</b>: ${scaleNames.map(n => esc(noteHint(n))).join(" · ")}. It shares its notes with <b>${esc(rel)}</b>${fr.f.length === 5 ? " (5 of them)" : ""}.`;
   $("sr-scale").innerHTML = fr.f.map((l, i) => `<span class="nchip${i === 0 ? " root" : ""}">${esc(scaleNames[i])}<small>${esc(l)}</small></span>`).join("");
   // chords
-  $("sr-chords-note").firstChild.textContent = fr.f.length === 5
-    ? `A pentatonic card has only 5 holes, so it borrows its chords from the full ${fr.parent} scale. Your pentatonic notes sound good over all of these. `
-    : "Every hole has its own chord. ";
+  $("sr-chords-lead").textContent = fr.f.length === 5
+    ? `A pentatonic card has only 5 holes, so it borrows its chords from the full ${fr.parent} scale. Your pentatonic notes sound good over all of these.`
+    : "Every hole has its own chord.";
   $("sr-chords").innerHTML = chords.map(c => `<button type="button" class="sr-chord${/dim|m7b5/.test(c.type) ? " dim" : ""}" data-chord="${esc(c.label)}"><small>${esc(c.rn)}</small><b>${esc(c.label)}</b></button>`).join("");
   // progressions
   const byRn = {}; chords.forEach(c => { byRn[c.rn.replace(/maj7|7$/, "")] = c; });
+  if (fr.parent === "minor") byRn.V = { label: spell(root, "5") + (sev ? "7" : "") };
   $("sr-progs").innerHTML = SR_PROGS[fr.parent].map(p => {
     const rns = p.slice(0, -1), note = p[p.length - 1];
     return `<div class="sr-prog"><div class="sr-prog-row">${rns.map(r => { const c = byRn[r]; return `<span class="sr-pchip"><small>${r}</small><b>${c ? esc(c.label) : "?"}</b></span>`; }).join("")}</div><span class="muted">${esc(note)}</span></div>`;
@@ -110,8 +114,7 @@ function renderSlideRule(animate = true) {
 function srSetPos(p, animate = true) {
   // keep the strip within its 3 octaves by wrapping without animation
   srPos = ((p % 12) + 12) % 12;
-  const pref = ROOTS.find(r => pcOf(r) === srPos);
-  srKey = pref; $("sr-key").value = srKey;
+  srKey = bestRoot(ROOTS.find(r => pcOf(r) === srPos), srFormula()); $("sr-key").value = srKey;
   if (animate && Math.abs(p - srPosRaw) === 1) {
     // animate the one-step slide, then snap back into range
     const cw = $("sr-rule").clientWidth / 13, strip = $("sr-strip");
@@ -125,7 +128,7 @@ let srPosRaw = srPos;
 $("sr-left").addEventListener("click", () => srSetPos(srPosRaw + 1));
 $("sr-right").addEventListener("click", () => srSetPos(srPosRaw - 1));
 $("sr-key").addEventListener("change", e => { srSetPos(pcOf(e.target.value), false); srKey = e.target.value; $("sr-key").value = srKey; renderSlideRule(false); });
-$("sr-frame").addEventListener("change", e => { srFrame = e.target.value; renderSlideRule(false); });
+$("sr-frame").addEventListener("change", e => { srFrame = e.target.value; srSyncKey(); renderSlideRule(false); });
 $("sr-sev").addEventListener("change", () => renderSlideRule(false));
 $("sr-rule").addEventListener("keydown", e => {
   if (e.key === "ArrowLeft") { e.preventDefault(); srSetPos(srPosRaw + 1); }
@@ -142,11 +145,11 @@ $("sr-rule").addEventListener("keydown", e => {
 })();
 $("sr-chords").addEventListener("click", e => {
   const b = e.target.closest("[data-chord]"); if (!b) return;
-  goTab("chords"); $("cfind").value = b.dataset.chord; $("cfind").dispatchEvent(new Event("input"));
+  openChord(b.dataset.chord);
 });
 $("sr-neck").addEventListener("click", () => {
   $("fb-mode").value = "scale"; $("fb-mode").dispatchEvent(new Event("change"));
-  $("fb-root").value = srKey; $("fb-scale").value = srFrame;
+  $("fb-root").value = ROOTS.find(r => pcOf(r) === pcOf(srKey)); $("fb-scale").value = srFrame;
   $("fb-root").dispatchEvent(new Event("change")); $("fb-scale").dispatchEvent(new Event("change"));
   goTab("fretboard");
 });
@@ -156,3 +159,4 @@ window.addEventListener("resize", () => { clearTimeout(srResizeT); srResizeT = s
 const srObs = new MutationObserver(() => { if (!$("sliderule").hidden) renderSlideRule(false); });
 srObs.observe($("sliderule"), { attributes: true, attributeFilter: ["hidden"] });
 renderSlideRule(false);
+window.ctReady = true;

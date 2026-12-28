@@ -23,6 +23,22 @@ function spell(root, label) {
   return LET[li] + (d === 0 ? "" : d > 0 ? "#".repeat(d) : "b".repeat(-d));
 }
 
+// ---- Which name to use for a black-key note ----
+// Db and C# are the same fret, but only one of them gives a sensible scale or chord. Db minor would need Fb and Bbb,
+// and G# major would need an F double sharp, so nobody writes those. This picks the spelling with the fewest awkward names.
+function spellCost(root, labels) {
+  return labels.reduce((c, l) => {
+    const n = spell(root, l), acc = n.length - 1;
+    return c + acc + (acc > 1 ? 3 : 0) + (/^(E#|B#|Cb|Fb)$/.test(n) ? 1 : 0);
+  }, 0);
+}
+function bestRoot(root, labels) {
+  const base = ROOTS.find(r => pcOf(r) === pcOf(root)), alt = ROOT_ALT[base];
+  return alt && spellCost(alt, labels) < spellCost(base, labels) ? alt : base;
+}
+// "Bbb" -> "A", "Fb" -> "E": the everyday name of an odd-looking note, or "" if the name is already an everyday one.
+function plainName(n) { return n.length > 2 || /^(E#|B#|Cb|Fb)$/.test(n) ? ROOTS.find(r => pcOf(r) === pcOf(n)) : ""; }
+
 const T = (g, id, sym, name, f) => ({ g, id, sym, name, f });
 const CHORD_TYPES = [
   T("Triads", "maj", "", "Major", ["1","3","5"]),
@@ -33,7 +49,7 @@ const CHORD_TYPES = [
   T("Triads", "sus24", "sus2sus4", "Suspended 2nd and 4th", ["1","2","4","5"]),
   T("Triads", "dim", "dim", "Diminished", ["1","b3","b5"]),
   T("Triads", "aug", "aug", "Augmented", ["1","3","#5"]),
-  T("Triads", "b5", "b5", "Major flat 5", ["1","3","b5"]),
+  T("Triads", "b5", "(b5)", "Major flat 5", ["1","3","b5"]),
   T("Added notes", "add9", "add9", "Add 9", ["1","3","5","9"]),
   T("Added notes", "madd9", "m(add9)", "Minor add 9", ["1","b3","5","9"]),
   T("Added notes", "add4", "add4", "Add 4", ["1","3","4","5"]),
@@ -207,6 +223,9 @@ function fingerFrets(frets) {
   return { fingers, barre };
 }
 
+// The top four strings of an open D, slid up. Only used for Eb, where it is the low, easy version.
+const D_SHAPES = { maj: [N,N,0,2,3,2], min: [N,N,0,2,3,1], "7": [N,N,0,2,1,2], maj7: [N,N,0,2,2,2], m7: [N,N,0,2,1,1], sus2: [N,N,0,2,3,0], sus4: [N,N,0,2,3,3] };
+
 function movable(shape, fret, label) {
   const frets = shape.map(r => r === null ? null : r + fret);
   const fg = fingerFrets(frets);
@@ -214,10 +233,16 @@ function movable(shape, fret, label) {
   return { frets, fingers: fg.fingers, barre: fg.barre, base: fret > 0 ? fret : 1, label };
 }
 function chordName(root, typeId, bass) { return root + TYPE[typeId].sym + (bass && pcOf(bass) !== pcOf(root) ? "/" + bass : ""); }
+// The name people actually use: C#m, not Dbm. Works for slash chords too.
+function niceRoot(root, typeId) { return bestRoot(root, TYPE[typeId].f); }
+function niceName(root, typeId, bass) {
+  const r = niceRoot(root, typeId), b = bass && pcOf(bass) !== pcOf(root) ? bassOptions(r, typeId).find(o => pcOf(o.name) === pcOf(bass)) : null;
+  return chordName(r, typeId, b ? b.name : "");
+}
 // Bass notes you can put under a chord: its own notes first (inversions), then the rest.
 function bassOptions(root, typeId) {
   const tones = chordNotes(root, typeId), rp = pcOf(root), out = [], seen = new Set([rp]);
-  tones.forEach(n => { if (!seen.has(n.pc)) { seen.add(n.pc); out.push({ name: n.name, tone: n.label }); } });
+  tones.forEach(n => { if (!seen.has(n.pc)) { seen.add(n.pc); out.push({ name: n.name.length > 2 ? plainName(n.name) : n.name, tone: n.label }); } });
   ROOTS.forEach(r => { const pc = pcOf(r); if (!seen.has(pc)) { seen.add(pc); out.push({ name: r, tone: null }); } });
   return out;
 }
@@ -302,6 +327,7 @@ function autoFinger(frets) {
   return { frets, fingers: fg.fingers, barre: fg.barre, base: 1, label: fg.barre ? "Barre, fret " + minF : "Open" };
 }
 function chordVoicings(root, typeId, bass) {
+  root = ROOTS.find(r => pcOf(r) === pcOf(root));   // "Fb" and "E" are the same shapes
   if (bass && pcOf(bass) !== pcOf(root)) {
     const key = Object.keys(SLASH).find(k => { const [r, ty, b] = k.split("|"); return ty === typeId && pcOf(r) === pcOf(root) && pcOf(b) === pcOf(bass); });
     const gen = generatedVoicings(root, typeId, bass);
@@ -320,10 +346,15 @@ function chordVoicings(root, typeId, bass) {
   if (E_SHAPES[typeId]) cands.push(movable(E_SHAPES[typeId], (pc - 4 + 12) % 12, "E shape"));
   if (typeId === "69") cands.push(movable([N,1,0,0,1,1], (pc - 9 + 12 - 1 + 12) % 12, "A shape"));
   else if (A_SHAPES[typeId]) cands.push(movable(A_SHAPES[typeId], (pc - 9 + 12) % 12, "A shape"));
+  if (pc === 3 && D_SHAPES[typeId]) cands.push(movable(D_SHAPES[typeId], 1, "D shape"));
+  const low = v => Math.min(...v.frets.filter(f => f > 0));
+  // If the only movable shape is far up the neck, show an easier one near the nut first.
+  const found = cands.filter(Boolean);
+  if (!o && found.length && Math.min(...found.map(low)) >= 6) generatedVoicings(root, typeId).filter(v => low(v) <= 4).slice(0, 2).forEach(add);
   cands.filter(Boolean).sort((a, b) => a.base - b.base).forEach(v => {
     if (v.base === 1 && !v.barre && v.frets.every(f => f === null || f <= 4) && v.frets.some(f => f === 0)) v.label = "Open";
     else v.label = (v.barre ? "Barre" : "Movable") + ", " + v.label + ", fret " + (v.base);
-    add(v);
+    if (out.length < 4) add(v);
   });
   if (out.length < 3) generatedVoicings(root, typeId).forEach(v => { if (out.length < 3) add(v); });
   return out;
@@ -361,7 +392,7 @@ const SCALE = Object.fromEntries(SCALES.map(s => [s.id, s]));
 const SCALE_NOTES = {
   egyptian: "Western guitar books call this the Egyptian scale. It has five notes and no half steps, so it sounds open and a bit unresolved.",
   hijaz: "The scale most people mean by an Arabic or Middle Eastern sound. The step from the 2nd note to the 3rd is the big, exotic one. Also called Phrygian dominant, and it is the 5th mode of harmonic minor.",
-  doubleharm: "Two of these big gaps. Known as Hijaz Kar in Arabic music and the Byzantine scale in Greek music.",
+  doubleharm: "Like Hijaz but with two of the big, exotic steps. Known as Hijaz Kar in Arabic music and the Byzantine scale in Greek music.",
   nikriz: "Dorian with a raised 4th. Used in Arabic and Turkish music and in some Eastern European folk music.",
   hungarian: "Harmonic minor with a raised 4th.",
   persian: "A dark, tense scale with a flat 2nd and flat 5th.",
@@ -397,8 +428,8 @@ const PROGRESSIONS = [
   { name: "Jazz: ii V I", mode: "major", steps: [2,5,1], note: "Best played with 7th chords.", sevenths: true },
   { name: "Sad pop: vi IV I V", mode: "major", steps: [6,4,1,5], note: "Same chords as the pop loop, starting on the minor." },
   { name: "Minor: i VII VI VII", mode: "minor", steps: [1,7,6,7], note: "Rock and epic-sounding minor loop." },
-  { name: "Minor: i iv v", mode: "minor", steps: [1,4,5], note: "The minor-key version of I IV V." },
-  { name: "Andalusian: i VII VI V", mode: "minor", steps: [1,7,6,5], note: "Flamenco-style descent." },
+  { name: "Minor: i iv v", mode: "minor", steps: [1,4,5], note: "The minor-key version of I IV V. Many songs swap the last chord for a major one, because it pulls harder back to the start." },
+  { name: "Andalusian: i VII VI V", mode: "minor", steps: [1,7,6,5], major5: true, note: "Flamenco-style descent. The last chord is major on purpose, even in a minor key. That is what gives it the Spanish sound." },
   { name: "12-bar blues", mode: "major", steps: [1,1,1,1,4,4,1,1,5,4,1,5], note: "One chord per bar. Play them as 7th chords for a bluesy sound.", sevenths: true },
 ];
 
@@ -451,7 +482,13 @@ function pentaBoxes(rootName, kind) {
 
 
 // ---- Typed chord names ("G5", "Am7", "D6/9", "C/G", "F#m7b5") ----
-const TYPE_ALIASES = { "min": "m", "-": "m", "minor": "m", "major": "", "maj": "", "power": "5", "pwr": "5", "dom7": "7", "dominant7": "7", "aug": "+", "o": "dim", "°": "dim", "ø": "m7b5", "min7": "m7", "-7": "m7", "min6": "m6", "min9": "m9", "min11": "m11", "min13": "m13", "ma7": "maj7", "mi7": "m7", "mi": "m", "69": "6/9", "m69": "m6/9", "sus": "sus4" };
+const TYPE_ALIASES = {
+  "min": "m", "-": "m", "minor": "m", "mi": "m", "major": "", "maj": "", "power": "5", "pwr": "5", "sus": "sus4", "2": "add9", "add2": "add9", "4": "sus4", "add11": "add4", "madd9": "m(add9)", "madd2": "m(add9)",
+  "+": "aug", "+7": "7#5", "7+": "7#5", "aug7": "7#5", "7+5": "7#5", "7-5": "7b5", "7+9": "7#9", "7-9": "7b9", "b5": "(b5)", "-5": "(b5)",
+  "o": "dim", "°": "dim", "o7": "dim7", "°7": "dim7", "ø": "m7b5", "ø7": "m7b5", "m7-5": "m7b5", "min7b5": "m7b5", "-7b5": "m7b5",
+  "dom7": "7", "dominant7": "7", "7sus": "7sus4", "9sus": "9sus4", "min7": "m7", "-7": "m7", "mi7": "m7", "min6": "m6", "min9": "m9", "min11": "m11", "min13": "m13",
+  "ma7": "maj7", "δ": "maj7", "δ7": "maj7", "δ9": "maj9", "mm7": "m(maj7)", "mmaj7": "m(maj7)", "minmaj7": "m(maj7)", "69": "6/9", "6add9": "6/9", "m69": "m6/9",
+};
 function parseNoteName(t) {
   const m = String(t).trim().replace(/♯/g, "#").replace(/♭/g, "b").match(/^([A-Ga-g])([#b]{0,2})$/);
   if (!m) return null;
@@ -460,6 +497,7 @@ function parseNoteName(t) {
 }
 function matchChordType(rem) {
   const bySym = {}; CHORD_TYPES.forEach(t => { if (!(t.sym in bySym)) bySym[t.sym] = t.id; });
+  if (rem === "M") return "maj";
   const tries = [rem];
   if (rem.toLowerCase() in TYPE_ALIASES) tries.push(TYPE_ALIASES[rem.toLowerCase()]);
   if (/^M(\d|aj|AJ)/.test(rem)) tries.push(rem.replace(/^M(aj|AJ)?/, "maj"));
@@ -491,4 +529,4 @@ function parseChordText(text) {
   if (bass && pcOf(bass) === pcOf(root.root)) bass = "";
   return { root: root.root, type, bass };
 }
-if (typeof module !== "undefined") module.exports = { parseChordText, pcOf, spell, CHORD_TYPES, TYPE, ROOTS, chordVoicings, chordNotes, chordName, bassOptions, pentaBoxes, scaleNotes, SCALES, keyChords, TUNINGS, openFreq, STD_PC };
+if (typeof module !== "undefined") module.exports = { bestRoot, niceRoot, niceName, plainName, PROGRESSIONS, parseChordText, pcOf, spell, CHORD_TYPES, TYPE, ROOTS, chordVoicings, chordNotes, chordName, bassOptions, pentaBoxes, scaleNotes, SCALES, keyChords, TUNINGS, openFreq, STD_PC };

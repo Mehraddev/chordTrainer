@@ -638,6 +638,36 @@ svg.chord .fnum.cur { fill: var(--on-accent); }
   .sr-cell { font-size: .95rem; }
 }
 
+/* start here + how-to folds */
+nav.jump a.grp { margin-left: 10px; position: relative; }
+nav.jump a.grp::before { content: ""; position: absolute; left: -8px; top: 25%; height: 50%; width: 1px; background: var(--line); }
+.g-read { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; align-items: center; margin-bottom: 8px; }
+.g-art svg { max-width: 190px !important; margin: 0 auto; display: block; }
+.g-tab { font-size: .9rem; margin: 0; }
+.g-list { margin: 0; padding-left: 22px; display: grid; gap: 7px; }
+.g-path { list-style: decimal; padding-left: 28px; display: grid; gap: 8px; margin: 10px 0 18px; }
+.g-path li { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.g-path li label { display: inline-flex; gap: 8px; align-items: center; margin-right: 8px; }
+.g-path li a { margin-left: 8px; white-space: nowrap; }
+.g-path li.upnext { border-color: var(--accent); }
+.g-path li.done b { text-decoration: line-through; color: var(--muted); }
+.g-tabs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.g-tabcard { display: grid; gap: 4px; align-content: start; text-decoration: none; color: var(--ink); margin: 0; }
+.g-tabcard:hover, .g-tabcard:focus-visible { border-color: var(--accent); }
+.g-words { display: grid; gap: 10px; margin: 0; }
+.g-words dt { font-weight: 700; } .g-words dd { margin: 0; color: var(--muted); }
+.how { margin: 0 0 18px; }
+.how .g-list { padding-bottom: 6px; max-width: 70ch; }
+.pt-first { margin-bottom: 16px; } .pt-first .pt-steps { margin-bottom: 8px; }
+section a[data-go]:not(.g-tabcard) { color: var(--accent); }
+button.kc, button.pc { font: inherit; color: var(--ink); cursor: pointer; }
+button.kc:hover, button.pc:hover, button.kc:focus-visible, button.pc:focus-visible { border-color: var(--accent); }
+@media (max-width: 600px) { .g-read { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .g-tabs { grid-template-columns: 1fr 1fr; } }
+
+/* wrapped lyric lines need room for the chord names above them */
+.lyrics .line { line-height: 2.5; margin-block: 0; }
+
 body { margin: 0; }
 </style>
 </head>
@@ -647,7 +677,7 @@ body { margin: 0; }
   <div class="wrap">
     <a class="brand" id="home-link" href="#chords" aria-label="chordTrainer home"><img class="brand-logo" src="icons/logo.svg" alt="" width="28" height="28">chord<span>Trainer</span></a>
     <nav class="jump" aria-label="Sections">
-      <a href="#chords">Chords</a><a href="#mine">My chords</a><a href="#exercises">Exercises</a><a href="#drills">Drills</a><a href="#pentatonics">Pentatonics</a><a href="#fretboard">Fretboard</a><a href="#keys">Keys</a><a href="#sliderule">Slide rule</a><a href="#practice">Trainer</a><a href="#strumming">Strumming</a><a href="#songs">Songs</a><a href="#video">Video</a><a href="#reference">Tuning</a>
+      <a href="#guide">Start here</a><a href="#chords" class="grp">Chords</a><a href="#mine">My chords</a><a href="#songs">Songs</a><a href="#practice" class="grp">Trainer</a><a href="#strumming">Strumming</a><a href="#exercises">Exercises</a><a href="#drills">Drills</a><a href="#pentatonics" class="grp">Pentatonics</a><a href="#fretboard">Fretboard</a><a href="#keys">Keys</a><a href="#sliderule">Slide rule</a><a href="#video" class="grp">Video</a><a href="#reference">Tuning</a>
     </nav>
     <div class="hand" role="group" aria-label="Which hand do you play with">
       <button id="hand-left" type="button" data-hand="left">Left<span class="hh">-handed</span></button>
@@ -679,9 +709,72 @@ body { margin: 0; }
     </div>
   </section>
 
+  <section id="guide" aria-labelledby="guide-h">
+    <h2 id="guide-h">Start here</h2>
+    <p class="lede">How to read the pictures on this site, what to practise and in what order, and what each tab is for.</p>
+
+    <h3 class="sub-h">1. How to read a chord picture</h3>
+    <div class="panel g-read">
+      <div class="g-art" id="g-chord"></div>
+      <div>
+        <p>Imagine the guitar standing up in front of you, strings facing you. This is a C chord.</p>
+        <ul class="g-list">
+          <li><b>Lines going down</b> are the strings. The letters underneath name them. <span id="g-side"></span></li>
+          <li><b>Lines going across</b> are the frets. The thick line at the top is the nut, the end nearest the tuning pegs.</li>
+          <li><b>Dots</b> show where to press. The number is the finger: 1 index, 2 middle, 3 ring, 4 little finger.</li>
+          <li><b>o</b> means play that string without pressing it. <b>x</b> means don't play it.</li>
+          <li><b>One bar across several strings</b> means one finger lies flat over all of them. That is a barre.</li>
+          <li><b>No thick line at the top?</b> Then the shape is further up the neck. The number beside the top row tells you which fret to start on.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="sub-h">2. How to read tab</h3>
+    <div class="panel g-read">
+      <pre class="pt-tab g-tab" aria-label="Tab example">e|---------0---|
+B|------1------|
+G|---0---------|
+D|-------------|
+A|-3-----------|
+E|-------------|</pre>
+      <div>
+        <ul class="g-list">
+          <li>Each line is a string. The <b>thinnest</b> string is on top, which feels upside down at first.</li>
+          <li>A number is the fret to press. <b>0</b> means play the string open.</li>
+          <li>Read left to right. Numbers stacked on top of each other are played together.</li>
+          <li>This example picks a C chord one note at a time: A string fret 3, G open, B fret 1, thin e open.</li>
+          <li>Tab is the same for left-handed and right-handed players. Nothing needs flipping.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="sub-h">3. What to learn, in order</h3>
+    <p class="muted">Tick things off as you go. Move on when a step feels easy, not perfect. Your ticks are saved in this browser.</p>
+    <ol class="g-path" id="g-path"></ol>
+
+    <h3 class="sub-h">4. A 30-minute practice</h3>
+    <div class="panel">
+      <ul class="g-list">
+        <li><b>5 minutes:</b> one-minute changes, mostly the change you find hardest. <a href="#practice" data-go="practice">Trainer</a></li>
+        <li><b>15 minutes:</b> two or three songs from start to finish. If you miss a change, keep strumming and catch the next one. <a href="#songs" data-go="songs">Songs</a></li>
+        <li><b>10 minutes:</b> pentatonic Box 1. Half running it slowly, half making up short phrases. <a href="#pentatonics" data-go="pentatonics">Pentatonics</a></li>
+      </ul>
+      <p class="muted">Only got 10 minutes? Do 5 of changes and 5 of whichever you enjoy more. A little most days beats one long session.</p>
+    </div>
+
+    <h3 class="sub-h">5. What each tab is for</h3>
+    <div class="g-tabs" id="g-tabs"></div>
+
+    <details class="fold">
+      <summary><span class="sub-h">6. Words you will run into</span></summary>
+      <dl class="g-words" id="g-words"></dl>
+    </details>
+  </section>
+
   <section id="chords" aria-labelledby="chords-h">
     <h2 id="chords-h">Chord finder</h2>
-    <p class="lede">Pick a note and a chord type to see the shapes. Each chord has an open version where there is one, and barre versions you can slide up and down the neck.</p>
+    <p class="lede">Pick a note and a chord type to see the shapes. Each chord has an open version where there is one, and barre versions you can slide up and down the neck. New to these pictures? <a href="#guide" data-go="guide">See how to read them</a>.</p>
+    <details class="fold how"><summary><span class="sub-h">How to learn a new chord</span></summary><ol class="g-list"><li>Put the fingers down slowly, one at a time, on the tips. Keep each one just behind the metal fret, not on top of it.</li><li>Pick each string on its own, skipping the ones marked x. Every note should ring.</li><li>If a string is dead, a finger is probably leaning on it. Curl that finger more. If it buzzes, move closer to the fret or press a little harder.</li><li>Lift your whole hand off, then put the chord back. Repeat 10 times.</li><li>Practise changing between it and a chord you already know. That is the part songs need.</li><li>Several shapes shown? Start with the first one. They are all the same chord, played in different places.</li></ol></details>
     <div class="quick" role="group" aria-label="Beginner chords">
       <span class="quick-label">Beginner chords</span>
       <div id="quick"></div>
@@ -834,6 +927,20 @@ body { margin: 0; }
     <h2 id="pt-h">Pentatonic scales</h2>
     <p class="lede">A pentatonic scale has only five notes per octave, which is why it is the scale most guitarists learn first for solos. Pick a key below to see the five boxes, then follow the order the guides recommend.</p>
 
+    <div class="panel pt-first">
+      <h3 class="sub-h">Never played a scale? Do this first</h3>
+      <ol class="pt-steps">
+        <li><b>It is not a chord, so don't strum it.</b> You play one note at a time. Every dot is a note you can use.</li>
+        <li><b>Leave the settings on A minor and look at Box 1.</b> It covers frets 5 to 8, and that is all you need for weeks.</li>
+        <li><b>Give each finger its own fret.</b> Index on fret 5, ring on fret 7, little finger on fret 8. If the stretch is too much, use your ring finger on fret 8 for now. <span class="src">Fender, Pickup Music, JustinGuitar</span></li>
+        <li><b>Start tiny.</b> Only the thinnest string: fret 5, fret 8, back and forth. When that is boring, add the next string.</li>
+        <li><b>With a pick:</b> swap between down and up strokes. <b>With fingers:</b> rest your thumb on the thick E string and use index for G, middle for B and ring for the thin e.</li>
+        <li><b>Then make something up.</b> Play 3 to 5 notes, stop, leave a gap, and finish on a coloured dot. That is the home note, so it sounds finished.</li>
+        <li><b>Use backing music in the same key.</b> Search for "slow A minor backing track" and paste the link into the <a href="#video" data-go="video">Video tab</a>, with the mirror switched off.</li>
+      </ol>
+      <p class="muted">Feeling clumsy is normal. Hitting one string at a time is a new skill, even if your chords are good. Steps without a source are general playing advice.</p>
+    </div>
+
     <div class="panel pt-pick">
       <label for="pt-root">Key <select id="pt-root"></select></label>
       <label for="pt-kind">Scale <select id="pt-kind"><option value="minor">Minor pentatonic</option><option value="major">Major pentatonic</option></select></label>
@@ -841,12 +948,12 @@ body { margin: 0; }
     </div>
     <div class="panel pt-notes" id="pt-notes" role="status"></div>
     <div class="pt-grid" id="pt-grid"></div>
-    <p class="muted pt-legend">The coloured dot is the root. Dots on the left or right follow your hand switch. A "0" above the nut means that string is played open. Each box has exactly two notes on every string.</p>
+    <p class="muted pt-legend">The coloured dot is the root. Dots on the left or right follow your hand switch. A dot above the thick line (the nut) means you play that string open. Each box has exactly two notes on every string.</p>
     <p class="muted pt-legend" id="pt-same"></p>
     <button class="btn small ghost" id="pt-neck" type="button">Show this scale on the whole neck</button>
 
-    <h3 class="sub-h">How to learn it</h3>
-    <p class="muted">Everything here comes from the guides listed at the bottom. The name in brackets is where each tip is from.</p>
+    <h3 class="sub-h">What the guides recommend</h3>
+    <p class="muted">Everything in this list comes from the guides at the bottom. The tag shows which one.</p>
     <ol class="pt-steps">
       <li><b>Learn Box 1 first, then Box 2.</b> "Pattern 1 comes first" and Pattern 2 "should be the second shape you learn". <span class="src">JustinGuitar</span></li>
       <li><b>Go slowly.</b> Play a pattern perfectly at a very slow speed, about 10 times, before speeding up, so you don't build habits you'll have to fix later. <span class="src">JustinGuitar</span></li>
@@ -910,7 +1017,7 @@ body { margin: 0; }
     </ul>
 
     <details class="fold" id="pt-sources">
-      <summary><span class="sub-h">Sources and what I could check</span></summary>
+      <summary><span class="sub-h">Sources, and how the diagrams were checked</span></summary>
       <ul class="pt-src">
         <li><a href="https://justinguitar.com/guitar-lessons/minor-pentatonic-the-5-patterns-sc-304" rel="noopener">JustinGuitar: Minor Pentatonic, the 5 Patterns</a></li>
         <li><a href="https://www.guitarriver.com/the-five-positions-of-the-minor-pentatonic-scale/" rel="noopener">Guitar River: The Five Positions of the Minor Pentatonic Scale</a></li>
@@ -919,6 +1026,9 @@ body { margin: 0; }
         <li><a href="https://musicgurus.com/blog/learning-the-minor-and-major-pentatonic-scale-on-guitar" rel="noopener">Music Gurus: Learning the Minor and Major Pentatonic Scale</a></li>
         <li><a href="https://hub.yamaha.com/guitars/g-how-to/a-guitarists-guide-to-major-and-minor-pentatonic-scales" rel="noopener">Yamaha: A Guitarist's Guide to Major and Minor Pentatonic Scales</a></li>
         <li><a href="https://www.ubisoft.com/en-au/game/rocksmith/plus/news-updates/232gaocCQ6PBkV8gfyLFsc/how-to-practice-the-pentatonic-scale-on-guitar" rel="noopener">Rocksmith: How to practice the pentatonic scale on guitar</a></li>
+        <li><a href="https://www.fender.com/articles/scales/a-minor-pentatonic-guitar-scale" rel="noopener">Fender: A Minor Pentatonic Guitar Scale</a></li>
+        <li><a href="https://pickupmusic.com/blog/how-to-play-minor-pentatonic-scales" rel="noopener">Pickup Music: How to Play Minor Pentatonic Scales</a></li>
+        <li><a href="https://amara.org/videos/AvR86nbQPWTl/en" rel="noopener">JustinGuitar: Minor Pentatonic Scale (lesson BC-176, transcript)</a></li>
         <li><a href="https://yousician.com/blog/4-pentatonic-scale-patterns-to-practice" rel="noopener">Yousician: Pentatonic Scale Patterns to Practice</a></li>
         <li><a href="https://community.justinguitar.com/t/a-learning-practice-routine-to-blend-minor-major-pentatonic-scales/76173/2" rel="noopener">JustinGuitar community: a practice routine to blend minor and major pentatonic scales</a></li>
       </ul>
@@ -929,6 +1039,7 @@ body { margin: 0; }
   <section id="fretboard" aria-labelledby="fb-h">
     <h2 id="fb-h">Fretboard</h2>
     <p class="lede">See any scale, chord or single note across the whole neck. The Egyptian and Middle Eastern scales are in the list under "Egyptian and Middle Eastern".</p>
+    <details class="fold how"><summary><span class="sub-h">What am I looking at?</span></summary><ol class="g-list"><li>This is the whole neck lying flat. Each row is a string, and the thick line is the nut. The numbers are frets.</li><li>Every circle is a note you are allowed to play. The coloured ones are the <b>root</b>, the home note. Phrases that end there sound finished.</li><li>You do not play all of it. Pick a patch about four frets wide and stay there. For A minor pentatonic, frets 5 to 8 is Box 1.</li><li>To find one note everywhere, set Show to "One note". Learning the thick E and A strings first helps most, because that is where barre chords get their names.</li><li>For learning a scale step by step, the <a href="#pentatonics" data-go="pentatonics">Pentatonics tab</a> is easier than this view.</li></ol></details>
     <div class="panel fb-controls">
       <label for="fb-mode">Show<select id="fb-mode">
         <option value="scale">A scale</option><option value="chord">Chord notes</option>
@@ -1001,7 +1112,7 @@ body { margin: 0; }
       </div>
       <div class="panel sr-card">
         <h3 class="sub-h">2. The chords in this key</h3>
-        <p class="muted" id="sr-chords-note">Every hole has its own chord. Big Roman numerals (I, IV, V) are major chords. Small ones (ii, iii, vi) are minor. A little circle (vii&deg;) is diminished, a tense chord you can skip for now. Tap a chord to see how to play it.</p>
+        <p class="muted" id="sr-chords-note"><span id="sr-chords-lead"></span> Big Roman numerals (I, IV, V) are major chords. Small ones (ii, iii, vi) are minor. A little circle (vii&deg;) is diminished, a tense chord you can skip for now. Tap a chord to see how to play it.</p>
         <div class="sr-chordrow" id="sr-chords"></div>
       </div>
       <div class="panel sr-card">
@@ -1025,6 +1136,7 @@ body { margin: 0; }
   <section id="keys" aria-labelledby="keys-h">
     <h2 id="keys-h">Keys and progressions</h2>
     <p class="lede">Chords that sound good together all come from the same key. Pick a key to see them, then try a common progression.</p>
+    <details class="fold how"><summary><span class="sub-h">What is a key, and why should I care?</span></summary><ol class="g-list"><li>A key is a team of 7 notes. The chords built from those notes are the ones below, and they sound good together.</li><li>You do not need this to play songs. It helps you guess the chords of a song, use a capo, write your own, and pick the right scale to solo with.</li><li>The Roman numerals are just numbers for the chords. Big ones (I, IV, V) are major, small ones (ii, iii, vi) are minor.</li><li>Start with C, G, D, A and E. Most of their chords are open chords. Keys further round the circle need more barre chords.</li><li>Tap any chord to open it in the chord finder.</li><li>Want to see why it works? The <a href="#sliderule" data-go="sliderule">Slide rule</a> shows the pattern behind every key.</li></ol></details>
     <div class="panel keybar">
       <label for="key-root">Key<select id="key-root"></select></label>
       <div class="filters" role="group" aria-label="Major or minor">
@@ -1058,6 +1170,7 @@ body { margin: 0; }
   <section id="practice" aria-labelledby="practice-h">
     <h2 id="practice-h">Chord change trainer</h2>
     <p class="lede">Pick two chords and a strumming pattern. The metronome clicks and lights up each strum, and the chord switches every bar or two. Go slowly at first. Clean changes matter more than speed.</p>
+    <details class="fold how"><summary><span class="sub-h">How to use this</span></summary><ol class="g-list"><li>Choose two chords, ideally the change you find hardest.</li><li>Set the pattern to "Four downs" and the speed to 60 or slower.</li><li>Press Start. Watch "Up next" and get ready to move early. It is fine to lift your fingers during the last strum of the bar.</li><li>Never stop when you miss one. Keep the strumming hand moving and land the next chord.</li><li>When you can go two minutes without a miss, add 5 beats per minute or try the next strumming pattern.</li><li>Finish with One-minute changes below and write down your score.</li></ol></details>
     <div class="trainer">
       <div class="panel controls">
         <div class="pair"><span class="pair-label">First chord</span>
@@ -1207,7 +1320,7 @@ body { margin: 0; }
   </section>
 
   <section id="reference" aria-labelledby="ref-h">
-    <h2 id="ref-h">Reference</h2>
+    <h2 id="ref-h">Note and interval tables</h2>
     <div class="two">
       <div class="panel">
         <h3 class="sub-h">Intervals</h3>
@@ -1250,6 +1363,22 @@ function spell(root, label) {
   return LET[li] + (d === 0 ? "" : d > 0 ? "#".repeat(d) : "b".repeat(-d));
 }
 
+// ---- Which name to use for a black-key note ----
+// Db and C# are the same fret, but only one of them gives a sensible scale or chord. Db minor would need Fb and Bbb,
+// and G# major would need an F double sharp, so nobody writes those. This picks the spelling with the fewest awkward names.
+function spellCost(root, labels) {
+  return labels.reduce((c, l) => {
+    const n = spell(root, l), acc = n.length - 1;
+    return c + acc + (acc > 1 ? 3 : 0) + (/^(E#|B#|Cb|Fb)$/.test(n) ? 1 : 0);
+  }, 0);
+}
+function bestRoot(root, labels) {
+  const base = ROOTS.find(r => pcOf(r) === pcOf(root)), alt = ROOT_ALT[base];
+  return alt && spellCost(alt, labels) < spellCost(base, labels) ? alt : base;
+}
+// "Bbb" -> "A", "Fb" -> "E": the everyday name of an odd-looking note, or "" if the name is already an everyday one.
+function plainName(n) { return n.length > 2 || /^(E#|B#|Cb|Fb)$/.test(n) ? ROOTS.find(r => pcOf(r) === pcOf(n)) : ""; }
+
 const T = (g, id, sym, name, f) => ({ g, id, sym, name, f });
 const CHORD_TYPES = [
   T("Triads", "maj", "", "Major", ["1","3","5"]),
@@ -1260,7 +1389,7 @@ const CHORD_TYPES = [
   T("Triads", "sus24", "sus2sus4", "Suspended 2nd and 4th", ["1","2","4","5"]),
   T("Triads", "dim", "dim", "Diminished", ["1","b3","b5"]),
   T("Triads", "aug", "aug", "Augmented", ["1","3","#5"]),
-  T("Triads", "b5", "b5", "Major flat 5", ["1","3","b5"]),
+  T("Triads", "b5", "(b5)", "Major flat 5", ["1","3","b5"]),
   T("Added notes", "add9", "add9", "Add 9", ["1","3","5","9"]),
   T("Added notes", "madd9", "m(add9)", "Minor add 9", ["1","b3","5","9"]),
   T("Added notes", "add4", "add4", "Add 4", ["1","3","4","5"]),
@@ -1434,6 +1563,9 @@ function fingerFrets(frets) {
   return { fingers, barre };
 }
 
+// The top four strings of an open D, slid up. Only used for Eb, where it is the low, easy version.
+const D_SHAPES = { maj: [N,N,0,2,3,2], min: [N,N,0,2,3,1], "7": [N,N,0,2,1,2], maj7: [N,N,0,2,2,2], m7: [N,N,0,2,1,1], sus2: [N,N,0,2,3,0], sus4: [N,N,0,2,3,3] };
+
 function movable(shape, fret, label) {
   const frets = shape.map(r => r === null ? null : r + fret);
   const fg = fingerFrets(frets);
@@ -1441,10 +1573,16 @@ function movable(shape, fret, label) {
   return { frets, fingers: fg.fingers, barre: fg.barre, base: fret > 0 ? fret : 1, label };
 }
 function chordName(root, typeId, bass) { return root + TYPE[typeId].sym + (bass && pcOf(bass) !== pcOf(root) ? "/" + bass : ""); }
+// The name people actually use: C#m, not Dbm. Works for slash chords too.
+function niceRoot(root, typeId) { return bestRoot(root, TYPE[typeId].f); }
+function niceName(root, typeId, bass) {
+  const r = niceRoot(root, typeId), b = bass && pcOf(bass) !== pcOf(root) ? bassOptions(r, typeId).find(o => pcOf(o.name) === pcOf(bass)) : null;
+  return chordName(r, typeId, b ? b.name : "");
+}
 // Bass notes you can put under a chord: its own notes first (inversions), then the rest.
 function bassOptions(root, typeId) {
   const tones = chordNotes(root, typeId), rp = pcOf(root), out = [], seen = new Set([rp]);
-  tones.forEach(n => { if (!seen.has(n.pc)) { seen.add(n.pc); out.push({ name: n.name, tone: n.label }); } });
+  tones.forEach(n => { if (!seen.has(n.pc)) { seen.add(n.pc); out.push({ name: n.name.length > 2 ? plainName(n.name) : n.name, tone: n.label }); } });
   ROOTS.forEach(r => { const pc = pcOf(r); if (!seen.has(pc)) { seen.add(pc); out.push({ name: r, tone: null }); } });
   return out;
 }
@@ -1529,6 +1667,7 @@ function autoFinger(frets) {
   return { frets, fingers: fg.fingers, barre: fg.barre, base: 1, label: fg.barre ? "Barre, fret " + minF : "Open" };
 }
 function chordVoicings(root, typeId, bass) {
+  root = ROOTS.find(r => pcOf(r) === pcOf(root));   // "Fb" and "E" are the same shapes
   if (bass && pcOf(bass) !== pcOf(root)) {
     const key = Object.keys(SLASH).find(k => { const [r, ty, b] = k.split("|"); return ty === typeId && pcOf(r) === pcOf(root) && pcOf(b) === pcOf(bass); });
     const gen = generatedVoicings(root, typeId, bass);
@@ -1547,10 +1686,15 @@ function chordVoicings(root, typeId, bass) {
   if (E_SHAPES[typeId]) cands.push(movable(E_SHAPES[typeId], (pc - 4 + 12) % 12, "E shape"));
   if (typeId === "69") cands.push(movable([N,1,0,0,1,1], (pc - 9 + 12 - 1 + 12) % 12, "A shape"));
   else if (A_SHAPES[typeId]) cands.push(movable(A_SHAPES[typeId], (pc - 9 + 12) % 12, "A shape"));
+  if (pc === 3 && D_SHAPES[typeId]) cands.push(movable(D_SHAPES[typeId], 1, "D shape"));
+  const low = v => Math.min(...v.frets.filter(f => f > 0));
+  // If the only movable shape is far up the neck, show an easier one near the nut first.
+  const found = cands.filter(Boolean);
+  if (!o && found.length && Math.min(...found.map(low)) >= 6) generatedVoicings(root, typeId).filter(v => low(v) <= 4).slice(0, 2).forEach(add);
   cands.filter(Boolean).sort((a, b) => a.base - b.base).forEach(v => {
     if (v.base === 1 && !v.barre && v.frets.every(f => f === null || f <= 4) && v.frets.some(f => f === 0)) v.label = "Open";
     else v.label = (v.barre ? "Barre" : "Movable") + ", " + v.label + ", fret " + (v.base);
-    add(v);
+    if (out.length < 4) add(v);
   });
   if (out.length < 3) generatedVoicings(root, typeId).forEach(v => { if (out.length < 3) add(v); });
   return out;
@@ -1588,7 +1732,7 @@ const SCALE = Object.fromEntries(SCALES.map(s => [s.id, s]));
 const SCALE_NOTES = {
   egyptian: "Western guitar books call this the Egyptian scale. It has five notes and no half steps, so it sounds open and a bit unresolved.",
   hijaz: "The scale most people mean by an Arabic or Middle Eastern sound. The step from the 2nd note to the 3rd is the big, exotic one. Also called Phrygian dominant, and it is the 5th mode of harmonic minor.",
-  doubleharm: "Two of these big gaps. Known as Hijaz Kar in Arabic music and the Byzantine scale in Greek music.",
+  doubleharm: "Like Hijaz but with two of the big, exotic steps. Known as Hijaz Kar in Arabic music and the Byzantine scale in Greek music.",
   nikriz: "Dorian with a raised 4th. Used in Arabic and Turkish music and in some Eastern European folk music.",
   hungarian: "Harmonic minor with a raised 4th.",
   persian: "A dark, tense scale with a flat 2nd and flat 5th.",
@@ -1624,8 +1768,8 @@ const PROGRESSIONS = [
   { name: "Jazz: ii V I", mode: "major", steps: [2,5,1], note: "Best played with 7th chords.", sevenths: true },
   { name: "Sad pop: vi IV I V", mode: "major", steps: [6,4,1,5], note: "Same chords as the pop loop, starting on the minor." },
   { name: "Minor: i VII VI VII", mode: "minor", steps: [1,7,6,7], note: "Rock and epic-sounding minor loop." },
-  { name: "Minor: i iv v", mode: "minor", steps: [1,4,5], note: "The minor-key version of I IV V." },
-  { name: "Andalusian: i VII VI V", mode: "minor", steps: [1,7,6,5], note: "Flamenco-style descent." },
+  { name: "Minor: i iv v", mode: "minor", steps: [1,4,5], note: "The minor-key version of I IV V. Many songs swap the last chord for a major one, because it pulls harder back to the start." },
+  { name: "Andalusian: i VII VI V", mode: "minor", steps: [1,7,6,5], major5: true, note: "Flamenco-style descent. The last chord is major on purpose, even in a minor key. That is what gives it the Spanish sound." },
   { name: "12-bar blues", mode: "major", steps: [1,1,1,1,4,4,1,1,5,4,1,5], note: "One chord per bar. Play them as 7th chords for a bluesy sound.", sevenths: true },
 ];
 
@@ -1678,7 +1822,13 @@ function pentaBoxes(rootName, kind) {
 
 
 // ---- Typed chord names ("G5", "Am7", "D6/9", "C/G", "F#m7b5") ----
-const TYPE_ALIASES = { "min": "m", "-": "m", "minor": "m", "major": "", "maj": "", "power": "5", "pwr": "5", "dom7": "7", "dominant7": "7", "aug": "+", "o": "dim", "°": "dim", "ø": "m7b5", "min7": "m7", "-7": "m7", "min6": "m6", "min9": "m9", "min11": "m11", "min13": "m13", "ma7": "maj7", "mi7": "m7", "mi": "m", "69": "6/9", "m69": "m6/9", "sus": "sus4" };
+const TYPE_ALIASES = {
+  "min": "m", "-": "m", "minor": "m", "mi": "m", "major": "", "maj": "", "power": "5", "pwr": "5", "sus": "sus4", "2": "add9", "add2": "add9", "4": "sus4", "add11": "add4", "madd9": "m(add9)", "madd2": "m(add9)",
+  "+": "aug", "+7": "7#5", "7+": "7#5", "aug7": "7#5", "7+5": "7#5", "7-5": "7b5", "7+9": "7#9", "7-9": "7b9", "b5": "(b5)", "-5": "(b5)",
+  "o": "dim", "°": "dim", "o7": "dim7", "°7": "dim7", "ø": "m7b5", "ø7": "m7b5", "m7-5": "m7b5", "min7b5": "m7b5", "-7b5": "m7b5",
+  "dom7": "7", "dominant7": "7", "7sus": "7sus4", "9sus": "9sus4", "min7": "m7", "-7": "m7", "mi7": "m7", "min6": "m6", "min9": "m9", "min11": "m11", "min13": "m13",
+  "ma7": "maj7", "δ": "maj7", "δ7": "maj7", "δ9": "maj9", "mm7": "m(maj7)", "mmaj7": "m(maj7)", "minmaj7": "m(maj7)", "69": "6/9", "6add9": "6/9", "m69": "m6/9",
+};
 function parseNoteName(t) {
   const m = String(t).trim().replace(/♯/g, "#").replace(/♭/g, "b").match(/^([A-Ga-g])([#b]{0,2})$/);
   if (!m) return null;
@@ -1687,6 +1837,7 @@ function parseNoteName(t) {
 }
 function matchChordType(rem) {
   const bySym = {}; CHORD_TYPES.forEach(t => { if (!(t.sym in bySym)) bySym[t.sym] = t.id; });
+  if (rem === "M") return "maj";
   const tries = [rem];
   if (rem.toLowerCase() in TYPE_ALIASES) tries.push(TYPE_ALIASES[rem.toLowerCase()]);
   if (/^M(\d|aj|AJ)/.test(rem)) tries.push(rem.replace(/^M(aj|AJ)?/, "maj"));
@@ -1718,14 +1869,18 @@ function parseChordText(text) {
   if (bass && pcOf(bass) === pcOf(root.root)) bass = "";
   return { root: root.root, type, bass };
 }
-if (false && typeof module !== "undefined") module.exports = { parseChordText, pcOf, spell, CHORD_TYPES, TYPE, ROOTS, chordVoicings, chordNotes, chordName, bassOptions, pentaBoxes, scaleNotes, SCALES, keyChords, TUNINGS, openFreq, STD_PC };
+if (false && typeof module !== "undefined") module.exports = { bestRoot, niceRoot, niceName, plainName, PROGRESSIONS, parseChordText, pcOf, spell, CHORD_TYPES, TYPE, ROOTS, chordVoicings, chordNotes, chordName, bassOptions, pentaBoxes, scaleNotes, SCALES, keyChords, TUNINGS, openFreq, STD_PC };
 
 // ---- UI helpers, chord diagrams, chord finder, fretboard ----
 let hand = "left";
 try { hand = localStorage.getItem("ct-hand") || "left"; } catch (e) {}
 const $ = id => document.getElementById(id);
 const PCNAME = ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
-const NOTE_ROOTS = ["C","C#","Db","D","Eb","E","F","F#","G","G#","Ab","A","Bb","B"];
+const PCBOTH = PCNAME.map(n => n.length === 1 ? n : { "C#": "C#/Db", Eb: "D#/Eb", "F#": "F#/Gb", Ab: "G#/Ab", Bb: "A#/Bb" }[n]);
+const bothNames = r => PCBOTH[pcOf(r)].replace("/", " / ");
+// Root menus: always 12 notes, each written the way that key is really written.
+const rootOptions = labels => ROOTS.map(r => { const n = bestRoot(r, labels), other = n === r ? ROOT_ALT[r] : r; return `<option value="${n}">${n}${other ? ` (same as ${other})` : ""}</option>`; }).join("");
+const noteHint = n => { const p = plainName(n); return p ? `${n} (= ${p})` : n; };
 const esc = t => t.replace(/[&<>]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[m]));
 const typeOptions = withSym => [...new Set(CHORD_TYPES.map(t => t.g))].map(g => `<optgroup label="${g}">` + CHORD_TYPES.filter(t => t.g === g).map(t => `<option value="${t.id}">${t.name}${withSym && t.sym ? " (" + t.sym + ")" : ""}</option>`).join("") + `</optgroup>`).join("");
 const optionsOf = (arr, fmt) => arr.map(v => `<option value="${v}">${fmt ? fmt(v) : v}</option>`).join("");
@@ -1771,22 +1926,23 @@ function renderRoots() {
 function renderFinder() {
   renderRoots();
   $("ctype").value = cType;
-  const bo = bassOptions(cRoot, cType);
+  const nr = niceRoot(cRoot, cType), other = nr === cRoot ? ROOT_ALT[cRoot] : cRoot;
+  const bo = bassOptions(nr, cType);
   if (cBass && !bo.some(o => pcOf(o.name) === pcOf(cBass))) cBass = "";
   if (cBass) cBass = bo.find(o => pcOf(o.name) === pcOf(cBass)).name;
-  $("cbass").innerHTML = `<option value="">${cRoot} (normal)</option><optgroup label="Notes from the chord">` + bo.filter(o => o.tone).map(o => `<option value="${o.name}">${o.name}</option>`).join("") + `</optgroup><optgroup label="Other notes">` + bo.filter(o => !o.tone).map(o => `<option value="${o.name}">${o.name}</option>`).join("") + `</optgroup>`;
+  $("cbass").innerHTML = `<option value="">${nr} (normal)</option><optgroup label="Notes from the chord">` + bo.filter(o => o.tone).map(o => `<option value="${o.name}">${o.name}</option>`).join("") + `</optgroup><optgroup label="Other notes">` + bo.filter(o => !o.tone).map(o => `<option value="${o.name}">${o.name}</option>`).join("") + `</optgroup>`;
   $("cbass").value = cBass;
-  const vs = chordVoicings(cRoot, cType, cBass), name = chordName(cRoot, cType, cBass);
+  const vs = chordVoicings(cRoot, cType, cBass), name = niceName(cRoot, cType, cBass);
   $("res-name").textContent = name;
-  $("res-type").textContent = cRoot + " " + TYPE[cType].name.toLowerCase() + (cBass ? ", with " + cBass + " as the lowest note" : "");
-  $("res-notes").textContent = chordNotes(cRoot, cType).map(n => n.name).join(" ");
+  $("res-type").textContent = nr + " " + TYPE[cType].name.toLowerCase() + (cBass ? ", with " + cBass + " as the lowest note" : "") + (other ? ", also written " + chordName(other, cType) : "");
+  $("res-notes").textContent = chordNotes(nr, cType).map(n => noteHint(n.name)).join(" ") + (cBass && !chordNotes(nr, cType).some(n => n.pc === pcOf(cBass)) ? " + " + cBass + " in the bass" : "");
   $("voicings").innerHTML = !vs.length ? `<p class="muted">No playable shape found for this one within a four-fret reach.</p>` : vs.map(v => `<div class="voicing">${chordSVG(v, { label: name })}<span class="vlabel">${esc(v.label)}</span></div>`).join("");
-  $("all-h").textContent = "Every chord on " + cRoot;
+  $("all-h").textContent = "Every chord on " + bothNames(cRoot);
   let lastG = "";
   $("library").innerHTML = CHORD_TYPES.map(t => {
     const v = chordVoicings(cRoot, t.id)[0];
     const head = t.g !== lastG ? `<h4 class="lib-group">${t.g}</h4>` : ""; lastG = t.g;
-    return head + `<button type="button" class="card cbtn" id="card-${t.id}" data-type="${t.id}"><h3>${chordName(cRoot, t.id)}</h3><span class="sub">${t.name}</span>${chordSVG(v, { label: chordName(cRoot, t.id) })}</button>`;
+    return head + `<button type="button" class="card cbtn" id="card-${t.id}" data-type="${t.id}"><h3>${niceName(cRoot, t.id)}</h3><span class="sub">${t.name}</span>${chordSVG(v, { label: niceName(cRoot, t.id) })}</button>`;
   }).join("");
   $("library").querySelectorAll("button.cbtn").forEach(b => b.addEventListener("click", () => { cType = b.dataset.type; renderFinder(); $("res-name").scrollIntoView({ block: "center", behavior: "smooth" }); }));
 }
@@ -1806,7 +1962,7 @@ function readTyped(text, msgEl) {
   if (!text.trim()) { msgEl.textContent = ""; return null; }
   const r = parseChordText(text);
   if (!r) { msgEl.textContent = "Not found yet. " + FIND_HELP; return null; }
-  msgEl.textContent = `${chordName(r.root, r.type, r.bass)}: ${TYPE[r.type].name}${r.bass ? " over " + r.bass : ""}`;
+  msgEl.textContent = `${niceName(r.root, r.type, r.bass)}: ${TYPE[r.type].name}${r.bass ? " over " + r.bass : ""}`;
   return r;
 }
 $("cfind").addEventListener("input", e => {
@@ -1817,7 +1973,8 @@ $("cfind").addEventListener("input", e => {
 // ---- Fretboard ----
 function intervalLabel(semis) { return INTERVALS[semis][0]; }
 function renderFretboard() {
-  const mode = $("fb-mode").value, root = $("fb-root").value, rootPc = pcOf(root);
+  const mode = $("fb-mode").value, rootPc = pcOf($("fb-root").value);
+  const root = mode === "scale" ? bestRoot($("fb-root").value, SCALE[$("fb-scale").value].f) : mode === "chord" ? niceRoot($("fb-root").value, $("fb-chord").value) : PCBOTH[rootPc];
   const tuning = TUNINGS.find(t => t.id === $("fb-tuning").value), lab = $("fb-label").value, frets = +$("fb-frets").value;
   const set = new Map(); let info = [], note = "";
   if (mode === "scale") {
@@ -1827,10 +1984,10 @@ function renderFretboard() {
     const id = $("fb-chord").value; info = chordNotes(root, id); info.forEach(n => set.set(n.pc, n));
     note = `${chordName(root, id)} is made from ${info.map(n => n.name).join(", ")}. Look for these notes all over the neck, not just in one shape.`;
   } else if (mode === "note") {
-    set.set(rootPc, { name: root, label: "1", pc: rootPc }); info = [set.get(rootPc)];
+    set.set(rootPc, { name: PCNAME[rootPc], label: "1", pc: rootPc }); info = [set.get(rootPc)];
     note = `Every ${root} on the neck.`;
   } else {
-    for (let pc = 0; pc < 12; pc++) set.set(pc, { name: pc === rootPc ? root : PCNAME[pc], label: intervalLabel((pc - rootPc + 12) % 12), pc });
+    for (let pc = 0; pc < 12; pc++) set.set(pc, { name: PCNAME[pc], label: intervalLabel((pc - rootPc + 12) % 12), pc });
     note = `Every note. ${root} is highlighted and the others are labelled by their distance from it.`;
   }
   const Wt = 1000, L = 66, FW = Wt - L - 16, top = 26, sg = 26, bottom = top + 5 * sg, H = bottom + 34;
@@ -1851,17 +2008,17 @@ function renderFretboard() {
     for (let f = 0; f <= frets; f++) {
       const pc = (tuning.pcs[i] + f) % 12, n = set.get(pc); if (!n) continue;
       const cx = f === 0 ? X(L - 24) : X((fx(f - 1) + fx(f)) / 2), isRoot = pc === rootPc;
-      const text = lab === "none" ? "" : lab === "degrees" ? n.label : n.name;
+      const text = lab === "none" ? "" : lab === "degrees" ? n.label : (plainName(n.name) && n.name.length > 2 ? plainName(n.name) : n.name);
       s += `<circle class="nd${isRoot ? " root" : ""}" cx="${cx}" cy="${y(i)}" r="11"/>`;
       if (text) s += `<text class="nl${isRoot ? " root" : ""}" x="${cx}" y="${y(i) + 4}" text-anchor="middle">${esc(text)}</text>`;
     }
   }
   $("fb").innerHTML = s + `</svg>`;
-  $("fb-chips").innerHTML = (mode === "all") ? "" : info.map((n, i) => `<span class="nchip${i === 0 ? " root" : ""}">${esc(n.name)}<small>${esc(n.label)}</small></span>`).join("");
+  $("fb-chips").innerHTML = (mode === "all") ? "" : info.map((n, i) => `<span class="nchip${i === 0 ? " root" : ""}">${esc(noteHint(n.name))}<small>${esc(n.label)}</small></span>`).join("");
   $("fb-note").textContent = note;
 }
 function initFretboard() {
-  $("fb-root").innerHTML = optionsOf(NOTE_ROOTS); $("fb-root").value = "A";
+  $("fb-root").innerHTML = ROOTS.map(r => `<option value="${r}">${bothNames(r)}</option>`).join(""); $("fb-root").value = "A";
   const groups = [...new Set(SCALES.map(s => s.group))];
   $("fb-scale").innerHTML = groups.map(g => `<optgroup label="${g}">` + SCALES.filter(s => s.group === g).map(s => `<option value="${s.id}">${s.name}</option>`).join("") + `</optgroup>`).join("");
   $("fb-scale").value = "minpent";
@@ -1893,27 +2050,37 @@ function renderCircle() {
     });
   });
   $("circle").innerHTML = s + `</svg>`;
-  $("circle").querySelectorAll("path").forEach(p => p.addEventListener("click", () => { keyRoot = p.dataset.root; keyMode = p.dataset.mode; syncKeyControls(); renderKeys(); }));
-  if (idx >= 0) {
-    const n = idx <= 6 ? idx : 12 - idx, sharp = idx <= 6, list = sharp ? ["F#","C#","G#","D#","A#","E#","B#"] : ["Bb","Eb","Ab","Db","Gb","Cb","Fb"];
-    const rel = onMajor ? MINOR_RING[idx] + " minor" : MAJOR_RING[idx] + " major";
-    $("circle-note").textContent = `${keyRoot} ${keyMode}: ` + (n === 0 ? "no sharps or flats" : `${n} ${sharp ? "sharp" : "flat"}${n > 1 ? "s" : ""} (${list.slice(0, n).join(" ")})`) + `. Relative ${onMajor ? "minor" : "major"}: ${rel}.`;
-  } else $("circle-note").textContent = "Click a key. Outer ring is major, inner ring is the relative minor.";
+  $("circle").querySelectorAll("path").forEach(p => {
+    p.setAttribute("tabindex", "0"); p.setAttribute("role", "button"); p.setAttribute("aria-label", p.dataset.root + " " + p.dataset.mode);
+    const go = () => { keyRoot = p.dataset.root; keyMode = p.dataset.mode; syncKeyControls(); renderKeys(); };
+    p.addEventListener("click", go);
+    p.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  });
+  // Count the sharps or flats from the key's own notes, so the text always matches the chords above.
+  const names = scaleNotes(keyRoot, keyMode).map(n => n.name), acc = names.filter(n => n.length > 1), sharp = acc.some(n => n[1] === "#");
+  const list = (sharp ? ["F#","C#","G#","D#","A#","E#","B#"] : ["Bb","Eb","Ab","Db","Gb","Cb","Fb"]).filter(n => acc.includes(n));
+  const rel = spell(keyRoot, onMajor ? "6" : "b3"), ring = onMajor ? MINOR_RING : MAJOR_RING;
+  const relAlt = ring.includes(rel) ? "" : ` (same as ${ring.find(r => pcOf(r) === pcOf(rel))})`;
+  $("circle-note").textContent = `${keyRoot} ${keyMode}: ` + (acc.length ? `${acc.length} ${sharp ? "sharp" : "flat"}${acc.length > 1 ? "s" : ""} (${list.join(" ")})` : "no sharps or flats") + `. Its partner is ${rel}${relAlt} ${onMajor ? "minor" : "major"}, which uses the same notes.`;
 }
 function syncKeyControls() {
-  $("key-root").value = keyRoot;
+  keyRoot = bestRoot(keyRoot, SCALE[keyMode].f);
+  $("key-root").innerHTML = rootOptions(SCALE[keyMode].f); $("key-root").value = keyRoot;
+  if (PROGRESSIONS[progIdx].mode !== keyMode) progIdx = PROGRESSIONS.findIndex(p => p.mode === keyMode);
+  $("prog").innerHTML = PROGRESSIONS.map((p, i) => p.mode === keyMode ? `<option value="${i}">${p.name}</option>` : "").join(""); $("prog").value = progIdx;
   document.querySelectorAll("[data-mode]").forEach(b => { if (b.classList.contains("chip")) b.setAttribute("aria-pressed", b.dataset.mode === keyMode); });
 }
 function renderKeys() {
   const chords = keyChords(keyRoot, keyMode), sev = $("sevenths").checked;
   $("keychords").innerHTML = chords.map(c => {
     const tid = sev ? c.seventh : c.tri, nm = chordName(c.root, tid), v = chordVoicings(c.root, tid)[0];
-    return `<div class="kc"><span class="num">${c.numeral}</span><span class="cname">${nm}</span>${v ? chordSVG(v, { names: false, label: nm }) : ""}</div>`;
+    return `<button type="button" class="kc" data-chord="${nm}" title="Open ${nm} in the chord finder"><span class="num">${sev && c.seventh === "m7b5" ? c.numeral.replace("°", "ø") : c.numeral}</span><span class="cname">${nm}</span>${v ? chordSVG(v, { names: false, label: nm }) : ""}</button>`;
   }).join("");
   const p = PROGRESSIONS[progIdx];
   $("prog-out").innerHTML = p.steps.map((st, i) => {
-    const c = chords[st - 1], tid = p.name.startsWith("12-bar") ? "7" : p.sevenths ? c.seventh : c.tri;
-    return `<div class="pc"><b>${chordName(c.root, tid)}</b><small>${c.numeral}</small></div>`;
+    const c = chords[st - 1], big5 = p.major5 && st === 5;
+    const tid = big5 ? (sev ? "7" : "maj") : p.name.startsWith("12-bar") ? "7" : p.sevenths || sev ? c.seventh : c.tri;
+    return `<button type="button" class="pc" data-chord="${chordName(c.root, tid)}"><b>${chordName(c.root, tid)}</b><small>${big5 ? "V" : c.numeral}</small></button>`;
   }).join("");
   $("prog-note").textContent = p.note;
   renderCircle();
@@ -1921,17 +2088,18 @@ function renderKeys() {
 function renderCapo() {
   const shape = $("capo-shape").value, pc = pcOf(shape);
   $("capo-table").innerHTML = Array.from({ length: 10 }, (_, c) => {
-    const p = (pc + c) % 12, nm = PCNAME[p], alt = ROOT_ALT[nm];
-    return `<div><small>${c === 0 ? "No capo" : "Capo " + c}</small><b>${nm}${alt ? " / " + alt : ""}</b></div>`;
+    const nm = PCBOTH[(pc + c) % 12].replace("/", " / ");
+    return `<div><small>${c === 0 ? "No capo" : "Capo " + c}</small><b>${nm}</b></div>`;
   }).join("");
 }
+// Show any chord by name in the chord finder.
+function openChord(name) { goTab("chords"); $("cfind").value = name; $("cfind").dispatchEvent(new Event("input")); $("res-name").scrollIntoView({ block: "center" }); }
 function initKeys() {
-  $("key-root").innerHTML = optionsOf(NOTE_ROOTS); $("key-root").value = keyRoot;
-  $("prog").innerHTML = PROGRESSIONS.map((p, i) => `<option value="${i}">${p.name}</option>`).join("");
   $("key-root").addEventListener("change", e => { keyRoot = e.target.value; renderKeys(); });
   $("sevenths").addEventListener("change", renderKeys);
   document.querySelectorAll("button[data-mode]").forEach(b => b.addEventListener("click", () => { keyMode = b.dataset.mode; syncKeyControls(); renderKeys(); }));
-  $("prog").addEventListener("change", e => { progIdx = +e.target.value; keyMode = PROGRESSIONS[progIdx].mode; syncKeyControls(); renderKeys(); });
+  $("prog").addEventListener("change", e => { progIdx = +e.target.value; renderKeys(); });
+  ["keychords", "prog-out"].forEach(id => $(id).addEventListener("click", e => { const b = e.target.closest("[data-chord]"); if (b) openChord(b.dataset.chord); }));
   $("capo-shape").innerHTML = optionsOf(["C","A","G","E","D"], v => v + " shapes");
   $("capo-shape").value = "G"; $("capo-shape").addEventListener("change", renderCapo);
   syncKeyControls(); renderCapo();
@@ -1947,7 +2115,7 @@ const PATTERNS = {
   eighths: { lvl: 2, name: "Steady eighths  ↓↑ ↓↑ ↓↑ ↓↑", note: "Constant down-up. Good for fast songs.", songs: "", s: ["D","U","D","U","D","U","D","U"] },
   wtwo:    { lvl: 2, name: "Waltz with ups  ↓ ↓↑ ↓↑", note: "Three beats to the bar, with ups on beats 2 and 3.", songs: "Norwegian Wood, The Only Exception", s: ["D","","D","U","D","U"] },
   ring:    { lvl: 3, name: "Gallop  ↓ ↓↑ ↓ ↓↑", note: "Down, down-up, down, down-up. Repeats twice a bar, so it feels like a horse trotting.", songs: "Ring of Fire, Sweet Home Alabama (verse)", s: ["D","","D","U","D","","D","U"] },
-  riptide: { lvl: 3, name: "Riptide verse  ↓ ↓ ↑↓↑", note: "Down on 1, down on 2, miss beat 3 and then up, down, up. Count 1 2 (3) & 4 & and keep your hand swinging the whole time. Listen to the song and adjust, as people play it a few ways.", songs: "Riptide (verse), Radioactive (verse), Take Me Home Country Road", s: ["D","","D","","","U","D","U"] },
+  riptide: { lvl: 3, name: "Riptide verse  ↓ ↓ ↑↓↑", note: "Down on 1, down on 2, miss beat 3 and then up, down, up. Count 1 2 (3) & 4 & and keep your hand swinging the whole time. Listen to the song and adjust, as people play it a few ways.", songs: "Riptide (verse), Radioactive (verse), Take Me Home, Country Roads", s: ["D","","D","","","U","D","U"] },
   folk:    { lvl: 3, name: "Folk strum  ↓ ↓↑ ↑↓↑", note: "The classic. Keep your hand swinging down and up the whole time and just miss the strings where there is a gap. If you only learn one, learn this one.", songs: "Brown Eyed Girl, Hotel California, Good Riddance, All of Me, Summer of 69, Riptide (chorus)", s: ["D","","D","U","","U","D","U"] },
   offbeat: { lvl: 3, name: "Offbeat  · ↑ · ↑ · ↑ · ↑", note: "Strum only on the 'and'. Gives a reggae feel.", songs: "", s: ["","U","","U","","U","","U"] },
 };
@@ -1980,7 +2148,7 @@ Object.entries(PATTERNS).sort((x, y) => x[1].lvl - y[1].lvl).forEach(([k, v]) =>
 let running = false, timer = null, slot = 0, bar = 0, current = 0, audio = null;
 function slotsHTML(pat, active = -1, tap = false) {
   return pat.map((s, i) => {
-    const beat = i % 2 === 0, label = beat ? (i / 2 + 1) : "&", arrow = s === "D" ? "↓" : s === "U" ? "↑" : "·";
+    const beat = i % 2 === 0, label = beat ? (pat.length === 16 ? i / 2 % 4 + 1 : i / 2 + 1) : "&", arrow = s === "D" ? "↓" : s === "U" ? "↑" : "·";
     const inner = `<div>${arrow}<small>${label}</small></div>`, cls = `slot ${beat ? "beat" : ""} ${i === active ? "on" : ""}`;
     return tap ? `<button type="button" class="${cls} tap" data-i="${i}" aria-label="Count ${label}: ${s === "D" ? "down" : s === "U" ? "up" : "rest"}. Tap to change">${inner}</button>` : `<div class="${cls}">${inner}</div>`;
   }).join("");
@@ -1989,9 +2157,9 @@ let work = [...PATTERNS.four.s];
 function trainerChords() { return [{ root: $("c1r").value, type: $("c1t").value }, { root: $("c2r").value, type: $("c2t").value }]; }
 function renderStage() {
   const cs = trainerChords(), now = cs[current], next = cs[1 - current];
-  $("now-name").textContent = chordName(now.root, now.type); $("next-name").textContent = chordName(next.root, next.type);
-  $("now-svg").innerHTML = chordSVG(chordVoicings(now.root, now.type)[0], { label: chordName(now.root, now.type) });
-  $("next-svg").innerHTML = chordSVG(chordVoicings(next.root, next.type)[0], { names: false, label: chordName(next.root, next.type) });
+  $("now-name").textContent = niceName(now.root, now.type); $("next-name").textContent = niceName(next.root, next.type);
+  $("now-svg").innerHTML = chordSVG(chordVoicings(now.root, now.type)[0], { label: niceName(now.root, now.type) });
+  $("next-svg").innerHTML = chordSVG(chordVoicings(next.root, next.type)[0], { names: false, label: niceName(next.root, next.type) });
 }
 function renderStrum(active = -1) { $("strum").innerHTML = slotsHTML(work, active, true); }
 function click(strong) {
@@ -2001,21 +2169,31 @@ function click(strong) {
   g.gain.setValueAtTime(strong ? 0.35 : 0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
   o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.06);
 }
+let nextAt = 0;
 function tick() {
-  const pat = work, barsPer = +$("bars").value;
-  if (slot % 2 === 0) click(slot === 0);
+  const pat = work, barsPer = +$("bars").value, barLen = pat.length === 16 ? 8 : pat.length;
+  if (slot >= pat.length) slot = 0;
+  if (slot % 2 === 0) click(slot % barLen === 0);
   renderStrum(slot);
   const left = barsPer - (bar % barsPer);
   $("count").textContent = `Bar ${bar % barsPer + 1} of ${barsPer} · change in ${left} bar${left > 1 ? "s" : ""}`;
   slot++;
-  if (slot >= pat.length) { slot = 0; bar++; if (bar % barsPer === 0) { current = 1 - current; renderStage(); } }
-  timer = setTimeout(tick, 60000 / +$("tempo").value / 2);
+  if (slot % barLen === 0) { bar++; if (bar % barsPer === 0) { current = 1 - current; setTimeout(() => { if (running) renderStage(); }, 30000 / +$("tempo").value - 20); } }
+  if (slot >= pat.length) slot = 0;
+  // Aim at a fixed clock instead of "wait again after the work is done", so the beat does not drift.
+  const step = 60000 / +$("tempo").value / 2, now = performance.now();
+  nextAt = nextAt && now - nextAt < step ? nextAt + step : now + step;
+  timer = setTimeout(tick, Math.max(0, nextAt - now));
+}
+function stopTrainer() {
+  if (!running) return;
+  clearTimeout(timer); running = false; nextAt = 0; renderStage(); renderStrum(); $("go").textContent = "Start metronome"; $("count").textContent = "Stopped.";
 }
 function bestKey() { const [a, b] = trainerChords(); return "ct-best-" + chordName(a.root, a.type) + "-" + chordName(b.root, b.type); }
 function loadBest() { let b = null; try { b = localStorage.getItem(bestKey()); } catch (e) {} $("m-best").textContent = b || "–"; }
-let mTimer = null, mLeft = 60, mCount = 0;
+let mKey = "", mTimer = null, mLeft = 60, mCount = 0;
 function initTrainer() {
-  ["c1r","c2r"].forEach(id => $(id).innerHTML = optionsOf(ROOTS));
+  ["c1r","c2r"].forEach(id => $(id).innerHTML = optionsOf(ROOTS, bothNames));
   ["c1t","c2t"].forEach(id => $(id).innerHTML = typeOptions(false));
   $("c1r").value = "G"; $("c2r").value = "D";
   $("pattern").innerHTML = Object.entries(PATTERNS).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join("");
@@ -2025,13 +2203,13 @@ function initTrainer() {
     $("pattern").value = b.dataset.p; $("pattern").dispatchEvent(new Event("change")); goTab("practice");
   });
   $("go").addEventListener("click", () => {
-    if (running) { clearTimeout(timer); running = false; renderStrum(); $("go").textContent = "Start metronome"; $("count").textContent = "Stopped."; return; }
+    if (running) { stopTrainer(); return; }
     try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) { audio = null; }
-    running = true; slot = 0; bar = 0; current = 0; renderStage(); $("go").textContent = "Stop"; tick();
+    running = true; nextAt = 0; slot = 0; bar = 0; current = 0; renderStage(); $("go").textContent = "Stop"; tick();
   });
   $("tempo").addEventListener("input", e => $("bpm-val").textContent = e.target.value);
   ["c1r","c1t","c2r","c2t"].forEach(id => $(id).addEventListener("change", () => { current = 0; renderStage(); loadBest(); }));
-  $("pattern").addEventListener("change", () => { work = [...PATTERNS[$("pattern").value].s]; slot = 0; renderStrum(); });
+  $("pattern").addEventListener("change", () => { work = [...PATTERNS[$("pattern").value].s]; slot = 0; bar = 0; renderStrum(); });
   $("strum").addEventListener("click", e => {
     const b = e.target.closest("button[data-i]"); if (!b) return;
     const i = +b.dataset.i, order = ["", "D", "U"]; work[i] = order[(order.indexOf(work[i]) + 1) % 3];
@@ -2044,13 +2222,13 @@ function initTrainer() {
     $("strum-msg").textContent = "Saved to My patterns"; setTimeout(() => $("strum-msg").textContent = "", 2500);
   });
   $("m-start").addEventListener("click", () => {
-    clearInterval(mTimer); mLeft = 60; mCount = 0; $("m-count").textContent = 0; $("m-time").textContent = 60;
+    clearInterval(mTimer); mKey = bestKey(); mLeft = 60; mCount = 0; $("m-count").textContent = 0; $("m-time").textContent = 60;
     $("m-tap").disabled = false; $("m-start").textContent = "Restart";
     mTimer = setInterval(() => {
       mLeft--; $("m-time").textContent = mLeft;
       if (mLeft <= 0) {
         clearInterval(mTimer); $("m-tap").disabled = true; $("m-start").textContent = "Start minute";
-        try { const prev = +(localStorage.getItem(bestKey()) || 0); if (mCount > prev) localStorage.setItem(bestKey(), mCount); } catch (e) {}
+        try { const prev = +(localStorage.getItem(mKey) || 0); if (mCount > prev) localStorage.setItem(mKey, mCount); } catch (e) {}
         loadBest();
       }
     }, 1000);
@@ -2068,7 +2246,7 @@ try {
 const revealed = new Set();
 function saveMine() { try { localStorage.setItem("ct-mine", JSON.stringify(mine)); } catch (e) {} }
 function addMine(root, type, bass = "") {
-  if (mine.some(c => c.root === root && c.type === type && (c.bass || "") === bass)) return false;
+  if (mine.some(c => c.root === root && c.type === type && (c.bass ? pcOf(c.bass) : -1) === (bass ? pcOf(bass) : -1))) return false;
   mine.push({ root, type, vi: 0, bass }); saveMine(); renderMine(); return true;
 }
 function renderMine() {
@@ -2076,10 +2254,10 @@ function renderMine() {
   $("mine-empty").hidden = mine.length > 0;
   $("mine-count").textContent = mine.length ? mine.length + (mine.length === 1 ? " chord" : " chords") : "";
   $("mine-grid").innerHTML = mine.map((c, i) => {
-    const vs = chordVoicings(c.root, c.type, c.bass), v = vs[c.vi % vs.length], nm = chordName(c.root, c.type, c.bass);
+    const vs = chordVoicings(c.root, c.type, c.bass), v = vs[c.vi % vs.length], nm = niceName(c.root, c.type, c.bass);
     const key = c.root + "|" + c.type + "|" + (c.bass || ""), open = mode === "all" || revealed.has(key);
     const hideName = mode === "shape" && !open, hideShape = mode === "name" && !open;
-    const notes = chordNotes(c.root, c.type).map(n => n.name).join(" ");
+    const notes = chordNotes(niceRoot(c.root, c.type), c.type).map(n => n.name.length > 2 ? plainName(n.name) : n.name).join(" ");
     return `<div class="mc" id="mc-${i}">
       <div class="mc-top"><b class="mc-name">${hideName ? "?" : nm}</b><button type="button" class="mini" data-act="rm" data-i="${i}" aria-label="Remove ${nm}">Remove</button></div>
       ${hideShape ? `<button type="button" class="reveal" data-act="show" data-i="${i}">Tap to show the shape</button>`
@@ -2090,7 +2268,7 @@ function renderMine() {
   }).join("");
 }
 function initMine() {
-  $("mine-root").innerHTML = optionsOf(ROOTS); $("mine-root").value = "A";
+  $("mine-root").innerHTML = optionsOf(ROOTS, bothNames); $("mine-root").value = "A";
   $("mine-type").innerHTML = typeOptions(false);
   $("mine-quick").innerHTML = QUICK.map(([r, t]) => `<button type="button" class="chip" id="mq-${r}${t}" data-r="${r}" data-t="${t}">${chordName(r, t)}</button>`).join("");
   $("mine-quick").querySelectorAll("button").forEach(b => b.addEventListener("click", () => addMine(b.dataset.r, b.dataset.t)));
@@ -2101,17 +2279,24 @@ function initMine() {
       const r = readTyped(txt, $("mine-find-msg"));
       if (!r) return;
       const ok = addMine(r.root, r.type, r.bass);
-      $("mine-find-msg").textContent = ok ? `Added ${chordName(r.root, r.type, r.bass)}.` : `${chordName(r.root, r.type, r.bass)} is already in your list.`;
+      $("mine-find-msg").textContent = ok ? `Added ${niceName(r.root, r.type, r.bass)}.` : `${niceName(r.root, r.type, r.bass)} is already in your list.`;
       if (ok) $("mine-find").value = "";
-    } else addMine($("mine-root").value, $("mine-type").value);
+    } else {
+      const r = $("mine-root").value, t = $("mine-type").value, ok = addMine(r, t);
+      $("mine-find-msg").textContent = ok ? `Added ${niceName(r, t)}.` : `${niceName(r, t)} is already in your list.`;
+    }
   });
-  $("add-mine").addEventListener("click", () => { addMine(cRoot, cType, cBass); $("add-mine").textContent = "Added"; setTimeout(() => $("add-mine").textContent = "Add to my chords", 1200); });
+  $("add-mine").addEventListener("click", () => { const ok = addMine(cRoot, cType, cBass); $("add-mine").textContent = ok ? "Added" : "Already in your list"; setTimeout(() => $("add-mine").textContent = "Add to my chords", 1200); });
   $("mine-mode").addEventListener("change", () => { revealed.clear(); renderMine(); });
   $("mine-shuffle").addEventListener("click", () => {
     for (let i = mine.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [mine[i], mine[j]] = [mine[j], mine[i]]; }
     revealed.clear(); saveMine(); renderMine();
   });
-  $("mine-clear").addEventListener("click", () => { mine = []; revealed.clear(); saveMine(); renderMine(); });
+  let clearArmed = null;
+  $("mine-clear").addEventListener("click", () => {
+    if (!mine.length) return;
+    if (!clearArmed) { $("mine-clear").textContent = "Tap again to clear"; clearArmed = setTimeout(() => { clearArmed = null; $("mine-clear").textContent = "Clear all"; }, 3000); return; }
+    clearTimeout(clearArmed); clearArmed = null; $("mine-clear").textContent = "Clear all"; mine = []; revealed.clear(); saveMine(); renderMine(); });
   $("mine-grid").addEventListener("click", e => {
     const b = e.target.closest("button[data-act]"); if (!b) return;
     const i = +b.dataset.i, c = mine[i];
@@ -2129,19 +2314,19 @@ const SONGS = [
     "label:Verse", "In a [G]cavern, in a canyon,", "Excavating for a [D]mine,", "Dwelt a [D]miner, forty-[G]niner,", "And his [D]daughter, Clemen[G]tine.",
     "gap", "label:Chorus", "Oh my [G]darling, oh my darling,", "Oh my darling, Clemen[D]tine,", "You are [D]lost and gone for[G]ever,", "Dreadful [D]sorry, Clemen[G]tine." ] },
   { id: "susanna", title: "Oh! Susanna", meta: "Four beats to the bar, one strum per beat. Chords: G, D and C.", chords: ["G","D","C"], lines: [
-    "label:Verse", "I [G]come from Alabama with my [D]banjo on my knee,", "I'm [G]going to Louisiana, my [D]true love for to [G]see.",
-    "It [G]rained all night the day I left, the [D]weather it was dry,", "The [G]sun so hot I froze to death, Su[D]sanna, don't you [G]cry.",
-    "gap", "label:Chorus", "Oh! [C]Susanna, oh [G]don't you cry for [D]me,", "For I [G]come from Alabama with my [D]banjo on my [G]knee." ] },
+    "label:Verse", "I [G]come from Alabama with my banjo on my [D]knee,", "I'm [G]going to Louisiana, my true love [D]for to [G]see.",
+    "It [G]rained all night the day I left, the weather it was [D]dry,", "The [G]sun so hot I froze to death, Susanna, [D]don't you [G]cry.",
+    "gap", "label:Chorus", "[C]Oh! Susanna, oh [G]don't you cry for [D]me,", "For I [G]come from Alabama with my banjo [D]on my [G]knee." ] },
   { id: "grace", title: "Amazing Grace", meta: "Slow, three beats to the bar. Chords: G, C and D.", chords: ["G","C","D"], lines: [
     "label:Verse 1", "A[G]mazing grace, how [C]sweet the [G]sound,", "That [G]saved a wretch like [D]me;", "I [G]once was lost, but [C]now am [G]found,", "Was [G]blind but [D]now I [G]see.",
-    "gap", "label:Verse 2", "'Twas [G]grace that [C]taught my [G]heart to fear,", "And [G]grace my [D]fears re[G]lieved;", "How [G]precious [C]did that [G]grace appear,", "The [G]hour I [D]first be[G]lieved." ] },
+    "gap", "label:Verse 2", "'Twas [G]grace that taught my [C]heart to [G]fear,", "And [G]grace my fears re[D]lieved;", "How [G]precious did that [C]grace ap[G]pear,", "The [G]hour I [D]first be[G]lieved." ] },
   { id: "saints", title: "When the Saints Go Marching In", meta: "Four beats to the bar and a steady, happy tempo. Chords: G, C and D.", chords: ["G","C","D"], lines: [
-    "Oh when the [G]saints go marching in,", "Oh when the saints go marching in,", "Oh Lord I want to be in that [C]number,", "When the [G]saints go [D]marching [G]in." ] },
+    "Oh when the [G]saints go marching in,", "Oh when the saints go marching [D]in,", "Oh [G]Lord I want to be in that [C]number,", "When the [G]saints go [D]marching [G]in." ] },
   { id: "jingle", title: "Jingle Bells", meta: "Four beats to the bar, bouncy. Chords: G, C and D.", chords: ["G","C","D"], lines: [
-    "label:Chorus", "Jingle [G]bells, jingle bells, jingle all the [C]way,", "Oh what [G]fun it is to ride in a one-horse open [D]sleigh, hey!",
-    "Jingle [G]bells, jingle bells, jingle all the [C]way,", "Oh what [G]fun it is to ride in a one-horse open [D]sleigh [G]." ] },
+    "label:Chorus", "Jingle [G]bells, jingle bells, jingle all the way,", "Oh what [C]fun it is to [G]ride in a one-horse open [D]sleigh, hey!",
+    "Jingle [G]bells, jingle bells, jingle all the way,", "Oh what [C]fun it is to [G]ride in a [D]one-horse open [G]sleigh." ] },
   { id: "greensleeves", title: "Greensleeves", meta: "A slow, rocking six. Count 1 2 3, 4 5 6. Chords: Am, G and E.", chords: ["Am","G","E"], lines: [
-    "label:Verse", "A[Am]las my love, you [G]do me wrong,", "To [Am]cast me off dis[E]courteously;", "For I have [Am]loved you [G]well and long,", "De[E]lighting in your [Am]company." ] },
+    "label:Verse", "A[Am]las my love, you [G]do me wrong,", "To [Am]cast me off dis[E]courteously;", "For I have [Am]loved you [G]well and long,", "De[Am]lighting [E]in your [Am]company." ] },
 ];
 let songIdx = 0;
 const SUFFIX = { "": "maj", m: "min", "7": "7", maj7: "maj7", m7: "m7" };
@@ -2174,7 +2359,7 @@ const TUNE_NOTES = {
 let ringTimer = null;
 function renderTuning() {
   const t = TUNINGS.find(x => x.id === $("tune-sel").value), f = openFreq(t);
-  $("tune-strings").innerHTML = t.names.map((n, i) => `<button type="button" class="tbtn" id="tune-${i}" data-i="${i}">${esc(n.toUpperCase() === n || i < 5 ? n : n)}<small>${f[i].toFixed(1)} Hz</small></button>`).join("");
+  $("tune-strings").innerHTML = t.names.map((n, i) => `<button type="button" class="tbtn" id="tune-${i}" data-i="${i}">${esc(n)}<small>${f[i].toFixed(1)} Hz</small></button>`).join("");
   $("tune-strings").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
     try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) { return; }
     const o = audio.createOscillator(), g = audio.createGain(), now = audio.currentTime;
@@ -2393,7 +2578,7 @@ function sbSay(msg) { $("sb-hint").textContent = msg; clearTimeout(sbMsgTimer); 
 
 function renderSlots() {
   $("sb-slots").innerHTML = sbEdit.s.map((v, i) => {
-    const beat = i % 2 === 0, label = beat ? i / 2 + 1 : "&";
+    const beat = i % 2 === 0, label = beat ? i / 2 % 4 + 1 : "&";
     return `<button type="button" class="sb-slot${beat ? " beat" : ""}${v ? " set" : ""}" id="sb-slot-${i}" data-i="${i}" aria-label="Count ${label}: ${ARROW_WORD[v]}"><span>${ARROW[v]}</span><small>${label}</small></button>`;
   }).join("");
 }
@@ -2421,6 +2606,7 @@ function saveCurrent(asVariation) {
   sbSay(asVariation && !isNew ? "Saved as " + name : "Saved");
 }
 function stopStrumPlay() {
+  if (!sbTimer) return;
   clearTimeout(sbTimer); sbTimer = null;
   document.querySelectorAll("#sb-slots .sb-slot").forEach(b => b.classList.remove("on"));
   $("sb-play").textContent = "Play";
@@ -2429,7 +2615,7 @@ function strumTick() {
   document.querySelectorAll("#sb-slots .sb-slot").forEach((b, i) => b.classList.toggle("on", i === sbIdx));
   if (sbCtx && sbIdx % 2 === 0) {
     const o = sbCtx.createOscillator(), g = sbCtx.createGain(), t = sbCtx.currentTime;
-    o.frequency.value = sbIdx === 0 ? 1500 : 1000; g.gain.setValueAtTime(sbIdx === 0 ? 0.3 : 0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+    o.frequency.value = sbIdx % 8 === 0 ? 1500 : 1000; g.gain.setValueAtTime(sbIdx % 8 === 0 ? 0.3 : 0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
     o.connect(g).connect(sbCtx.destination); o.start(t); o.stop(t + 0.06);
   }
   sbIdx = (sbIdx + 1) % sbEdit.s.length;
@@ -2441,7 +2627,7 @@ function initStrum() {
     const b = e.target.closest("button[data-i]"); if (!b) return;
     const i = +b.dataset.i, order = ["", "D", "U"]; sbEdit.s[i] = order[(order.indexOf(sbEdit.s[i]) + 1) % 3];
     b.classList.toggle("set", !!sbEdit.s[i]); b.querySelector("span").textContent = ARROW[sbEdit.s[i]];
-    b.setAttribute("aria-label", `Count ${i % 2 === 0 ? i / 2 + 1 : "&"}: ${ARROW_WORD[sbEdit.s[i]]}`);
+    b.setAttribute("aria-label", `Count ${i % 2 === 0 ? i / 2 % 4 + 1 : "&"}: ${ARROW_WORD[sbEdit.s[i]]}`);
   });
   $("sb-name").addEventListener("input", e => { sbEdit.name = e.target.value; });
   $("sb-len").addEventListener("change", e => { const n = +e.target.value; sbEdit.s = Array.from({ length: n }, (_, i) => sbEdit.s[i] || ""); stopStrumPlay(); renderSlots(); });
@@ -2491,8 +2677,8 @@ function goTab(id, scroll = true) {
     const on = a.getAttribute("href") === "#" + id;
     if (on) { a.setAttribute("aria-current", "page"); a.scrollIntoView({ block: "nearest", inline: "center" }); } else a.removeAttribute("aria-current");
   });
-  if (typeof stopSpider === "function") stopSpider();
-  if (typeof vidPause === "function" && id !== "video") vidPause();
+  // Nothing should keep clicking or playing once you leave its tab. (ctReady is set when the whole page has loaded.)
+  if (window.ctReady) { if (id !== "practice") { stopSpider(); stopTrainer(); } if (id !== "mine") stopStrumPlay(); if (id !== "pentatonics") ppStop(); if (id !== "video") vidPause(); }
   try { localStorage.setItem("ct-tab", id); } catch (e) {}
   if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
   if (scroll) window.scrollTo(0, 0);
@@ -2542,7 +2728,7 @@ let qCur = null, qRight = 0, qTotal = 0, qStreak = 0, qLock = false;
 function quizPool() {
   const mode = $("q-pool").value;
   if (mode === "majmin") return ROOTS.flatMap(r => [[r, "maj", 0], [r, "min", 0]]);
-  if (mode === "mine") { const m = mine.filter(c => chordVoicings(c.root, c.type, c.bass).length).map(c => [c.root, c.type, c.vi || 0, c.bass || ""]); if (new Set(m.map(c => chordName(c[0], c[1], c[3]))).size >= 4) return m; }
+  if (mode === "mine") { const m = mine.filter(c => chordVoicings(c.root, c.type, c.bass).length).map(c => [c.root, c.type, c.vi || 0, c.bass || ""]); if (new Set(m.map(c => niceName(c[0], c[1], c[3]))).size >= 4) return m; }
   return QUICK.map(([r, t]) => [r, t, 0]);
 }
 function renderQuizArt() {
@@ -2552,18 +2738,18 @@ function renderQuizArt() {
 }
 function nextQuiz() {
   const pool = quizPool(); let c = pick(pool);
-  if (qCur && pool.length > 1) while (chordName(c[0], c[1], c[3]) === chordName(qCur[0], qCur[1], qCur[3])) c = pick(pool);
+  if (qCur && pool.length > 1) while (niceName(c[0], c[1], c[3]) === niceName(qCur[0], qCur[1], qCur[3])) c = pick(pool);
   qCur = c; qLock = false; renderQuizArt();
-  const right = chordName(c[0], c[1], c[3]);
-  const others = [...new Set([...pool, ...QUICK.map(([r, t]) => [r, t, 0])].map(x => chordName(x[0], x[1], x[3])))].filter(n => n !== right);
+  const right = niceName(c[0], c[1], c[3]);
+  const others = [...new Set([...pool, ...QUICK.map(([r, t]) => [r, t, 0])].map(x => niceName(x[0], x[1], x[3])))].filter(n => n !== right);
   $("q-opts").innerHTML = shuffle([right, ...shuffle(others).slice(0, 3)]).map(n => `<button type="button" class="chip" data-n="${esc(n)}">${esc(n)}</button>`).join("");
   $("q-msg").textContent = "";
-  if ($("q-pool").value === "mine" && new Set(mine.map(c => c.root + c.type)).size < 4) $("q-msg").textContent = "Add at least 4 chords to My chords to be quizzed on them. Using beginner chords for now.";
+  if ($("q-pool").value === "mine" && new Set(mine.map(c => niceName(c.root, c.type, c.bass))).size < 4) $("q-msg").textContent = "Add at least 4 chords to My chords to be quizzed on them. Using beginner chords for now.";
 }
 function quizScore() { $("q-score").textContent = `${qRight} right out of ${qTotal} · streak ${qStreak} · best streak ${loadNum("ct-quiz-best")}`; }
 $("q-opts").addEventListener("click", e => {
   const b = e.target.closest("button[data-n]"); if (!b || qLock) return; qLock = true;
-  const right = chordName(qCur[0], qCur[1], qCur[3]), ok = b.dataset.n === right;
+  const right = niceName(qCur[0], qCur[1], qCur[3]), ok = b.dataset.n === right;
   qTotal++; if (ok) { qRight++; qStreak++; if (qStreak > loadNum("ct-quiz-best")) saveNum("ct-quiz-best", qStreak); } else qStreak = 0;
   $("q-opts").querySelectorAll("button").forEach(x => { x.disabled = true; if (x.dataset.n === right) x.setAttribute("aria-pressed", "true"); });
   $("q-msg").textContent = ok ? "Yes, " + right + "." : "Not quite. That one is " + right + ".";
@@ -2584,7 +2770,7 @@ function nextNote() {
   do { c = [Math.floor(Math.random() * 6), Math.floor(Math.random() * (max + 1))]; } while (nCur && c[0] === nCur[0] && c[1] === nCur[1]);
   nCur = c; nLock = false; renderNoteArt();
   $("n-q").textContent = `What note is the ${STRING_WORDS[c[0]]} string${c[1] === 0 ? " played open" : " at fret " + c[1]}?`;
-  $("n-opts").innerHTML = PCNAME.map((n, pc) => `<button type="button" class="chip" data-pc="${pc}">${n}</button>`).join("");
+  $("n-opts").innerHTML = PCBOTH.map((n, pc) => `<button type="button" class="chip" data-pc="${pc}">${n}</button>`).join("");
   $("n-msg").textContent = "";
 }
 function noteScore() { $("n-score").textContent = `${nRight} right out of ${nTotal} · streak ${nStreak} · best streak ${loadNum("ct-note-best")}`; }
@@ -2593,7 +2779,7 @@ $("n-opts").addEventListener("click", e => {
   const pc = (STD_PC[nCur[0]] + nCur[1]) % 12, ok = +b.dataset.pc === pc;
   nTotal++; if (ok) { nRight++; nStreak++; if (nStreak > loadNum("ct-note-best")) saveNum("ct-note-best", nStreak); } else nStreak = 0;
   $("n-opts").querySelectorAll("button").forEach(x => { x.disabled = true; if (+x.dataset.pc === pc) x.setAttribute("aria-pressed", "true"); });
-  $("n-msg").textContent = ok ? "Yes, " + PCNAME[pc] + "." : "Not quite. It is " + PCNAME[pc] + ".";
+  $("n-msg").textContent = ok ? "Yes, " + PCBOTH[pc] + "." : "Not quite. It is " + PCBOTH[pc] + ".";
   noteScore(); setTimeout(nextNote, ok ? 900 : 2200);
 });
 $("n-range").addEventListener("change", nextNote);
@@ -2666,8 +2852,8 @@ renderSpider();
 
 // ---- Pentatonic tab ----
 const PT_LABELS = { minor: ["1", "b3", "4", "5", "b7"], major: ["1", "2", "3", "5", "6"] };
-$("pt-root").innerHTML = ROOTS.map(r => `<option value="${r}">${r}${ROOT_ALT[r] ? " (" + ROOT_ALT[r] + ")" : ""}</option>`).join("");
-$("pt-root").value = "A";
+function ptRoots(keep) { const f = PT_LABELS[$("pt-kind").value]; $("pt-root").innerHTML = rootOptions(f); $("pt-root").value = bestRoot(keep, f); }
+ptRoots("A");
 function ptNameOf(root, kind, pc) {
   const rp = pcOf(root), lab = PT_LABELS[kind].find(l => (rp + parseLabel(l).semis) % 12 === pc);
   return { lab, name: spell(root, lab) };
@@ -2701,10 +2887,11 @@ function renderPenta() {
     return `<div class="panel pt-card"><div class="pt-head"><b>Box ${b.number}</b><span class="muted">frets ${b.lo} to ${b.hi}</span></div>${ptSVG(b, root, kind, lm)}<span class="muted pt-roots">Root: ${rootsTxt}</span></div>`;
   }).join("");
 }
+$("pt-kind").addEventListener("change", () => ptRoots($("pt-root").value));
 ["pt-root", "pt-kind", "pt-label"].forEach(id => $(id).addEventListener("change", renderPenta));
 document.querySelectorAll("button[data-hand]").forEach(b => b.addEventListener("click", renderPenta));
 $("pt-neck").addEventListener("click", () => {
-  $("fb-mode").value = "scale"; $("fb-root").value = $("pt-root").value;
+  $("fb-mode").value = "scale"; $("fb-root").value = ROOTS.find(r => pcOf(r) === pcOf($("pt-root").value));
   $("fb-scale").value = $("pt-kind").value === "major" ? "majpent" : "minpent";
   $("fb-mode").dispatchEvent(new Event("change")); goTab("fretboard");
 });
@@ -2755,8 +2942,6 @@ $("pp-reset").addEventListener("click", () => { ppStop(); ppIdx = -1; renderPlay
 ["pp-box", "pp-dir", "pp-bpm", "pt-root", "pt-kind", "pt-label"].forEach(id => $(id).addEventListener("change", () => { ppStop(); ppIdx = -1; renderPlay(); }));
 document.querySelectorAll("button[data-hand]").forEach(b => b.addEventListener("click", renderPlay));
 renderPlay();
-// stop when leaving the tab
-window.addEventListener("hashchange", ppStop);
 
 // ---- Mirror video ----
 // Plays a YouTube video (through YouTube's own embedded player) or a direct video file, flipped left-to-right.
@@ -2880,7 +3065,8 @@ const SR_PROGS = {
   minor: [["i","iv","v","i","The basic minor key loop."],
           ["i","VI","III","VII","A big, dramatic minor loop used in lots of rock and pop."],
           ["i","VII","VI","VII","A rocky minor loop."],
-          ["i","iv","VII","III","A smooth minor loop."]],
+          ["i","iv","VII","III","A smooth minor loop."],
+          ["i","VII","VI","V","The flamenco one. The last chord is major on purpose, which gives it the Spanish sound."]],
 };
 const SR_MODES = [
   ["Ionian", "the normal major scale. Happy and bright."],
@@ -2892,9 +3078,11 @@ const SR_MODES = [
   ["Locrian", "very unstable. Rarely used. Fine to skip."],
 ];
 let srKey = "C", srFrame = "major", srPos = 0;
-try { const s = JSON.parse(localStorage.getItem("ct-sr") || "{}"); if (ROOTS.includes(s.key)) srKey = s.key; if (SR_FRAMES[s.frame]) srFrame = s.frame; } catch (e) {}
+try { const s = JSON.parse(localStorage.getItem("ct-sr") || "{}"); if (SR_FRAMES[s.frame]) srFrame = s.frame; if (/^[A-G][#b]?$/.test(s.key || "")) srKey = s.key; } catch (e) {}
 srPos = pcOf(srKey);
-$("sr-key").innerHTML = ROOTS.map(r => `<option value="${r}">${r}${ROOT_ALT[r] ? " (" + ROOT_ALT[r] + ")" : ""}</option>`).join("");
+const srFormula = () => SR_PARENT[SR_FRAMES[srFrame].parent];
+function srSyncKey() { srKey = bestRoot(srKey, srFormula()); $("sr-key").innerHTML = rootOptions(srFormula()); $("sr-key").value = srKey; }
+srSyncKey();
 $("sr-frame").value = srFrame; $("sr-key").value = srKey;
 
 function srTriad(root, parentF, i, sev) {
@@ -2945,15 +3133,16 @@ function renderSlideRule(animate = true) {
   const scaleNames = fr.f.map(l => spell(root, l));
   // relative key line
   const rel = fr.parent === "major" ? `${spell(root, "6")} minor` : `${spell(root, "b3")} major`;
-  $("sr-key-line").innerHTML = `<b>${esc(root)} ${fr.name}</b>: ${scaleNames.map(esc).join(" · ")}. It shares its notes with <b>${esc(rel)}</b>${fr.f.length === 5 ? " (5 of them)" : ""}.`;
+  $("sr-key-line").innerHTML = `<b>${esc(root)} ${fr.name}</b>: ${scaleNames.map(n => esc(noteHint(n))).join(" · ")}. It shares its notes with <b>${esc(rel)}</b>${fr.f.length === 5 ? " (5 of them)" : ""}.`;
   $("sr-scale").innerHTML = fr.f.map((l, i) => `<span class="nchip${i === 0 ? " root" : ""}">${esc(scaleNames[i])}<small>${esc(l)}</small></span>`).join("");
   // chords
-  $("sr-chords-note").firstChild.textContent = fr.f.length === 5
-    ? `A pentatonic card has only 5 holes, so it borrows its chords from the full ${fr.parent} scale. Your pentatonic notes sound good over all of these. `
-    : "Every hole has its own chord. ";
+  $("sr-chords-lead").textContent = fr.f.length === 5
+    ? `A pentatonic card has only 5 holes, so it borrows its chords from the full ${fr.parent} scale. Your pentatonic notes sound good over all of these.`
+    : "Every hole has its own chord.";
   $("sr-chords").innerHTML = chords.map(c => `<button type="button" class="sr-chord${/dim|m7b5/.test(c.type) ? " dim" : ""}" data-chord="${esc(c.label)}"><small>${esc(c.rn)}</small><b>${esc(c.label)}</b></button>`).join("");
   // progressions
   const byRn = {}; chords.forEach(c => { byRn[c.rn.replace(/maj7|7$/, "")] = c; });
+  if (fr.parent === "minor") byRn.V = { label: spell(root, "5") + (sev ? "7" : "") };
   $("sr-progs").innerHTML = SR_PROGS[fr.parent].map(p => {
     const rns = p.slice(0, -1), note = p[p.length - 1];
     return `<div class="sr-prog"><div class="sr-prog-row">${rns.map(r => { const c = byRn[r]; return `<span class="sr-pchip"><small>${r}</small><b>${c ? esc(c.label) : "?"}</b></span>`; }).join("")}</div><span class="muted">${esc(note)}</span></div>`;
@@ -2972,8 +3161,7 @@ function renderSlideRule(animate = true) {
 function srSetPos(p, animate = true) {
   // keep the strip within its 3 octaves by wrapping without animation
   srPos = ((p % 12) + 12) % 12;
-  const pref = ROOTS.find(r => pcOf(r) === srPos);
-  srKey = pref; $("sr-key").value = srKey;
+  srKey = bestRoot(ROOTS.find(r => pcOf(r) === srPos), srFormula()); $("sr-key").value = srKey;
   if (animate && Math.abs(p - srPosRaw) === 1) {
     // animate the one-step slide, then snap back into range
     const cw = $("sr-rule").clientWidth / 13, strip = $("sr-strip");
@@ -2987,7 +3175,7 @@ let srPosRaw = srPos;
 $("sr-left").addEventListener("click", () => srSetPos(srPosRaw + 1));
 $("sr-right").addEventListener("click", () => srSetPos(srPosRaw - 1));
 $("sr-key").addEventListener("change", e => { srSetPos(pcOf(e.target.value), false); srKey = e.target.value; $("sr-key").value = srKey; renderSlideRule(false); });
-$("sr-frame").addEventListener("change", e => { srFrame = e.target.value; renderSlideRule(false); });
+$("sr-frame").addEventListener("change", e => { srFrame = e.target.value; srSyncKey(); renderSlideRule(false); });
 $("sr-sev").addEventListener("change", () => renderSlideRule(false));
 $("sr-rule").addEventListener("keydown", e => {
   if (e.key === "ArrowLeft") { e.preventDefault(); srSetPos(srPosRaw + 1); }
@@ -3004,11 +3192,11 @@ $("sr-rule").addEventListener("keydown", e => {
 })();
 $("sr-chords").addEventListener("click", e => {
   const b = e.target.closest("[data-chord]"); if (!b) return;
-  goTab("chords"); $("cfind").value = b.dataset.chord; $("cfind").dispatchEvent(new Event("input"));
+  openChord(b.dataset.chord);
 });
 $("sr-neck").addEventListener("click", () => {
   $("fb-mode").value = "scale"; $("fb-mode").dispatchEvent(new Event("change"));
-  $("fb-root").value = srKey; $("fb-scale").value = srFrame;
+  $("fb-root").value = ROOTS.find(r => pcOf(r) === pcOf(srKey)); $("fb-scale").value = srFrame;
   $("fb-root").dispatchEvent(new Event("change")); $("fb-scale").dispatchEvent(new Event("change"));
   goTab("fretboard");
 });
@@ -3018,6 +3206,72 @@ window.addEventListener("resize", () => { clearTimeout(srResizeT); srResizeT = s
 const srObs = new MutationObserver(() => { if (!$("sliderule").hidden) renderSlideRule(false); });
 srObs.observe($("sliderule"), { attributes: true, attributeFilter: ["hidden"] });
 renderSlideRule(false);
+window.ctReady = true;
+
+// ---- Start here ----
+const PATH = [
+  ["open", "Three open chords", "Start with Em, G and D. Every string should ring.", "chords"],
+  ["down", "Four downs in time", "One strum on every click at 60, without speeding up.", "practice"],
+  ["change", "30 clean changes in a minute", "Between any two chords you know. Your score is saved.", "practice"],
+  ["more", "All the open chords", "Add C, A, E, Am and Dm. C is the hardest, so give it the most time.", "mine"],
+  ["song", "Two songs, start to finish", "No stopping, even when you miss a change.", "songs"],
+  ["folk", "The folk strum", "Climb the strumming ladder one step at a time.", "drills"],
+  ["box1", "Pentatonic Box 1", "A minor, frets 5 to 8, slowly, without looking at the chart.", "pentatonics"],
+  ["f", "Easy F, then barre chords", "Use the small four-string F first. The full barre can wait.", "chords"],
+  ["keys", "The chords of C, G and D", "See why your songs keep using the same few chords.", "keys"],
+  ["box2", "Pentatonic Box 2", "Learn how it joins on to Box 1.", "pentatonics"],
+];
+const TAB_INFO = [
+  ["chords", "Chords", "Look up any chord. Type its name or pick it."],
+  ["mine", "My chords", "Your own list, with a quiz mode. Your strumming patterns live here too."],
+  ["songs", "Songs", "Easy old songs with the chords above the words."],
+  ["practice", "Trainer", "A metronome that tells you when to change chord. Also one-minute changes and the spider."],
+  ["strumming", "Strumming", "Every strumming pattern, easiest first."],
+  ["exercises", "Exercises", "A 20-minute daily routine you can tick off."],
+  ["drills", "Drills", "Quick games: name the chord, find the note."],
+  ["pentatonics", "Pentatonics", "The scale for solos and noodling, box by box."],
+  ["fretboard", "Fretboard", "Any scale or note shown over the whole neck. A map, not an exercise."],
+  ["keys", "Keys", "Which chords go together, common progressions and a capo chart."],
+  ["sliderule", "Slide rule", "The pattern behind every key. For when you want to know why."],
+  ["video", "Video", "Plays a YouTube lesson mirrored, slowed down or on a loop."],
+  ["reference", "Tuning", "Tune by ear, plus tables of note and interval names."],
+];
+const WORDS = [
+  ["Arpeggio", "A chord played one note at a time."],
+  ["Bar", "One group of beats, usually four. Count 1 2 3 4, and that is one bar."],
+  ["Barre", "One finger lying flat across several strings."],
+  ["BPM", "Beats per minute, the speed of the metronome. 60 is one click a second."],
+  ["Capo", "A clamp that shortens all the strings, so easy shapes sound higher."],
+  ["Fret", "The metal strips on the neck, and the spaces between them. One fret is one semitone."],
+  ["Key", "The 7 notes a song is built from, named after its home note."],
+  ["Major and minor", "Two flavours of chord. Major sounds bright, minor sounds sadder. One note is different."],
+  ["Open chord", "A chord near the nut that lets some strings ring without pressing them."],
+  ["Power chord", "Just the root and the fifth, written with a 5, such as G5. Neither major nor minor."],
+  ["Progression", "A list of chords in order, such as G, D, Em, C."],
+  ["Root", "The note a chord or scale is named after. The home note."],
+  ["Semitone", "The smallest step between notes. One fret."],
+  ["Sharp (#) and flat (b)", "Sharp is one fret higher, flat is one fret lower. C# and Db are the same fret with two names. Which name you see depends on the key."],
+  ["Slash chord", "A chord with a different lowest note. G/B is a G chord with B at the bottom."],
+];
+let pathDone = [];
+try { const l = JSON.parse(localStorage.getItem("ct-path")); if (Array.isArray(l)) pathDone = l; } catch (e) {}
+function renderGuide() {
+  $("g-chord").innerHTML = chordSVG(chordVoicings("C", "maj")[0], { label: "C major" });
+  $("g-side").textContent = hand === "left" ? "Left-handed view: the thickest string (E) is on the right." : "Right-handed view: the thickest string (E) is on the left.";
+  const next = PATH.find(p => !pathDone.includes(p[0]));
+  $("g-path").innerHTML = PATH.map(([id, t, d, tab]) => `<li class="${pathDone.includes(id) ? "done" : ""}${next && next[0] === id ? " upnext" : ""}"><label><input type="checkbox" data-step="${id}"${pathDone.includes(id) ? " checked" : ""}> <b>${t}</b></label><span class="muted">${d}</span><a href="#${tab}" data-go="${tab}">Open ${TAB_INFO.find(x => x[0] === tab)[1]}</a></li>`).join("");
+}
+$("g-tabs").innerHTML = TAB_INFO.map(([id, t, d]) => `<a class="panel g-tabcard" href="#${id}" data-go="${id}"><b>${t}</b><span class="muted">${d}</span></a>`).join("");
+$("g-words").innerHTML = WORDS.map(([w, d]) => `<div><dt>${w}</dt><dd>${d}</dd></div>`).join("");
+$("g-path").addEventListener("change", e => {
+  const id = e.target.dataset.step; if (!id) return;
+  pathDone = e.target.checked ? [...pathDone, id] : pathDone.filter(x => x !== id);
+  try { localStorage.setItem("ct-path", JSON.stringify(pathDone)); } catch (err) {}
+  renderGuide();
+});
+document.addEventListener("click", e => { const a = e.target.closest("a[data-go]"); if (a) { e.preventDefault(); goTab(a.dataset.go); } });
+document.querySelectorAll("button[data-hand]").forEach(b => b.addEventListener("click", renderGuide));
+renderGuide();
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

@@ -3,7 +3,11 @@ let hand = "left";
 try { hand = localStorage.getItem("ct-hand") || "left"; } catch (e) {}
 const $ = id => document.getElementById(id);
 const PCNAME = ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
-const NOTE_ROOTS = ["C","C#","Db","D","Eb","E","F","F#","G","G#","Ab","A","Bb","B"];
+const PCBOTH = PCNAME.map(n => n.length === 1 ? n : { "C#": "C#/Db", Eb: "D#/Eb", "F#": "F#/Gb", Ab: "G#/Ab", Bb: "A#/Bb" }[n]);
+const bothNames = r => PCBOTH[pcOf(r)].replace("/", " / ");
+// Root menus: always 12 notes, each written the way that key is really written.
+const rootOptions = labels => ROOTS.map(r => { const n = bestRoot(r, labels), other = n === r ? ROOT_ALT[r] : r; return `<option value="${n}">${n}${other ? ` (same as ${other})` : ""}</option>`; }).join("");
+const noteHint = n => { const p = plainName(n); return p ? `${n} (= ${p})` : n; };
 const esc = t => t.replace(/[&<>]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[m]));
 const typeOptions = withSym => [...new Set(CHORD_TYPES.map(t => t.g))].map(g => `<optgroup label="${g}">` + CHORD_TYPES.filter(t => t.g === g).map(t => `<option value="${t.id}">${t.name}${withSym && t.sym ? " (" + t.sym + ")" : ""}</option>`).join("") + `</optgroup>`).join("");
 const optionsOf = (arr, fmt) => arr.map(v => `<option value="${v}">${fmt ? fmt(v) : v}</option>`).join("");
@@ -49,22 +53,23 @@ function renderRoots() {
 function renderFinder() {
   renderRoots();
   $("ctype").value = cType;
-  const bo = bassOptions(cRoot, cType);
+  const nr = niceRoot(cRoot, cType), other = nr === cRoot ? ROOT_ALT[cRoot] : cRoot;
+  const bo = bassOptions(nr, cType);
   if (cBass && !bo.some(o => pcOf(o.name) === pcOf(cBass))) cBass = "";
   if (cBass) cBass = bo.find(o => pcOf(o.name) === pcOf(cBass)).name;
-  $("cbass").innerHTML = `<option value="">${cRoot} (normal)</option><optgroup label="Notes from the chord">` + bo.filter(o => o.tone).map(o => `<option value="${o.name}">${o.name}</option>`).join("") + `</optgroup><optgroup label="Other notes">` + bo.filter(o => !o.tone).map(o => `<option value="${o.name}">${o.name}</option>`).join("") + `</optgroup>`;
+  $("cbass").innerHTML = `<option value="">${nr} (normal)</option><optgroup label="Notes from the chord">` + bo.filter(o => o.tone).map(o => `<option value="${o.name}">${o.name}</option>`).join("") + `</optgroup><optgroup label="Other notes">` + bo.filter(o => !o.tone).map(o => `<option value="${o.name}">${o.name}</option>`).join("") + `</optgroup>`;
   $("cbass").value = cBass;
-  const vs = chordVoicings(cRoot, cType, cBass), name = chordName(cRoot, cType, cBass);
+  const vs = chordVoicings(cRoot, cType, cBass), name = niceName(cRoot, cType, cBass);
   $("res-name").textContent = name;
-  $("res-type").textContent = cRoot + " " + TYPE[cType].name.toLowerCase() + (cBass ? ", with " + cBass + " as the lowest note" : "");
-  $("res-notes").textContent = chordNotes(cRoot, cType).map(n => n.name).join(" ");
+  $("res-type").textContent = nr + " " + TYPE[cType].name.toLowerCase() + (cBass ? ", with " + cBass + " as the lowest note" : "") + (other ? ", also written " + chordName(other, cType) : "");
+  $("res-notes").textContent = chordNotes(nr, cType).map(n => noteHint(n.name)).join(" ") + (cBass && !chordNotes(nr, cType).some(n => n.pc === pcOf(cBass)) ? " + " + cBass + " in the bass" : "");
   $("voicings").innerHTML = !vs.length ? `<p class="muted">No playable shape found for this one within a four-fret reach.</p>` : vs.map(v => `<div class="voicing">${chordSVG(v, { label: name })}<span class="vlabel">${esc(v.label)}</span></div>`).join("");
-  $("all-h").textContent = "Every chord on " + cRoot;
+  $("all-h").textContent = "Every chord on " + bothNames(cRoot);
   let lastG = "";
   $("library").innerHTML = CHORD_TYPES.map(t => {
     const v = chordVoicings(cRoot, t.id)[0];
     const head = t.g !== lastG ? `<h4 class="lib-group">${t.g}</h4>` : ""; lastG = t.g;
-    return head + `<button type="button" class="card cbtn" id="card-${t.id}" data-type="${t.id}"><h3>${chordName(cRoot, t.id)}</h3><span class="sub">${t.name}</span>${chordSVG(v, { label: chordName(cRoot, t.id) })}</button>`;
+    return head + `<button type="button" class="card cbtn" id="card-${t.id}" data-type="${t.id}"><h3>${niceName(cRoot, t.id)}</h3><span class="sub">${t.name}</span>${chordSVG(v, { label: niceName(cRoot, t.id) })}</button>`;
   }).join("");
   $("library").querySelectorAll("button.cbtn").forEach(b => b.addEventListener("click", () => { cType = b.dataset.type; renderFinder(); $("res-name").scrollIntoView({ block: "center", behavior: "smooth" }); }));
 }
@@ -84,7 +89,7 @@ function readTyped(text, msgEl) {
   if (!text.trim()) { msgEl.textContent = ""; return null; }
   const r = parseChordText(text);
   if (!r) { msgEl.textContent = "Not found yet. " + FIND_HELP; return null; }
-  msgEl.textContent = `${chordName(r.root, r.type, r.bass)}: ${TYPE[r.type].name}${r.bass ? " over " + r.bass : ""}`;
+  msgEl.textContent = `${niceName(r.root, r.type, r.bass)}: ${TYPE[r.type].name}${r.bass ? " over " + r.bass : ""}`;
   return r;
 }
 $("cfind").addEventListener("input", e => {
@@ -95,7 +100,8 @@ $("cfind").addEventListener("input", e => {
 // ---- Fretboard ----
 function intervalLabel(semis) { return INTERVALS[semis][0]; }
 function renderFretboard() {
-  const mode = $("fb-mode").value, root = $("fb-root").value, rootPc = pcOf(root);
+  const mode = $("fb-mode").value, rootPc = pcOf($("fb-root").value);
+  const root = mode === "scale" ? bestRoot($("fb-root").value, SCALE[$("fb-scale").value].f) : mode === "chord" ? niceRoot($("fb-root").value, $("fb-chord").value) : PCBOTH[rootPc];
   const tuning = TUNINGS.find(t => t.id === $("fb-tuning").value), lab = $("fb-label").value, frets = +$("fb-frets").value;
   const set = new Map(); let info = [], note = "";
   if (mode === "scale") {
@@ -105,10 +111,10 @@ function renderFretboard() {
     const id = $("fb-chord").value; info = chordNotes(root, id); info.forEach(n => set.set(n.pc, n));
     note = `${chordName(root, id)} is made from ${info.map(n => n.name).join(", ")}. Look for these notes all over the neck, not just in one shape.`;
   } else if (mode === "note") {
-    set.set(rootPc, { name: root, label: "1", pc: rootPc }); info = [set.get(rootPc)];
+    set.set(rootPc, { name: PCNAME[rootPc], label: "1", pc: rootPc }); info = [set.get(rootPc)];
     note = `Every ${root} on the neck.`;
   } else {
-    for (let pc = 0; pc < 12; pc++) set.set(pc, { name: pc === rootPc ? root : PCNAME[pc], label: intervalLabel((pc - rootPc + 12) % 12), pc });
+    for (let pc = 0; pc < 12; pc++) set.set(pc, { name: PCNAME[pc], label: intervalLabel((pc - rootPc + 12) % 12), pc });
     note = `Every note. ${root} is highlighted and the others are labelled by their distance from it.`;
   }
   const Wt = 1000, L = 66, FW = Wt - L - 16, top = 26, sg = 26, bottom = top + 5 * sg, H = bottom + 34;
@@ -129,17 +135,17 @@ function renderFretboard() {
     for (let f = 0; f <= frets; f++) {
       const pc = (tuning.pcs[i] + f) % 12, n = set.get(pc); if (!n) continue;
       const cx = f === 0 ? X(L - 24) : X((fx(f - 1) + fx(f)) / 2), isRoot = pc === rootPc;
-      const text = lab === "none" ? "" : lab === "degrees" ? n.label : n.name;
+      const text = lab === "none" ? "" : lab === "degrees" ? n.label : (plainName(n.name) && n.name.length > 2 ? plainName(n.name) : n.name);
       s += `<circle class="nd${isRoot ? " root" : ""}" cx="${cx}" cy="${y(i)}" r="11"/>`;
       if (text) s += `<text class="nl${isRoot ? " root" : ""}" x="${cx}" y="${y(i) + 4}" text-anchor="middle">${esc(text)}</text>`;
     }
   }
   $("fb").innerHTML = s + `</svg>`;
-  $("fb-chips").innerHTML = (mode === "all") ? "" : info.map((n, i) => `<span class="nchip${i === 0 ? " root" : ""}">${esc(n.name)}<small>${esc(n.label)}</small></span>`).join("");
+  $("fb-chips").innerHTML = (mode === "all") ? "" : info.map((n, i) => `<span class="nchip${i === 0 ? " root" : ""}">${esc(noteHint(n.name))}<small>${esc(n.label)}</small></span>`).join("");
   $("fb-note").textContent = note;
 }
 function initFretboard() {
-  $("fb-root").innerHTML = optionsOf(NOTE_ROOTS); $("fb-root").value = "A";
+  $("fb-root").innerHTML = ROOTS.map(r => `<option value="${r}">${bothNames(r)}</option>`).join(""); $("fb-root").value = "A";
   const groups = [...new Set(SCALES.map(s => s.group))];
   $("fb-scale").innerHTML = groups.map(g => `<optgroup label="${g}">` + SCALES.filter(s => s.group === g).map(s => `<option value="${s.id}">${s.name}</option>`).join("") + `</optgroup>`).join("");
   $("fb-scale").value = "minpent";

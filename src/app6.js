@@ -1,7 +1,7 @@
 // ---- Pentatonic tab ----
 const PT_LABELS = { minor: ["1", "b3", "4", "5", "b7"], major: ["1", "2", "3", "5", "6"] };
-$("pt-root").innerHTML = ROOTS.map(r => `<option value="${r}">${r}${ROOT_ALT[r] ? " (" + ROOT_ALT[r] + ")" : ""}</option>`).join("");
-$("pt-root").value = "A";
+function ptRoots(keep) { const f = PT_LABELS[$("pt-kind").value]; $("pt-root").innerHTML = rootOptions(f); $("pt-root").value = bestRoot(keep, f); }
+ptRoots("A");
 function ptNameOf(root, kind, pc) {
   const rp = pcOf(root), lab = PT_LABELS[kind].find(l => (rp + parseLabel(l).semis) % 12 === pc);
   return { lab, name: spell(root, lab) };
@@ -35,10 +35,11 @@ function renderPenta() {
     return `<div class="panel pt-card"><div class="pt-head"><b>Box ${b.number}</b><span class="muted">frets ${b.lo} to ${b.hi}</span></div>${ptSVG(b, root, kind, lm)}<span class="muted pt-roots">Root: ${rootsTxt}</span></div>`;
   }).join("");
 }
+$("pt-kind").addEventListener("change", () => ptRoots($("pt-root").value));
 ["pt-root", "pt-kind", "pt-label"].forEach(id => $(id).addEventListener("change", renderPenta));
 document.querySelectorAll("button[data-hand]").forEach(b => b.addEventListener("click", renderPenta));
 $("pt-neck").addEventListener("click", () => {
-  $("fb-mode").value = "scale"; $("fb-root").value = $("pt-root").value;
+  $("fb-mode").value = "scale"; $("fb-root").value = ROOTS.find(r => pcOf(r) === pcOf($("pt-root").value));
   $("fb-scale").value = $("pt-kind").value === "major" ? "majpent" : "minpent";
   $("fb-mode").dispatchEvent(new Event("change")); goTab("fretboard");
 });
@@ -89,5 +90,3 @@ $("pp-reset").addEventListener("click", () => { ppStop(); ppIdx = -1; renderPlay
 ["pp-box", "pp-dir", "pp-bpm", "pt-root", "pt-kind", "pt-label"].forEach(id => $(id).addEventListener("change", () => { ppStop(); ppIdx = -1; renderPlay(); }));
 document.querySelectorAll("button[data-hand]").forEach(b => b.addEventListener("click", renderPlay));
 renderPlay();
-// stop when leaving the tab
-window.addEventListener("hashchange", ppStop);

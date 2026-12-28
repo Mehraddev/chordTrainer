@@ -3,7 +3,7 @@
   <div class="wrap">
     <a class="brand" id="home-link" href="#chords" aria-label="chordTrainer home"><img class="brand-logo" src="icons/logo.svg" alt="" width="28" height="28">chord<span>Trainer</span></a>
     <nav class="jump" aria-label="Sections">
-      <a href="#chords">Chords</a><a href="#mine">My chords</a><a href="#exercises">Exercises</a><a href="#drills">Drills</a><a href="#pentatonics">Pentatonics</a><a href="#fretboard">Fretboard</a><a href="#keys">Keys</a><a href="#sliderule">Slide rule</a><a href="#practice">Trainer</a><a href="#strumming">Strumming</a><a href="#songs">Songs</a><a href="#video">Video</a><a href="#reference">Tuning</a>
+      <a href="#guide">Start here</a><a href="#chords" class="grp">Chords</a><a href="#mine">My chords</a><a href="#songs">Songs</a><a href="#practice" class="grp">Trainer</a><a href="#strumming">Strumming</a><a href="#exercises">Exercises</a><a href="#drills">Drills</a><a href="#pentatonics" class="grp">Pentatonics</a><a href="#fretboard">Fretboard</a><a href="#keys">Keys</a><a href="#sliderule">Slide rule</a><a href="#video" class="grp">Video</a><a href="#reference">Tuning</a>
     </nav>
     <div class="hand" role="group" aria-label="Which hand do you play with">
       <button id="hand-left" type="button" data-hand="left">Left<span class="hh">-handed</span></button>
@@ -35,9 +35,72 @@
     </div>
   </section>
 
+  <section id="guide" aria-labelledby="guide-h">
+    <h2 id="guide-h">Start here</h2>
+    <p class="lede">How to read the pictures on this site, what to practise and in what order, and what each tab is for.</p>
+
+    <h3 class="sub-h">1. How to read a chord picture</h3>
+    <div class="panel g-read">
+      <div class="g-art" id="g-chord"></div>
+      <div>
+        <p>Imagine the guitar standing up in front of you, strings facing you. This is a C chord.</p>
+        <ul class="g-list">
+          <li><b>Lines going down</b> are the strings. The letters underneath name them. <span id="g-side"></span></li>
+          <li><b>Lines going across</b> are the frets. The thick line at the top is the nut, the end nearest the tuning pegs.</li>
+          <li><b>Dots</b> show where to press. The number is the finger: 1 index, 2 middle, 3 ring, 4 little finger.</li>
+          <li><b>o</b> means play that string without pressing it. <b>x</b> means don't play it.</li>
+          <li><b>One bar across several strings</b> means one finger lies flat over all of them. That is a barre.</li>
+          <li><b>No thick line at the top?</b> Then the shape is further up the neck. The number beside the top row tells you which fret to start on.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="sub-h">2. How to read tab</h3>
+    <div class="panel g-read">
+      <pre class="pt-tab g-tab" aria-label="Tab example">e|---------0---|
+B|------1------|
+G|---0---------|
+D|-------------|
+A|-3-----------|
+E|-------------|</pre>
+      <div>
+        <ul class="g-list">
+          <li>Each line is a string. The <b>thinnest</b> string is on top, which feels upside down at first.</li>
+          <li>A number is the fret to press. <b>0</b> means play the string open.</li>
+          <li>Read left to right. Numbers stacked on top of each other are played together.</li>
+          <li>This example picks a C chord one note at a time: A string fret 3, G open, B fret 1, thin e open.</li>
+          <li>Tab is the same for left-handed and right-handed players. Nothing needs flipping.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="sub-h">3. What to learn, in order</h3>
+    <p class="muted">Tick things off as you go. Move on when a step feels easy, not perfect. Your ticks are saved in this browser.</p>
+    <ol class="g-path" id="g-path"></ol>
+
+    <h3 class="sub-h">4. A 30-minute practice</h3>
+    <div class="panel">
+      <ul class="g-list">
+        <li><b>5 minutes:</b> one-minute changes, mostly the change you find hardest. <a href="#practice" data-go="practice">Trainer</a></li>
+        <li><b>15 minutes:</b> two or three songs from start to finish. If you miss a change, keep strumming and catch the next one. <a href="#songs" data-go="songs">Songs</a></li>
+        <li><b>10 minutes:</b> pentatonic Box 1. Half running it slowly, half making up short phrases. <a href="#pentatonics" data-go="pentatonics">Pentatonics</a></li>
+      </ul>
+      <p class="muted">Only got 10 minutes? Do 5 of changes and 5 of whichever you enjoy more. A little most days beats one long session.</p>
+    </div>
+
+    <h3 class="sub-h">5. What each tab is for</h3>
+    <div class="g-tabs" id="g-tabs"></div>
+
+    <details class="fold">
+      <summary><span class="sub-h">6. Words you will run into</span></summary>
+      <dl class="g-words" id="g-words"></dl>
+    </details>
+  </section>
+
   <section id="chords" aria-labelledby="chords-h">
     <h2 id="chords-h">Chord finder</h2>
-    <p class="lede">Pick a note and a chord type to see the shapes. Each chord has an open version where there is one, and barre versions you can slide up and down the neck.</p>
+    <p class="lede">Pick a note and a chord type to see the shapes. Each chord has an open version where there is one, and barre versions you can slide up and down the neck. New to these pictures? <a href="#guide" data-go="guide">See how to read them</a>.</p>
+    <details class="fold how"><summary><span class="sub-h">How to learn a new chord</span></summary><ol class="g-list"><li>Put the fingers down slowly, one at a time, on the tips. Keep each one just behind the metal fret, not on top of it.</li><li>Pick each string on its own, skipping the ones marked x. Every note should ring.</li><li>If a string is dead, a finger is probably leaning on it. Curl that finger more. If it buzzes, move closer to the fret or press a little harder.</li><li>Lift your whole hand off, then put the chord back. Repeat 10 times.</li><li>Practise changing between it and a chord you already know. That is the part songs need.</li><li>Several shapes shown? Start with the first one. They are all the same chord, played in different places.</li></ol></details>
     <div class="quick" role="group" aria-label="Beginner chords">
       <span class="quick-label">Beginner chords</span>
       <div id="quick"></div>
@@ -190,6 +253,20 @@
     <h2 id="pt-h">Pentatonic scales</h2>
     <p class="lede">A pentatonic scale has only five notes per octave, which is why it is the scale most guitarists learn first for solos. Pick a key below to see the five boxes, then follow the order the guides recommend.</p>
 
+    <div class="panel pt-first">
+      <h3 class="sub-h">Never played a scale? Do this first</h3>
+      <ol class="pt-steps">
+        <li><b>It is not a chord, so don't strum it.</b> You play one note at a time. Every dot is a note you can use.</li>
+        <li><b>Leave the settings on A minor and look at Box 1.</b> It covers frets 5 to 8, and that is all you need for weeks.</li>
+        <li><b>Give each finger its own fret.</b> Index on fret 5, ring on fret 7, little finger on fret 8. If the stretch is too much, use your ring finger on fret 8 for now. <span class="src">Fender, Pickup Music, JustinGuitar</span></li>
+        <li><b>Start tiny.</b> Only the thinnest string: fret 5, fret 8, back and forth. When that is boring, add the next string.</li>
+        <li><b>With a pick:</b> swap between down and up strokes. <b>With fingers:</b> rest your thumb on the thick E string and use index for G, middle for B and ring for the thin e.</li>
+        <li><b>Then make something up.</b> Play 3 to 5 notes, stop, leave a gap, and finish on a coloured dot. That is the home note, so it sounds finished.</li>
+        <li><b>Use backing music in the same key.</b> Search for "slow A minor backing track" and paste the link into the <a href="#video" data-go="video">Video tab</a>, with the mirror switched off.</li>
+      </ol>
+      <p class="muted">Feeling clumsy is normal. Hitting one string at a time is a new skill, even if your chords are good. Steps without a source are general playing advice.</p>
+    </div>
+
     <div class="panel pt-pick">
       <label for="pt-root">Key <select id="pt-root"></select></label>
       <label for="pt-kind">Scale <select id="pt-kind"><option value="minor">Minor pentatonic</option><option value="major">Major pentatonic</option></select></label>
@@ -197,12 +274,12 @@
     </div>
     <div class="panel pt-notes" id="pt-notes" role="status"></div>
     <div class="pt-grid" id="pt-grid"></div>
-    <p class="muted pt-legend">The coloured dot is the root. Dots on the left or right follow your hand switch. A "0" above the nut means that string is played open. Each box has exactly two notes on every string.</p>
+    <p class="muted pt-legend">The coloured dot is the root. Dots on the left or right follow your hand switch. A dot above the thick line (the nut) means you play that string open. Each box has exactly two notes on every string.</p>
     <p class="muted pt-legend" id="pt-same"></p>
     <button class="btn small ghost" id="pt-neck" type="button">Show this scale on the whole neck</button>
 
-    <h3 class="sub-h">How to learn it</h3>
-    <p class="muted">Everything here comes from the guides listed at the bottom. The name in brackets is where each tip is from.</p>
+    <h3 class="sub-h">What the guides recommend</h3>
+    <p class="muted">Everything in this list comes from the guides at the bottom. The tag shows which one.</p>
     <ol class="pt-steps">
       <li><b>Learn Box 1 first, then Box 2.</b> "Pattern 1 comes first" and Pattern 2 "should be the second shape you learn". <span class="src">JustinGuitar</span></li>
       <li><b>Go slowly.</b> Play a pattern perfectly at a very slow speed, about 10 times, before speeding up, so you don't build habits you'll have to fix later. <span class="src">JustinGuitar</span></li>
@@ -266,7 +343,7 @@
     </ul>
 
     <details class="fold" id="pt-sources">
-      <summary><span class="sub-h">Sources and what I could check</span></summary>
+      <summary><span class="sub-h">Sources, and how the diagrams were checked</span></summary>
       <ul class="pt-src">
         <li><a href="https://justinguitar.com/guitar-lessons/minor-pentatonic-the-5-patterns-sc-304" rel="noopener">JustinGuitar: Minor Pentatonic, the 5 Patterns</a></li>
         <li><a href="https://www.guitarriver.com/the-five-positions-of-the-minor-pentatonic-scale/" rel="noopener">Guitar River: The Five Positions of the Minor Pentatonic Scale</a></li>
@@ -275,6 +352,9 @@
         <li><a href="https://musicgurus.com/blog/learning-the-minor-and-major-pentatonic-scale-on-guitar" rel="noopener">Music Gurus: Learning the Minor and Major Pentatonic Scale</a></li>
         <li><a href="https://hub.yamaha.com/guitars/g-how-to/a-guitarists-guide-to-major-and-minor-pentatonic-scales" rel="noopener">Yamaha: A Guitarist's Guide to Major and Minor Pentatonic Scales</a></li>
         <li><a href="https://www.ubisoft.com/en-au/game/rocksmith/plus/news-updates/232gaocCQ6PBkV8gfyLFsc/how-to-practice-the-pentatonic-scale-on-guitar" rel="noopener">Rocksmith: How to practice the pentatonic scale on guitar</a></li>
+        <li><a href="https://www.fender.com/articles/scales/a-minor-pentatonic-guitar-scale" rel="noopener">Fender: A Minor Pentatonic Guitar Scale</a></li>
+        <li><a href="https://pickupmusic.com/blog/how-to-play-minor-pentatonic-scales" rel="noopener">Pickup Music: How to Play Minor Pentatonic Scales</a></li>
+        <li><a href="https://amara.org/videos/AvR86nbQPWTl/en" rel="noopener">JustinGuitar: Minor Pentatonic Scale (lesson BC-176, transcript)</a></li>
         <li><a href="https://yousician.com/blog/4-pentatonic-scale-patterns-to-practice" rel="noopener">Yousician: Pentatonic Scale Patterns to Practice</a></li>
         <li><a href="https://community.justinguitar.com/t/a-learning-practice-routine-to-blend-minor-major-pentatonic-scales/76173/2" rel="noopener">JustinGuitar community: a practice routine to blend minor and major pentatonic scales</a></li>
       </ul>
@@ -285,6 +365,7 @@
   <section id="fretboard" aria-labelledby="fb-h">
     <h2 id="fb-h">Fretboard</h2>
     <p class="lede">See any scale, chord or single note across the whole neck. The Egyptian and Middle Eastern scales are in the list under "Egyptian and Middle Eastern".</p>
+    <details class="fold how"><summary><span class="sub-h">What am I looking at?</span></summary><ol class="g-list"><li>This is the whole neck lying flat. Each row is a string, and the thick line is the nut. The numbers are frets.</li><li>Every circle is a note you are allowed to play. The coloured ones are the <b>root</b>, the home note. Phrases that end there sound finished.</li><li>You do not play all of it. Pick a patch about four frets wide and stay there. For A minor pentatonic, frets 5 to 8 is Box 1.</li><li>To find one note everywhere, set Show to "One note". Learning the thick E and A strings first helps most, because that is where barre chords get their names.</li><li>For learning a scale step by step, the <a href="#pentatonics" data-go="pentatonics">Pentatonics tab</a> is easier than this view.</li></ol></details>
     <div class="panel fb-controls">
       <label for="fb-mode">Show<select id="fb-mode">
         <option value="scale">A scale</option><option value="chord">Chord notes</option>
@@ -357,7 +438,7 @@
       </div>
       <div class="panel sr-card">
         <h3 class="sub-h">2. The chords in this key</h3>
-        <p class="muted" id="sr-chords-note">Every hole has its own chord. Big Roman numerals (I, IV, V) are major chords. Small ones (ii, iii, vi) are minor. A little circle (vii&deg;) is diminished, a tense chord you can skip for now. Tap a chord to see how to play it.</p>
+        <p class="muted" id="sr-chords-note"><span id="sr-chords-lead"></span> Big Roman numerals (I, IV, V) are major chords. Small ones (ii, iii, vi) are minor. A little circle (vii&deg;) is diminished, a tense chord you can skip for now. Tap a chord to see how to play it.</p>
         <div class="sr-chordrow" id="sr-chords"></div>
       </div>
       <div class="panel sr-card">
@@ -381,6 +462,7 @@
   <section id="keys" aria-labelledby="keys-h">
     <h2 id="keys-h">Keys and progressions</h2>
     <p class="lede">Chords that sound good together all come from the same key. Pick a key to see them, then try a common progression.</p>
+    <details class="fold how"><summary><span class="sub-h">What is a key, and why should I care?</span></summary><ol class="g-list"><li>A key is a team of 7 notes. The chords built from those notes are the ones below, and they sound good together.</li><li>You do not need this to play songs. It helps you guess the chords of a song, use a capo, write your own, and pick the right scale to solo with.</li><li>The Roman numerals are just numbers for the chords. Big ones (I, IV, V) are major, small ones (ii, iii, vi) are minor.</li><li>Start with C, G, D, A and E. Most of their chords are open chords. Keys further round the circle need more barre chords.</li><li>Tap any chord to open it in the chord finder.</li><li>Want to see why it works? The <a href="#sliderule" data-go="sliderule">Slide rule</a> shows the pattern behind every key.</li></ol></details>
     <div class="panel keybar">
       <label for="key-root">Key<select id="key-root"></select></label>
       <div class="filters" role="group" aria-label="Major or minor">
@@ -414,6 +496,7 @@
   <section id="practice" aria-labelledby="practice-h">
     <h2 id="practice-h">Chord change trainer</h2>
     <p class="lede">Pick two chords and a strumming pattern. The metronome clicks and lights up each strum, and the chord switches every bar or two. Go slowly at first. Clean changes matter more than speed.</p>
+    <details class="fold how"><summary><span class="sub-h">How to use this</span></summary><ol class="g-list"><li>Choose two chords, ideally the change you find hardest.</li><li>Set the pattern to "Four downs" and the speed to 60 or slower.</li><li>Press Start. Watch "Up next" and get ready to move early. It is fine to lift your fingers during the last strum of the bar.</li><li>Never stop when you miss one. Keep the strumming hand moving and land the next chord.</li><li>When you can go two minutes without a miss, add 5 beats per minute or try the next strumming pattern.</li><li>Finish with One-minute changes below and write down your score.</li></ol></details>
     <div class="trainer">
       <div class="panel controls">
         <div class="pair"><span class="pair-label">First chord</span>
@@ -563,7 +646,7 @@
   </section>
 
   <section id="reference" aria-labelledby="ref-h">
-    <h2 id="ref-h">Reference</h2>
+    <h2 id="ref-h">Note and interval tables</h2>
     <div class="two">
       <div class="panel">
         <h3 class="sub-h">Intervals</h3>

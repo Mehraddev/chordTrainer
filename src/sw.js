@@ -11,7 +11,7 @@ self.addEventListener("fetch", e => {
   if (/youtube|ytimg|googlevideo/.test(url.hostname)) return; // videos always come from the network
   if (req.mode === "navigate") {
     // Page: try the network first so updates show up, fall back to the saved copy when offline.
-    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put("index.html", copy)); return r; })
+    e.respondWith(fetch(req).then(r => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put("index.html", copy)); } return r; })
       .catch(() => caches.match("index.html").then(r => r || caches.match("./"))));
     return;
   }
