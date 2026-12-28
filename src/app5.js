@@ -1,19 +1,14 @@
 // ---- Tabs: one section on screen at a time ----
 const TAB_IDS = [...document.querySelectorAll("main > section[id]")].map(s => s.id).filter(id => id !== "intro" && id !== "tuning");
-const groupLast = {};   // the page you last had open in each group
 function goTab(id, scroll = true) {
   if (id === "tuning") id = "reference";
   if (!TAB_IDS.includes(id)) id = "chords";
   TAB_IDS.forEach(t => { $(t).hidden = t !== id; });
   $("intro").hidden = id !== "chords"; $("tuning").hidden = id !== "reference";
-  const link = document.querySelector(`nav.jump a[href="#${id}"]`), group = link.dataset.in;
-  groupLast[group] = id;
-  document.querySelectorAll("[data-group]").forEach(g => g.setAttribute("aria-pressed", g.dataset.group === group));
   document.querySelectorAll("nav.jump a").forEach(a => {
-    a.hidden = a.dataset.in !== group;
-    if (a === link) { a.setAttribute("aria-current", "page"); } else a.removeAttribute("aria-current");
+    const on = a.getAttribute("href") === "#" + id;
+    if (on) { a.setAttribute("aria-current", "page"); a.scrollIntoView({ block: "nearest", inline: "center" }); } else a.removeAttribute("aria-current");
   });
-  const bar = link.parentElement; bar.scrollLeft = link.offsetLeft - bar.offsetLeft - (bar.clientWidth - link.offsetWidth) / 2;
   // Nothing should keep clicking or playing once you leave its tab. (ctReady is set when the whole page has loaded.)
   if (window.ctReady) { if (id !== "practice") { stopSpider(); stopTrainer(); } if (id !== "mine") stopStrumPlay(); if (id !== "pentatonics") ppStop(); if (id !== "video") vidPause(); }
   try { localStorage.setItem("ct-tab", id); } catch (e) {}
@@ -21,7 +16,6 @@ function goTab(id, scroll = true) {
   if (scroll) window.scrollTo(0, 0);
 }
 document.querySelectorAll("nav.jump a, #home-link").forEach(a => a.addEventListener("click", e => { e.preventDefault(); goTab(a.getAttribute("href").slice(1)); }));
-document.querySelectorAll("[data-group]").forEach(g => g.addEventListener("click", () => goTab(groupLast[g.dataset.group] || document.querySelector(`nav.jump a[data-in="${g.dataset.group}"]`).getAttribute("href").slice(1))));
 window.addEventListener("hashchange", () => goTab(location.hash.slice(1)));
 let startTab = location.hash.slice(1);
 if (!startTab) { try { startTab = localStorage.getItem("ct-tab") || "chords"; } catch (e) { startTab = "chords"; } }

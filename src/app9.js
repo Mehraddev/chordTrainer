@@ -5,16 +5,13 @@ const PATH = [
   ["change", "30 clean changes in a minute", "Between any two chords you know. Your score is saved.", "practice"],
   ["more", "All the open chords", "Add C, A, E, Am and Dm. C is the hardest, so give it the most time.", "mine"],
   ["song", "Two songs, start to finish", "No stopping, even when you miss a change.", "songs"],
-  ["theory", "Lessons 1 to 5", "What notes and chords are made of. Two minutes each.", "lessons"],
   ["folk", "The folk strum", "Climb the strumming ladder one step at a time.", "drills"],
   ["box1", "Pentatonic Box 1", "A minor, frets 5 to 8, slowly, without looking at the chart.", "pentatonics"],
   ["f", "Easy F, then barre chords", "Use the small four-string F first. The full barre can wait.", "chords"],
-  ["keys", "Lessons 6 to 10", "See why your songs keep using the same few chords.", "lessons"],
+  ["keys", "The chords of C, G and D", "See why your songs keep using the same few chords.", "keys"],
   ["box2", "Pentatonic Box 2", "Learn how it joins on to Box 1.", "pentatonics"],
 ];
 const TAB_INFO = [
-  ["lessons", "Lessons", "Ten short theory lessons, starting from zero."],
-  ["sliderule", "Slider", "Every chord from one note, side by side."],
   ["chords", "Chords", "Look up any chord. Type its name or pick it."],
   ["mine", "My chords", "Your own list, with a quiz mode. Your strumming patterns live here too."],
   ["songs", "Songs", "Easy old songs with the chords above the words."],
@@ -25,7 +22,7 @@ const TAB_INFO = [
   ["pentatonics", "Pentatonics", "The scale for solos and noodling, box by box."],
   ["fretboard", "Fretboard", "Any scale or note shown over the whole neck. A map, not an exercise."],
   ["keys", "Keys", "Which chords go together, common progressions and a capo chart."],
-  
+  ["sliderule", "Slide rule", "The pattern behind every key. For when you want to know why."],
   ["video", "Video", "Plays a YouTube lesson mirrored, slowed down or on a loop."],
   ["reference", "Tuning", "Tune by ear, plus tables of note and interval names."],
 ];

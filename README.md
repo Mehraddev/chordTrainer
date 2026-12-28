@@ -17,8 +17,7 @@ Guitar chords, scales and practice tools, with a left-handed and right-handed sw
 - Type a chord name (G5, Am7, D6/9, C/G) in the Chords tab or My chords instead of using the dropdowns
 - Video tab: paste a YouTube (or .mp4) link and watch it mirrored, with slow speed and a repeat-a-section loop
 - Start here tab: how to read chord pictures and tab, a learning path you can tick off, and a plain-English word list
-- Lessons: ten short theory lessons, each with something to tap and a quick check
-- Slider: every chord from one note, side by side, plus the scale, progressions and modes of any key
+- Slide rule tab: slide a strip of notes under a card with holes to see the scale, chords, progressions, arpeggios and modes of any key
 - Pentatonic tab: five boxes in any key (minor or major), a note-by-note play-along, and practice tips with sources
 - Tuning reference tones
 - Four colour themes (light, blue, black, sand) plus one that matches your device
