@@ -2,9 +2,10 @@
 <header class="bar">
   <div class="wrap">
     <a class="brand" id="home-link" href="#chords" aria-label="chordTrainer home"><img class="brand-logo" src="icons/logo.svg" alt="" width="28" height="28">chord<span>Trainer</span></a>
-    <nav class="jump" aria-label="Sections">
-      <a href="#guide">Start here</a><a href="#chords" class="grp">Chords</a><a href="#mine">My chords</a><a href="#songs">Songs</a><a href="#practice" class="grp">Trainer</a><a href="#strumming">Strumming</a><a href="#exercises">Exercises</a><a href="#drills">Drills</a><a href="#pentatonics" class="grp">Pentatonics</a><a href="#fretboard">Fretboard</a><a href="#keys">Keys</a><a href="#sliderule">Slide rule</a><a href="#video" class="grp">Video</a><a href="#reference">Tuning</a>
-    </nav>
+    <div class="navwrap">
+      <div class="groups" role="group" aria-label="Main menu"><button type="button" data-group="learn">Learn</button><button type="button" data-group="find">Look up</button><button type="button" data-group="practise">Practise</button><button type="button" data-group="play">Play</button></div>
+      <nav class="jump" aria-label="Pages"><a href="#guide" data-in="learn">Start here</a><a href="#lessons" data-in="learn">Lessons</a><a href="#sliderule" data-in="learn">Slider</a><a href="#keys" data-in="learn">Keys</a><a href="#chords" data-in="find">Chords</a><a href="#mine" data-in="find">My chords</a><a href="#fretboard" data-in="find">Fretboard</a><a href="#reference" data-in="find">Tuning</a><a href="#practice" data-in="practise">Trainer</a><a href="#strumming" data-in="practise">Strumming</a><a href="#pentatonics" data-in="practise">Pentatonics</a><a href="#exercises" data-in="practise">Exercises</a><a href="#drills" data-in="practise">Drills</a><a href="#songs" data-in="play">Songs</a><a href="#video" data-in="play">Video</a></nav>
+    </div>
     <div class="hand" role="group" aria-label="Which hand do you play with">
       <button id="hand-left" type="button" data-hand="left">Left<span class="hh">-handed</span></button>
       <button id="hand-right" type="button" data-hand="right">Right<span class="hh">-handed</span></button>
@@ -95,6 +96,15 @@ E|-------------|</pre>
       <summary><span class="sub-h">6. Words you will run into</span></summary>
       <dl class="g-words" id="g-words"></dl>
     </details>
+  </section>
+
+  <section id="lessons" aria-labelledby="les-h">
+    <h2 id="les-h">Lessons</h2>
+    <p class="lede">Music theory, one small idea at a time. Read it, touch it, check it. Each one takes a couple of minutes.</p>
+    <div class="les-wrap">
+      <ol class="les-list" id="les-list"></ol>
+      <div class="les" id="les"></div>
+    </div>
   </section>
 
   <section id="chords" aria-labelledby="chords-h">
@@ -389,17 +399,28 @@ E|-------------|</pre>
   </section>
 
   <section id="sliderule" aria-labelledby="sr-h">
-    <h2 id="sr-h">Music slide rule</h2>
-    <p class="lede">One tool that shows you the scale, the chords, the progressions, the arpeggios and the modes of any key. Slide the notes, and everything changes key together.</p>
+    <h2 id="sr-h">The slider</h2>
+    <p class="lede">Move the paper to a note and read any chord or scale through the holes. The holes never move, because every key uses the same pattern.</p>
+    <div class="sr-modes-pick" role="group" aria-label="What to show"><button type="button" class="chip" data-srmode="chords">Chords from one note</button><button type="button" class="chip" data-srmode="scale">Scale and its chords</button></div>
+    <div id="sr-chordmode">
+      <ol class="g-list cs-how"><li>Pick your note with the arrows, or drag the paper sideways.</li><li>Each row is a chord. The notes in its holes are the notes you play.</li><li>Compare two rows. Usually only one hole has moved. Tap a row to see the shape and hear it.</li></ol>
+      <div class="cs">
+        <div class="cs-top"><button class="btn" id="cs-dn" type="button" aria-label="One note down">&#9664;</button><span class="cs-key" id="cs-key" aria-live="polite"></span><button class="btn" id="cs-up" type="button" aria-label="One note up">&#9654;</button>
+          <button type="button" class="chip" data-csset="main" aria-pressed="true">Main chords</button><button type="button" class="chip" data-csset="all" aria-pressed="false">All 83 chords</button></div>
+        <p class="muted cs-two" id="cs-two"></p>
+        <div class="board" id="cs-board"></div>
+      </div>
+    </div>
+    <div id="sr-scalemode">
 
     <div class="panel sr-eli5">
       <h3 class="sub-h">How it works, like you're 5</h3>
       <p>Music has only <b>12 notes</b>. They go round and round like the numbers on a clock: after B comes C again.</p>
-      <p>The long strip of notes is like a <b>train</b>. On top of it sits a <b>card with holes</b> cut in it. You can only see the notes that are under a hole. Those are the notes of your scale.</p>
-      <p>The holes never move. Only the train moves. So <b>every key uses exactly the same holes</b>. That's the big secret of music theory: it's the same pattern, just slid to a new starting note.</p>
+      <p>The long strip of notes is a <b>strip of paper</b>. On top of it sits a <b>card with holes</b> cut in it. You can only see the notes that are under a hole. Those are the notes of your scale.</p>
+      <p>The holes never move. Only the paper moves. So <b>every key uses exactly the same holes</b>. That's the big secret of music theory: it's the same pattern, just slid to a new starting note.</p>
       <ol class="sr-how">
         <li><b>Pick a card.</b> Major is the happy one. Start with that.</li>
-        <li><b>Slide the train</b> with the arrows (or drag it) until your song's key sits in the hole marked <b>1</b>.</li>
+        <li><b>Slide the paper</b> with the arrows (or drag it) until your song's key sits in the hole marked <b>1</b>.</li>
         <li><b>Read the holes.</b> The notes are your scale. The word under each hole is the chord that lives there.</li>
         <li><b>Scroll down</b> to see the chords to play, ready-made progressions, arpeggios and modes, all in your key.</li>
       </ol>
@@ -443,7 +464,7 @@ E|-------------|</pre>
       </div>
       <div class="panel sr-card">
         <h3 class="sub-h">3. Progressions</h3>
-        <p class="muted">A progression is a list of hole numbers. Because the holes never move, the same numbers work in every key. Slide the train and they change key by themselves.</p>
+        <p class="muted">A progression is a list of hole numbers. Because the holes never move, the same numbers work in every key. Slide the paper and they change key by themselves.</p>
         <div id="sr-progs"></div>
       </div>
       <div class="panel sr-card">
@@ -457,12 +478,13 @@ E|-------------|</pre>
         <div id="sr-modes"></div>
       </div>
     </div>
+    </div>
   </section>
 
   <section id="keys" aria-labelledby="keys-h">
     <h2 id="keys-h">Keys and progressions</h2>
     <p class="lede">Chords that sound good together all come from the same key. Pick a key to see them, then try a common progression.</p>
-    <details class="fold how"><summary><span class="sub-h">What is a key, and why should I care?</span></summary><ol class="g-list"><li>A key is a team of 7 notes. The chords built from those notes are the ones below, and they sound good together.</li><li>You do not need this to play songs. It helps you guess the chords of a song, use a capo, write your own, and pick the right scale to solo with.</li><li>The Roman numerals are just numbers for the chords. Big ones (I, IV, V) are major, small ones (ii, iii, vi) are minor.</li><li>Start with C, G, D, A and E. Most of their chords are open chords. Keys further round the circle need more barre chords.</li><li>Tap any chord to open it in the chord finder.</li><li>Want to see why it works? The <a href="#sliderule" data-go="sliderule">Slide rule</a> shows the pattern behind every key.</li></ol></details>
+    <details class="fold how"><summary><span class="sub-h">What is a key, and why should I care?</span></summary><ol class="g-list"><li>A key is a team of 7 notes. The chords built from those notes are the ones below, and they sound good together.</li><li>You do not need this to play songs. It helps you guess the chords of a song, use a capo, write your own, and pick the right scale to solo with.</li><li>The Roman numerals are just numbers for the chords. Big ones (I, IV, V) are major, small ones (ii, iii, vi) are minor.</li><li>Start with C, G, D, A and E. Most of their chords are open chords. Keys further round the circle need more barre chords.</li><li>Tap any chord to open it in the chord finder.</li><li>Want to see why it works? The <a href="#sliderule" data-go="sliderule">Slider</a> shows the pattern behind every key.</li></ol></details>
     <div class="panel keybar">
       <label for="key-root">Key<select id="key-root"></select></label>
       <div class="filters" role="group" aria-label="Major or minor">
