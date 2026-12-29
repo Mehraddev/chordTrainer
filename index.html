@@ -724,6 +724,24 @@ button.kc:hover, button.pc:hover, button.kc:focus-visible, button.pc:focus-visib
 .note-neck circle{fill:var(--accent)}.note-neck text{font:600 12px var(--mono);fill:var(--muted);text-anchor:middle}.note-neck text.on{fill:var(--on-accent);font-weight:700;font-size:11px}
 @media(max-width:620px){.note-box{padding:10px}}
 
+/* barre chords */
+#barre .panel{margin-bottom:14px}.bc-idea p{max-width:64ch}
+.bc-picks{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.bc-neck{display:flex;gap:3px;overflow-x:auto;padding:4px 0 8px}
+.bc-neck button{flex:1 0 58px;min-height:62px;display:grid;place-content:center;gap:2px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;font:inherit;text-align:center}
+.bc-neck b{font:800 1.05rem var(--display)}.bc-neck small{font:500 .7rem var(--mono);color:var(--muted)}
+.bc-neck button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.bc-neck button[aria-pressed=true] small{color:var(--on-accent)}
+.bc-show{display:grid;grid-template-columns:190px minmax(0,1fr);gap:18px;align-items:center;margin:8px 0 4px}.bc-show svg.chord{width:100%;max-width:190px}
+.bc-name{font:800 2.2rem/1 var(--display);margin:0 0 8px}
+.bc-h4{font:700 1rem var(--body);margin:16px 0 2px;padding-top:12px;border-top:1px solid var(--line)}
+.bc-four{display:flex;flex-wrap:wrap;gap:12px}.bc-four button,.bc-four figure{margin:0;width:150px;text-align:center;font:inherit;color:var(--ink);background:none;border:1px solid transparent;border-radius:12px;padding:8px}
+.bc-four button{cursor:pointer;border-color:var(--line)}.bc-four button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.bc-four b{font:800 1.15rem var(--display)}.bc-four small{color:var(--muted);display:block}.bc-four svg.chord{width:100%}
+.bc-table{border-collapse:collapse;margin:8px 0}.bc-table th,.bc-table td{border:1px solid var(--line);padding:8px 14px;text-align:center}.bc-table td{font:800 1.05rem var(--display)}.bc-table th{text-align:left;font-weight:600;color:var(--muted)}
+.bc-drill{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 14px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.bc-drill:first-child{border-top:0}.bc-drill div{display:flex;flex-wrap:wrap;gap:8px}.bc-drill small{font-weight:400;opacity:.75}
+.bc-ask{font:800 1.4rem var(--display)}#bc-res{min-height:1.5em;font-weight:700}
+@media(max-width:620px){.bc-show{grid-template-columns:minmax(0,1fr)}.bc-four button,.bc-four figure{width:calc(50% - 6px)}.bc-table th,.bc-table td{padding:8px 9px}.bc-drill{grid-template-columns:minmax(0,1fr)}}
+
 body { margin: 0; }
 </style>
 </head>
@@ -733,7 +751,7 @@ body { margin: 0; }
   <div class="wrap">
     <a class="brand" id="home-link" href="#chords" aria-label="chordTrainer home"><img class="brand-logo" src="icons/logo.svg" alt="" width="28" height="28">chord<span>Trainer</span></a>
     <nav class="jump" aria-label="Sections">
-      <a href="#guide">Start here</a><a href="#chords" class="grp">Chords</a><a href="#mine">My chords</a><a href="#songs">Songs</a><a href="#practice" class="grp">Trainer</a><a href="#strumming">Strumming</a><a href="#exercises">Exercises</a><a href="#drills">Drills</a><a href="#pentatonics" class="grp">Pentatonics</a><a href="#fretboard">Fretboard</a><a href="#keys">Keys</a><a href="#sliderule">Slide rule</a><a href="#video" class="grp">Video</a><a href="#reference">Tuning</a>
+      <a href="#guide">Start here</a><a href="#chords" class="grp">Chords</a><a href="#barre">Barre chords</a><a href="#mine">My chords</a><a href="#songs">Songs</a><a href="#practice" class="grp">Trainer</a><a href="#strumming">Strumming</a><a href="#exercises">Exercises</a><a href="#drills">Drills</a><a href="#pentatonics" class="grp">Pentatonics</a><a href="#fretboard">Fretboard</a><a href="#keys">Keys</a><a href="#sliderule">Slide rule</a><a href="#video" class="grp">Video</a><a href="#reference">Tuning</a>
     </nav>
     <div class="hand" role="group" aria-label="Which hand do you play with">
       <button id="hand-left" type="button" data-hand="left">Left<span class="hh">-handed</span></button>
@@ -862,6 +880,98 @@ E|-------------|</pre>
     <details class="fold" id="lib-fold">
       <summary><span class="sub-h" id="all-h">Every chord on this note</span><span class="muted fold-hint">show all</span></summary>
       <div class="grid" id="library"></div>
+    </details>
+  </section>
+
+  <section id="barre" aria-labelledby="bc-h">
+    <h2 id="bc-h">Barre chords</h2>
+    <p class="lede">Learn one shape, slide it along the neck, and every fret gives you a different chord.</p>
+
+    <div class="panel bc-idea">
+      <h3 class="sub-h">The whole idea</h3>
+      <p>Lay your index finger flat across the strings. Behind it, make a normal E chord with your other three fingers. Now slide the whole hand. The shape never changes, only the name does.</p>
+      <p><b>Your index finger picks the name. Your other fingers pick the type.</b> At fret 7 it is always some kind of B: B, Bm, B7 or Bm7.</p>
+    </div>
+
+    <div class="panel">
+      <h3 class="sub-h">Try it: tap a fret</h3>
+      <p class="muted" id="bc-hint"></p>
+      <div class="bc-picks" role="group" aria-label="Type of chord" id="bc-kinds"></div>
+      <div class="bc-neck" id="bc-neck"></div>
+      <div class="bc-show">
+        <div id="bc-art"></div>
+        <div><p class="bc-name" id="bc-name" aria-live="polite"></p><p id="bc-why"></p><p id="bc-fingers"></p><button class="btn small" id="bc-hear" type="button">Hear it</button></div>
+      </div>
+      <h4 class="bc-h4">Same fret, four types</h4>
+      <p class="muted">The index finger stays where it is. Watch which finger lifts.</p>
+      <div class="bc-four" id="bc-four"></div>
+      <details class="fold" id="bc-more"><summary><span class="sub-h">Later: the second family, named by the A string</span></summary>
+        <p>There is a second set of shapes that comes from the open A chord. It works the same way, but the name comes from the <b>A string</b>, one string in from the thickest. So at fret 7 this shape is an E, not a B. The thickest string is not played.</p>
+        <p>Get the first family working before you start this one. When you know both, you rarely have to jump far for the next chord.</p>
+        <div class="bc-picks" role="group" aria-label="Family of shapes"><button type="button" class="chip" data-fam="E">First family (thick E string)</button><button type="button" class="chip" data-fam="A">Second family (A string)</button></div>
+        <p class="muted">Pick one, then scroll back up to the neck.</p>
+      </details>
+    </div>
+
+    <div class="panel">
+      <h3 class="sub-h">Where the shape comes from</h3>
+      <p>You already know it. It is an open E chord with your index finger doing the job of the nut.</p>
+      <div class="bc-four" id="bc-from"></div>
+    </div>
+
+    <div class="panel">
+      <h3 class="sub-h">What to memorise</h3>
+      <p>Only five notes on the thickest string. The frets in between are the sharps and flats.</p>
+      <table class="bc-table"><tr><th>Fret</th><td>1</td><td>3</td><td>5</td><td>7</td><td>8</td></tr><tr><th>Name</th><td>F</td><td>G</td><td>A</td><td>B</td><td>C</td></tr></table>
+      <p class="muted">After C it carries on: D at fret 10, and E at fret 12, where the neck starts over.</p>
+    </div>
+
+    <div class="panel">
+      <h3 class="sub-h">How to learn it</h3>
+      <ol class="g-list">
+        <li><b>Practise E without your index finger.</b> Play an open E using your middle, ring and little fingers. It feels odd, but it frees the index.</li>
+        <li><b>Start at fret 5, not fret 1.</b> The strings are easier to press there. F at fret 1 is the hardest one, so leave it until last.</li>
+        <li><b>Pick the strings one at a time.</b> Find the dead ones and move that finger a little until they ring.</li>
+        <li><b>Let go, shake your hand out, and make it again.</b> Ten times is plenty.</li>
+        <li><b>Then slide.</b> Strum four at fret 5 (A), slide to fret 3 (G), strum four, and slide back. Loosen your grip while you move, but keep the shape.</li>
+        <li><b>Then lift the middle finger</b> to swap between A and Am.</li>
+      </ol>
+      <p class="muted">Five minutes a day is enough. It usually takes a few weeks before it sounds clean. If your wrist or thumb hurts, stop for the day.</p>
+    </div>
+
+    <div class="panel">
+      <h3 class="sub-h">If it buzzes</h3>
+      <ul class="g-list">
+        <li>Roll your index slightly onto its side, the bony edge nearest your thumb.</li>
+        <li>Keep it right behind the fret, not in the middle of the gap.</li>
+        <li>Move the index up or down a few millimetres, so no string sits in a finger crease.</li>
+        <li>Put your thumb behind the neck, roughly opposite your index and middle fingers.</li>
+        <li>Your index only has to press the strings your other fingers don't cover. For a major shape that is the thickest string and the two thinnest.</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h3 class="sub-h">Drills</h3>
+      <p class="muted">All with the one shape. Tap a chord to see it on the neck above.</p>
+      <div id="bc-drills"></div>
+    </div>
+
+    <div class="panel">
+      <h3 class="sub-h">Quick test</h3>
+      <p>Where does your index finger go for <b class="bc-ask" id="bc-ask"></b></p>
+      <div class="bc-picks" id="bc-opts"></div>
+      <p id="bc-res" role="status"></p>
+      <p class="muted" id="bc-score"></p>
+    </div>
+
+    <details class="fold"><summary><span class="sub-h">Sources</span></summary>
+      <ul class="pt-src">
+        <li><a href="https://justinguitar.com/guitar-lessons/IM-111" rel="noopener">JustinGuitar: E Shape Barre Chord Grips</a></li>
+        <li><a href="https://www.dummies.com/article/academics-the-arts/music/instruments/guitar/how-to-play-e-based-major-barre-chords-on-guitar-198036/" rel="noopener">Dummies: How to Play E-Based Major Barre Chords</a></li>
+        <li><a href="https://pmtonline.co.uk/blog/2021/12/07/learn-barre-chords" rel="noopener">PMT: Learn Barre Chords</a></li>
+        <li><a href="https://www.guitarworld.com/lessons/how-to-play-barre-chords" rel="noopener">Guitar World: The 4 Most Important Shapes</a></li>
+      </ul>
+      <p class="muted">The shapes, the names and the way in from an open E chord come from these guides. The practice plan and drills are general advice.</p>
     </details>
   </section>
 
@@ -3253,12 +3363,13 @@ const PATH = [
   ["song", "Two songs, start to finish", "No stopping, even when you miss a change.", "songs"],
   ["folk", "The folk strum", "Climb the strumming ladder one step at a time.", "drills"],
   ["box1", "Pentatonic Box 1", "A minor, frets 5 to 8, slowly, without looking at the chart.", "pentatonics"],
-  ["f", "Easy F, then barre chords", "Use the small four-string F first. The full barre can wait.", "chords"],
+  ["f", "Easy F, then barre chords", "Use the small four-string F first. Then one shape gives you a chord on every fret.", "barre"],
   ["keys", "The chords of C, G and D", "See why your songs keep using the same few chords.", "keys"],
   ["box2", "Pentatonic Box 2", "Learn how it joins on to Box 1.", "pentatonics"],
 ];
 const TAB_INFO = [
   ["chords", "Chords", "Look up any chord. Type its name or pick it."],
+  ["barre", "Barre chords", "One shape that gives you a different chord on every fret."],
   ["mine", "My chords", "Your own list, with a quiz mode. Your strumming patterns live here too."],
   ["songs", "Songs", "Easy old songs with the chords above the words."],
   ["practice", "Trainer", "A metronome that tells you when to change chord. Also one-minute changes and the spider."],
@@ -3447,6 +3558,85 @@ document.querySelectorAll("[data-srmode]").forEach(x=>x.onclick=()=>setMode(x.da
 document.querySelectorAll("button[data-hand]").forEach(x=>x.addEventListener("click",draw));
 new MutationObserver(()=>{if(!$("sliderule").hidden)size()}).observe($("sliderule"),{attributes:true,attributeFilter:["hidden"]});
 build();setMode(mode);
+})();
+
+// ---- Barre chords ----
+(() => {
+  const N = null, OPEN_MIDI = [40, 45, 50, 55, 59, 64];
+  // Frets are counted from the index finger (0 = under the index). Fingers: 1 index, 2 middle, 3 ring, 4 little.
+  const FAM = {
+    E: { string: 0, open: 4, says: "thick E string", shapes: {
+      maj: [[0,2,2,1,0,0], [1,3,4,2,1,1], "Middle, ring and little finger make the E shape."],
+      min: [[0,2,2,0,0,0], [1,3,4,1,1,1], "Same as major with the <b>middle finger lifted</b>."],
+      "7": [[0,2,0,1,0,0], [1,3,1,2,1,1], "Same as major with the <b>little finger lifted</b>."],
+      m7: [[0,2,0,0,0,0], [1,3,1,1,1,1], "Only the <b>ring finger</b> stays down behind the index."] } },
+    A: { string: 1, open: 9, says: "A string", shapes: {
+      maj: [[N,0,2,2,2,0], [0,1,2,3,4,1], "Middle, ring and little finger in a row, two frets up. Some players lay the ring finger flat across all three."],
+      min: [[N,0,2,2,1,0], [0,1,3,4,2,1], "The open Am shape behind your index."],
+      "7": [[N,0,2,0,2,0], [0,1,3,1,4,1], "Same as major with the finger in the middle of the row lifted."],
+      m7: [[N,0,2,0,1,0], [0,1,3,1,2,1], "Same as minor with the <b>little finger lifted</b>."] } },
+  };
+  const KINDS = [["maj", "Major"], ["min", "Minor"], ["7", "7"], ["m7", "Minor 7"]];
+  let fam = "E", kind = "maj", fret = 5;
+  const rootAt = (f, n) => ROOTS[(FAM[f].open + n) % 12];
+  const nameAt = (n, k = kind, f = fam) => niceName(rootAt(f, n), k);
+  const shapeAt = (n, k = kind, f = fam) => {
+    const [fr, fg] = FAM[f].shapes[k], frets = fr.map(x => x === null ? null : x + n);
+    return { frets, fingers: fg, base: n, barre: null, label: "" };
+  };
+  const art = (n, k, f) => chordSVG(shapeAt(n, k, f), { label: nameAt(n, k, f) + ", index finger at fret " + n });
+  const hear = v => { const m = v.frets.map((x, i) => x === null ? -1 : OPEN_MIDI[i] + x).filter(x => x > 0); m.forEach((x, i) => playTone(x, i * .05, 1.8)); };
+
+  function render(center) {
+    const F = FAM[fam], order = [...Array(12).keys()].map(i => i + 1); if (hand === "left") order.reverse();
+    $("bc-hint").textContent = `This is your ${F.says}, ${hand === "left" ? "left" : "right"}-handed. Each fret is a chord. Tap one to put your index finger there.`;
+    $("bc-kinds").innerHTML = KINDS.map(([k, t]) => `<button type="button" class="chip" data-kind="${k}" aria-pressed="${k === kind}">${t}</button>`).join("");
+    const keep = $("bc-neck").scrollLeft;
+    $("bc-neck").innerHTML = order.map(n => `<button type="button" data-fret="${n}" aria-pressed="${n === fret}" aria-label="Fret ${n}, ${nameAt(n)}"><b>${nameAt(n)}</b><small>fret ${n}</small></button>`).join("");
+    const on = $("bc-neck").querySelector("[aria-pressed=true]");
+    $("bc-neck").scrollLeft = center ? on.offsetLeft - $("bc-neck").offsetLeft - ($("bc-neck").clientWidth - on.offsetWidth) / 2 : keep;
+    const nm = nameAt(fret), note = PCBOTH[(F.open + fret) % 12];
+    $("bc-art").innerHTML = art(fret, kind, fam);
+    $("bc-name").textContent = nm;
+    $("bc-why").innerHTML = `Index finger flat at <b>fret ${fret}</b>. The ${F.says} there is ${note.length > 1 ? "" : "the note "}<b>${note.replace("/", " or ")}</b>, so the chord is ${/^[AEF]/.test(nm) ? "an" : "a"} <b>${nm}</b>.`;
+    $("bc-fingers").innerHTML = F.shapes[kind][2];
+    $("bc-four").innerHTML = KINDS.map(([k, t]) => `<button type="button" data-kind="${k}" aria-pressed="${k === kind}"><b>${nameAt(fret, k)}</b>${art(fret, k, fam)}<small>${t}</small></button>`).join("");
+    document.querySelectorAll("[data-fam]").forEach(b => b.setAttribute("aria-pressed", b.dataset.fam === fam));
+    const E = { frets: [0,2,2,1,0,0], fingers: [0,3,4,2,0,0], base: 1, barre: null };
+    $("bc-from").innerHTML = `<figure><b>E</b>${chordSVG(E, { label: "Open E without the index finger" })}<small>Open E, index finger free</small></figure><figure><b>F</b>${art(1, "maj", "E")}<small>Slide up one fret, index across</small></figure><figure><b>G</b>${art(3, "maj", "E")}<small>Slide to fret 3</small></figure>`;
+  }
+  const DRILLS = [["Slide two frets", "maj:5 maj:3"], ["Major and minor", "maj:5 min:5"], ["Three-chord song in G", "maj:3 maj:8 maj:10"], ["A minor loop", "min:5 maj:1 maj:8 maj:3"]];
+  function renderDrills() {
+    $("bc-drills").innerHTML = DRILLS.map(([t, s]) => `<div class="bc-drill"><span>${t}</span><div>${s.split(" ").map(x => { const [k, n] = x.split(":"); return `<button type="button" class="chip" data-go="${x}">${nameAt(+n, k, "E")} <small>fret ${n}</small></button>`; }).join("")}</div></div>`).join("");
+  }
+  // quick test: natural notes only, always the first family
+  let ask = null, right = 0, tries = 0;
+  function newQ() {
+    const pool = [1, 3, 5, 7, 8, 10]; let n; do n = pool[Math.floor(Math.random() * pool.length)]; while (ask && n === ask.n);
+    ask = { n, k: Math.random() < .5 ? "maj" : "min", done: false };
+    $("bc-ask").textContent = nameAt(ask.n, ask.k, "E") + "?";
+    $("bc-opts").innerHTML = pool.map(x => `<button type="button" class="chip" data-ans="${x}">Fret ${x}</button>`).join("");
+  }
+  const show = (n, k, f = fam) => { fret = n; kind = k; fam = f; render(true); };
+  $("barre").addEventListener("click", e => {
+    const t = s => e.target.closest(s); let b;
+    if (b = t("[data-fret]")) { fret = +b.dataset.fret; render(); hear(shapeAt(fret)); }
+    else if (b = t("[data-kind]")) { kind = b.dataset.kind; render(); hear(shapeAt(fret)); }
+    else if (b = t("[data-fam]")) { fam = b.dataset.fam; render(); }
+    else if (t("#bc-hear")) hear(shapeAt(fret));
+    else if (b = t("button[data-go]")) { const [k, n] = b.dataset.go.split(":"); show(+n, k, "E"); hear(shapeAt(+n)); $("bc-kinds").scrollIntoView({ block: "center", behavior: "smooth" }); }
+    else if ((b = t("[data-ans]")) && !ask.done) {
+      const ok = +b.dataset.ans === ask.n; tries++; if (ok) right++; ask.done = true;
+      const nm = nameAt(ask.n, ask.k, "E");
+      $("bc-res").textContent = (ok ? "Yes. " : "Not quite. ") + `${nm} is at fret ${ask.n}` + (ask.k === "min" ? ", with the middle finger lifted." : ", with all four fingers down.");
+      $("bc-opts").innerHTML = `<button type="button" class="btn small" data-next>Next one</button>`;
+      $("bc-score").textContent = `${right} right out of ${tries}`;
+    } else if (t("[data-next]")) { newQ(); $("bc-res").textContent = ""; }
+  });
+  document.querySelectorAll("button[data-hand]").forEach(b => b.addEventListener("click", () => render(true)));
+  new MutationObserver(() => { if (!$("barre").hidden) render(true); }).observe($("barre"), { attributes: true, attributeFilter: ["hidden"] });
+  render(true); renderDrills(); newQ();
+  window.barreCheck = () => Object.keys(FAM).flatMap(f => KINDS.flatMap(([k]) => [...Array(12).keys()].map(i => ({ f, k, n: i + 1, name: nameAt(i + 1, k, f), root: rootAt(f, i + 1), v: shapeAt(i + 1, k, f) }))));
 })();
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});

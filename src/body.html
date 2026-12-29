@@ -3,7 +3,7 @@
   <div class="wrap">
     <a class="brand" id="home-link" href="#chords" aria-label="chordTrainer home"><img class="brand-logo" src="icons/logo.svg" alt="" width="28" height="28">chord<span>Trainer</span></a>
     <nav class="jump" aria-label="Sections">
-      <a href="#guide">Start here</a><a href="#chords" class="grp">Chords</a><a href="#mine">My chords</a><a href="#songs">Songs</a><a href="#practice" class="grp">Trainer</a><a href="#strumming">Strumming</a><a href="#exercises">Exercises</a><a href="#drills">Drills</a><a href="#pentatonics" class="grp">Pentatonics</a><a href="#fretboard">Fretboard</a><a href="#keys">Keys</a><a href="#sliderule">Slide rule</a><a href="#video" class="grp">Video</a><a href="#reference">Tuning</a>
+      <a href="#guide">Start here</a><a href="#chords" class="grp">Chords</a><a href="#barre">Barre chords</a><a href="#mine">My chords</a><a href="#songs">Songs</a><a href="#practice" class="grp">Trainer</a><a href="#strumming">Strumming</a><a href="#exercises">Exercises</a><a href="#drills">Drills</a><a href="#pentatonics" class="grp">Pentatonics</a><a href="#fretboard">Fretboard</a><a href="#keys">Keys</a><a href="#sliderule">Slide rule</a><a href="#video" class="grp">Video</a><a href="#reference">Tuning</a>
     </nav>
     <div class="hand" role="group" aria-label="Which hand do you play with">
       <button id="hand-left" type="button" data-hand="left">Left<span class="hh">-handed</span></button>
@@ -132,6 +132,98 @@ E|-------------|</pre>
     <details class="fold" id="lib-fold">
       <summary><span class="sub-h" id="all-h">Every chord on this note</span><span class="muted fold-hint">show all</span></summary>
       <div class="grid" id="library"></div>
+    </details>
+  </section>
+
+  <section id="barre" aria-labelledby="bc-h">
+    <h2 id="bc-h">Barre chords</h2>
+    <p class="lede">Learn one shape, slide it along the neck, and every fret gives you a different chord.</p>
+
+    <div class="panel bc-idea">
+      <h3 class="sub-h">The whole idea</h3>
+      <p>Lay your index finger flat across the strings. Behind it, make a normal E chord with your other three fingers. Now slide the whole hand. The shape never changes, only the name does.</p>
+      <p><b>Your index finger picks the name. Your other fingers pick the type.</b> At fret 7 it is always some kind of B: B, Bm, B7 or Bm7.</p>
+    </div>
+
+    <div class="panel">
+      <h3 class="sub-h">Try it: tap a fret</h3>
+      <p class="muted" id="bc-hint"></p>
+      <div class="bc-picks" role="group" aria-label="Type of chord" id="bc-kinds"></div>
+      <div class="bc-neck" id="bc-neck"></div>
+      <div class="bc-show">
+        <div id="bc-art"></div>
+        <div><p class="bc-name" id="bc-name" aria-live="polite"></p><p id="bc-why"></p><p id="bc-fingers"></p><button class="btn small" id="bc-hear" type="button">Hear it</button></div>
+      </div>
+      <h4 class="bc-h4">Same fret, four types</h4>
+      <p class="muted">The index finger stays where it is. Watch which finger lifts.</p>
+      <div class="bc-four" id="bc-four"></div>
+      <details class="fold" id="bc-more"><summary><span class="sub-h">Later: the second family, named by the A string</span></summary>
+        <p>There is a second set of shapes that comes from the open A chord. It works the same way, but the name comes from the <b>A string</b>, one string in from the thickest. So at fret 7 this shape is an E, not a B. The thickest string is not played.</p>
+        <p>Get the first family working before you start this one. When you know both, you rarely have to jump far for the next chord.</p>
+        <div class="bc-picks" role="group" aria-label="Family of shapes"><button type="button" class="chip" data-fam="E">First family (thick E string)</button><button type="button" class="chip" data-fam="A">Second family (A string)</button></div>
+        <p class="muted">Pick one, then scroll back up to the neck.</p>
+      </details>
+    </div>
+
+    <div class="panel">
+      <h3 class="sub-h">Where the shape comes from</h3>
+      <p>You already know it. It is an open E chord with your index finger doing the job of the nut.</p>
+      <div class="bc-four" id="bc-from"></div>
+    </div>
+
+    <div class="panel">
+      <h3 class="sub-h">What to memorise</h3>
+      <p>Only five notes on the thickest string. The frets in between are the sharps and flats.</p>
+      <table class="bc-table"><tr><th>Fret</th><td>1</td><td>3</td><td>5</td><td>7</td><td>8</td></tr><tr><th>Name</th><td>F</td><td>G</td><td>A</td><td>B</td><td>C</td></tr></table>
+      <p class="muted">After C it carries on: D at fret 10, and E at fret 12, where the neck starts over.</p>
+    </div>
+
+    <div class="panel">
+      <h3 class="sub-h">How to learn it</h3>
+      <ol class="g-list">
+        <li><b>Practise E without your index finger.</b> Play an open E using your middle, ring and little fingers. It feels odd, but it frees the index.</li>
+        <li><b>Start at fret 5, not fret 1.</b> The strings are easier to press there. F at fret 1 is the hardest one, so leave it until last.</li>
+        <li><b>Pick the strings one at a time.</b> Find the dead ones and move that finger a little until they ring.</li>
+        <li><b>Let go, shake your hand out, and make it again.</b> Ten times is plenty.</li>
+        <li><b>Then slide.</b> Strum four at fret 5 (A), slide to fret 3 (G), strum four, and slide back. Loosen your grip while you move, but keep the shape.</li>
+        <li><b>Then lift the middle finger</b> to swap between A and Am.</li>
+      </ol>
+      <p class="muted">Five minutes a day is enough. It usually takes a few weeks before it sounds clean. If your wrist or thumb hurts, stop for the day.</p>
+    </div>
+
+    <div class="panel">
+      <h3 class="sub-h">If it buzzes</h3>
+      <ul class="g-list">
+        <li>Roll your index slightly onto its side, the bony edge nearest your thumb.</li>
+        <li>Keep it right behind the fret, not in the middle of the gap.</li>
+        <li>Move the index up or down a few millimetres, so no string sits in a finger crease.</li>
+        <li>Put your thumb behind the neck, roughly opposite your index and middle fingers.</li>
+        <li>Your index only has to press the strings your other fingers don't cover. For a major shape that is the thickest string and the two thinnest.</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h3 class="sub-h">Drills</h3>
+      <p class="muted">All with the one shape. Tap a chord to see it on the neck above.</p>
+      <div id="bc-drills"></div>
+    </div>
+
+    <div class="panel">
+      <h3 class="sub-h">Quick test</h3>
+      <p>Where does your index finger go for <b class="bc-ask" id="bc-ask"></b></p>
+      <div class="bc-picks" id="bc-opts"></div>
+      <p id="bc-res" role="status"></p>
+      <p class="muted" id="bc-score"></p>
+    </div>
+
+    <details class="fold"><summary><span class="sub-h">Sources</span></summary>
+      <ul class="pt-src">
+        <li><a href="https://justinguitar.com/guitar-lessons/IM-111" rel="noopener">JustinGuitar: E Shape Barre Chord Grips</a></li>
+        <li><a href="https://www.dummies.com/article/academics-the-arts/music/instruments/guitar/how-to-play-e-based-major-barre-chords-on-guitar-198036/" rel="noopener">Dummies: How to Play E-Based Major Barre Chords</a></li>
+        <li><a href="https://pmtonline.co.uk/blog/2021/12/07/learn-barre-chords" rel="noopener">PMT: Learn Barre Chords</a></li>
+        <li><a href="https://www.guitarworld.com/lessons/how-to-play-barre-chords" rel="noopener">Guitar World: The 4 Most Important Shapes</a></li>
+      </ul>
+      <p class="muted">The shapes, the names and the way in from an open E chord come from these guides. The practice plan and drills are general advice.</p>
     </details>
   </section>
 

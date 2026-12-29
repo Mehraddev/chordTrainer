@@ -702,3 +702,21 @@ button.kc:hover, button.pc:hover, button.kc:focus-visible, button.pc:focus-visib
 .note-neck .ln{stroke:var(--muted);stroke-width:1.2;opacity:.6}.note-neck .nt{stroke:var(--ink);stroke-width:5}
 .note-neck circle{fill:var(--accent)}.note-neck text{font:600 12px var(--mono);fill:var(--muted);text-anchor:middle}.note-neck text.on{fill:var(--on-accent);font-weight:700;font-size:11px}
 @media(max-width:620px){.note-box{padding:10px}}
+
+/* barre chords */
+#barre .panel{margin-bottom:14px}.bc-idea p{max-width:64ch}
+.bc-picks{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.bc-neck{display:flex;gap:3px;overflow-x:auto;padding:4px 0 8px}
+.bc-neck button{flex:1 0 58px;min-height:62px;display:grid;place-content:center;gap:2px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;font:inherit;text-align:center}
+.bc-neck b{font:800 1.05rem var(--display)}.bc-neck small{font:500 .7rem var(--mono);color:var(--muted)}
+.bc-neck button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.bc-neck button[aria-pressed=true] small{color:var(--on-accent)}
+.bc-show{display:grid;grid-template-columns:190px minmax(0,1fr);gap:18px;align-items:center;margin:8px 0 4px}.bc-show svg.chord{width:100%;max-width:190px}
+.bc-name{font:800 2.2rem/1 var(--display);margin:0 0 8px}
+.bc-h4{font:700 1rem var(--body);margin:16px 0 2px;padding-top:12px;border-top:1px solid var(--line)}
+.bc-four{display:flex;flex-wrap:wrap;gap:12px}.bc-four button,.bc-four figure{margin:0;width:150px;text-align:center;font:inherit;color:var(--ink);background:none;border:1px solid transparent;border-radius:12px;padding:8px}
+.bc-four button{cursor:pointer;border-color:var(--line)}.bc-four button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.bc-four b{font:800 1.15rem var(--display)}.bc-four small{color:var(--muted);display:block}.bc-four svg.chord{width:100%}
+.bc-table{border-collapse:collapse;margin:8px 0}.bc-table th,.bc-table td{border:1px solid var(--line);padding:8px 14px;text-align:center}.bc-table td{font:800 1.05rem var(--display)}.bc-table th{text-align:left;font-weight:600;color:var(--muted)}
+.bc-drill{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 14px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.bc-drill:first-child{border-top:0}.bc-drill div{display:flex;flex-wrap:wrap;gap:8px}.bc-drill small{font-weight:400;opacity:.75}
+.bc-ask{font:800 1.4rem var(--display)}#bc-res{min-height:1.5em;font-weight:700}
+@media(max-width:620px){.bc-show{grid-template-columns:minmax(0,1fr)}.bc-four button,.bc-four figure{width:calc(50% - 6px)}.bc-table th,.bc-table td{padding:8px 9px}.bc-drill{grid-template-columns:minmax(0,1fr)}}

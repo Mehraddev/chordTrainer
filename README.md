@@ -17,6 +17,7 @@ Guitar chords, scales and practice tools, with a left-handed and right-handed sw
 - Type a chord name (G5, Am7, D6/9, C/G) in the Chords tab or My chords instead of using the dropdowns
 - Video tab: paste a YouTube (or .mp4) link and watch it mirrored, with slow speed and a repeat-a-section loop
 - Start here tab: how to read chord pictures and tab, a learning path you can tick off, and a plain-English word list
+- Barre chords tab: slide one shape along the neck and see the chord at every fret, with drills and a quick test
 - Slide rule tab: pick a note and see every chord built on it side by side, with the shapes and an arpeggio for each one, plus 25 scales and modes. Also shows the scale, progressions and modes of any key
 - Pentatonic tab: five boxes in any key (minor or major), a note-by-note play-along, and practice tips with sources
 - Tuning reference tones

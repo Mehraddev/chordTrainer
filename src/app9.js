@@ -7,12 +7,13 @@ const PATH = [
   ["song", "Two songs, start to finish", "No stopping, even when you miss a change.", "songs"],
   ["folk", "The folk strum", "Climb the strumming ladder one step at a time.", "drills"],
   ["box1", "Pentatonic Box 1", "A minor, frets 5 to 8, slowly, without looking at the chart.", "pentatonics"],
-  ["f", "Easy F, then barre chords", "Use the small four-string F first. The full barre can wait.", "chords"],
+  ["f", "Easy F, then barre chords", "Use the small four-string F first. Then one shape gives you a chord on every fret.", "barre"],
   ["keys", "The chords of C, G and D", "See why your songs keep using the same few chords.", "keys"],
   ["box2", "Pentatonic Box 2", "Learn how it joins on to Box 1.", "pentatonics"],
 ];
 const TAB_INFO = [
   ["chords", "Chords", "Look up any chord. Type its name or pick it."],
+  ["barre", "Barre chords", "One shape that gives you a different chord on every fret."],
   ["mine", "My chords", "Your own list, with a quiz mode. Your strumming patterns live here too."],
   ["songs", "Songs", "Easy old songs with the chords above the words."],
   ["practice", "Trainer", "A metronome that tells you when to change chord. Also one-minute changes and the spider."],
