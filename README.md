@@ -5,7 +5,7 @@ Guitar chords, scales and practice tools.
 - Chord finder for every note and 16 chord types
 - My chords: save the chords you are learning and quiz yourself
 - Keys, progressions, circle of fifths and a capo helper
-- Chord change trainer with a metronome
+- Chord change trainer with a metronome, plus CAGED-form practice in C, A, G, E or D shapes (major, minor, 7, m7, maj7 or power chord) across 12 fret positions
 - Chords: 83 chord types, each with diagrams for all 12 roots, plus slash chords (any chord over any bass note)
 - Tabs: each section opens on its own instead of one long page
 - Spider exercise in the Trainer tab: steps through every finger and string with a click

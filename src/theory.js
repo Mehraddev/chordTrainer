@@ -139,6 +139,15 @@ const A_SHAPES = {
   sus2: [null,0,2,2,0,0], sus4: [null,0,2,2,3,0], dim: [null,0,1,2,1,null], dim7: [null,0,1,2,1,2],
   m7b5: [null,0,1,0,1,null], aug: [null,0,3,2,2,1],
 };
+const CAGED_ROOTS = { C: "C", A: "A", G: "G", E: "E", D: "D" };
+const CAGED_TYPES = ["maj", "min", "7", "m7", "maj7", "5"];
+const CAGED_FORMS = {
+  C: { maj: "x32010", min: "x3101x", "7": "x3231x", m7: "x31313", maj7: "x32000", "5": "x35xxx" },
+  A: { maj: "x02220", min: "x02210", "7": "x02020", m7: "x02010", maj7: "x02120", "5": "x022xx" },
+  G: { maj: "320003", min: "355333", "7": "320001", m7: "353333", maj7: "320002", "5": "355xxx" },
+  E: { maj: "022100", min: "022000", "7": "020100", m7: "020000", maj7: "021100", "5": "022xxx" },
+  D: { maj: "xx0232", min: "xx0231", "7": "xx0212", m7: "xx0211", maj7: "xx0222", "5": "xx023x" },
+};
 const N = null;
 // Shapes that appear in published chord lists (src/shapes.js). Anything else is worked out below and marked "calculated".
 const PUB = typeof PUBLISHED !== "undefined" ? { chords: PUBLISHED, slash: PUBLISHED_SLASH } : (m => ({ chords: m.PUBLISHED, slash: m.PUBLISHED_SLASH }))(require("./shapes.js"));
@@ -306,6 +315,21 @@ function chordVoicings(root, typeId, bass, limit) {
     return left.length ? { ...v, label: v.label + ", leaves out " + left.join(" and ") } : v;
   });
 }
+function cagedVoicing(form, typeId, position) {
+  const shape = CAGED_FORMS[form]?.[typeId];
+  if (!shape || !Number.isInteger(position) || position < 1 || position > 12) return null;
+  const frets = [...shape].map(c => c === "x" ? null : parseInt(c, 10) + position);
+  const hand = fingerFrets(frets);
+  if (!hand) return null;
+  const root = bestRoot(ROOTS[(pcOf(CAGED_ROOTS[form]) + position) % 12], TYPE[typeId].f);
+  return {
+    root,
+    v: {
+      frets, fingers: hand.fingers, barre: hand.barre,
+      base: Math.min(...frets.filter(f => f > 0)), label: `${form} form, fret ${position}`,
+    },
+  };
+}
 function findVoicings(root, typeId, bass, limit) {
   root = ROOTS.find(r => pcOf(r) === pcOf(root));   // "Fb" and "E" are the same shapes
   if (bass && pcOf(bass) !== pcOf(root)) {
@@ -415,4 +439,4 @@ function parseChordText(text) {
   if (bass && pcOf(bass) === pcOf(root.root)) bass = "";
   return { root: root.root, type, bass };
 }
-if (typeof module !== "undefined") module.exports = { fingerFrets, bestRoot, niceRoot, niceName, plainName, PROGRESSIONS, parseChordText, pcOf, spell, CHORD_TYPES, TYPE, ROOTS, chordVoicings, chordNotes, chordName, bassOptions, scaleNotes, SCALES, keyChords, STD_PC };
+if (typeof module !== "undefined") module.exports = { fingerFrets, bestRoot, niceRoot, niceName, plainName, PROGRESSIONS, parseChordText, pcOf, spell, CHORD_TYPES, TYPE, ROOTS, chordVoicings, chordNotes, chordName, bassOptions, scaleNotes, SCALES, keyChords, STD_PC, CAGED_FORMS, CAGED_TYPES, cagedVoicing };

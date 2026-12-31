@@ -1,9 +1,9 @@
-// Audit every chord shape the site can show (all 83 types on all 12 notes, plus every slash chord).
+// Audit every chord shape the site can show, including CAGED forms at all 12 positions.
 // Run: node tools/audit.js   It checks that each shape has the right notes, can be fingered by a human hand,
 // and fits inside the four-fret diagram. It prints "TOTAL problems: 0" when everything is fine.
 const t = require("../src/theory.js");
 const STD = [4, 9, 2, 7, 11, 4];
-const { TYPE, CHORD_TYPES, ROOTS, chordVoicings, pcOf } = t;
+const { TYPE, CHORD_TYPES, ROOTS, chordVoicings, pcOf, CAGED_FORMS, CAGED_TYPES, cagedVoicing } = t;
 const parseL = l => { const m = l.match(/^([b#]*)(\d+)$/); const base = { 1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11, 9: 14, 11: 17, 13: 21 }[+m[2]]; return (base + m[1].split("").reduce((a, c) => a + (c === "#" ? 1 : -1), 0) + 120) % 12; };
 
 function checkNotes(root, typeId, bass, v) {
@@ -70,6 +70,17 @@ function audit(root, ty, bass) {
   });
 }
 for (const ty of CHORD_TYPES) for (const r of ROOTS) { audit(r, ty, ""); for (const b of t.bassOptions(r, ty.id)) audit(r, ty, b.name); }
+for (const form of Object.keys(CAGED_FORMS)) for (const typeId of CAGED_TYPES) for (let position = 1; position <= 12; position++) {
+  combos++;
+  const chord = cagedVoicing(form, typeId, position), ty = TYPE[typeId];
+  const name = `${chord ? chord.root : "?"}${ty.sym} [${form} form, fret ${position}]`;
+  if (!chord) { noShape.push(name); continue; }
+  shapes++;
+  const label = `${name} [${chord.v.frets.map(x => x === null ? "x" : x).join(" ")}] fingers ${chord.v.fingers.join("")}`;
+  checkNotes(chord.root, typeId, "", chord.v).errs.forEach(e => add("NOTES " + e, label));
+  checkHand(chord.v).forEach(e => add("HAND " + e, label));
+  checkWindow(chord.v).forEach(e => add("DIAGRAM " + e, label));
+}
 console.log(combos, "chord and slash-chord combinations,", shapes, "shapes checked");
 console.log("combinations with no shape (shown as 'No playable shape found'):", noShape.length ? noShape.join(" ") : "none");
 let total = 0; for (const [k, a] of Object.entries(bad)) { total += a.length; console.log(String(a.length).padStart(5), k, "e.g.", a.slice(0, 2).join(" | ")); }
