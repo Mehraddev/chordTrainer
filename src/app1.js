@@ -1,4 +1,4 @@
-// ---- UI helpers, chord diagrams, chord finder, fretboard ----
+// ---- UI helpers, chord diagrams, chord finder ----
 let hand = "left";
 try { hand = localStorage.getItem("ct-hand") || "left"; } catch (e) {}
 const $ = id => document.getElementById(id);
@@ -96,62 +96,3 @@ $("cfind").addEventListener("input", e => {
   const r = readTyped(e.target.value, $("cfind-msg"));
   if (r) { cRoot = r.root; cType = r.type; cBass = r.bass; renderFinder(); }
 });
-
-// ---- Fretboard ----
-function intervalLabel(semis) { return INTERVALS[semis][0]; }
-function renderFretboard() {
-  const mode = $("fb-mode").value, rootPc = pcOf($("fb-root").value);
-  const root = mode === "scale" ? bestRoot($("fb-root").value, SCALE[$("fb-scale").value].f) : mode === "chord" ? niceRoot($("fb-root").value, $("fb-chord").value) : PCBOTH[rootPc];
-  const tuning = TUNINGS.find(t => t.id === $("fb-tuning").value), lab = $("fb-label").value, frets = +$("fb-frets").value;
-  const set = new Map(); let info = [], note = "";
-  if (mode === "scale") {
-    const id = $("fb-scale").value; info = scaleNotes(root, id); info.forEach(n => set.set(n.pc, n));
-    note = (SCALE_NOTES[id] ? SCALE_NOTES[id] + " " : "") + `Formula: ${SCALE[id].f.join(" ")}.`;
-  } else if (mode === "chord") {
-    const id = $("fb-chord").value; info = chordNotes(root, id); info.forEach(n => set.set(n.pc, n));
-    note = `${chordName(root, id)} is made from ${info.map(n => n.name).join(", ")}. Look for these notes all over the neck, not just in one shape.`;
-  } else if (mode === "note") {
-    set.set(rootPc, { name: PCNAME[rootPc], label: "1", pc: rootPc }); info = [set.get(rootPc)];
-    note = `Every ${root} on the neck.`;
-  } else {
-    for (let pc = 0; pc < 12; pc++) set.set(pc, { name: PCNAME[pc], label: intervalLabel((pc - rootPc + 12) % 12), pc });
-    note = `Every note. ${root} is highlighted and the others are labelled by their distance from it.`;
-  }
-  const Wt = 1000, L = 66, FW = Wt - L - 16, top = 26, sg = 26, bottom = top + 5 * sg, H = bottom + 34;
-  const k = FW / (1 - Math.pow(2, -frets / 12));
-  const fx = n => L + k * (1 - Math.pow(2, -n / 12));
-  const X = v => hand === "left" ? Wt - v : v;
-  const y = i => top + (5 - i) * sg;
-  let s = `<svg viewBox="0 0 ${Wt} ${H}" role="img" aria-label="Guitar fretboard, ${hand}-handed, ${esc(mode)} view">`;
-  for (const n of [3,5,7,9,15,17,19,21]) if (n <= frets) s += `<circle class="inlay" cx="${X((fx(n - 1) + fx(n)) / 2)}" cy="${(top + bottom) / 2}" r="7"/>`;
-  if (frets >= 12) for (const dy of [top + sg * 1.5, top + sg * 3.5]) s += `<circle class="inlay" cx="${X((fx(11) + fx(12)) / 2)}" cy="${dy}" r="7"/>`;
-  if (frets >= 24) for (const dy of [top + sg * 1.5, top + sg * 3.5]) s += `<circle class="inlay" cx="${X((fx(23) + fx(24)) / 2)}" cy="${dy}" r="7"/>`;
-  for (let n = 1; n <= frets; n++) s += `<line class="fret" x1="${X(fx(n))}" y1="${top}" x2="${X(fx(n))}" y2="${bottom}"/>`;
-  s += `<line class="nutl" x1="${X(L)}" y1="${top - 2}" x2="${X(L)}" y2="${bottom + 2}"/>`;
-  for (let i = 0; i < 6; i++) s += `<line class="fstring" x1="${X(L)}" y1="${y(i)}" x2="${X(fx(frets))}" y2="${y(i)}" stroke-width="${(2.4 - i * 0.28).toFixed(2)}"/>`;
-  for (let n = 1; n <= frets; n++) s += `<text class="fnum" x="${X((fx(n - 1) + fx(n)) / 2)}" y="${bottom + 22}" text-anchor="middle">${n}</text>`;
-  for (let i = 0; i < 6; i++) {
-    s += `<text class="sname" x="${X(14)}" y="${y(i) + 4}" text-anchor="middle">${esc(tuning.names[i])}</text>`;
-    for (let f = 0; f <= frets; f++) {
-      const pc = (tuning.pcs[i] + f) % 12, n = set.get(pc); if (!n) continue;
-      const cx = f === 0 ? X(L - 24) : X((fx(f - 1) + fx(f)) / 2), isRoot = pc === rootPc;
-      const text = lab === "none" ? "" : lab === "degrees" ? n.label : (plainName(n.name) && n.name.length > 2 ? plainName(n.name) : n.name);
-      s += `<circle class="nd${isRoot ? " root" : ""}" cx="${cx}" cy="${y(i)}" r="11"/>`;
-      if (text) s += `<text class="nl${isRoot ? " root" : ""}" x="${cx}" y="${y(i) + 4}" text-anchor="middle">${esc(text)}</text>`;
-    }
-  }
-  $("fb").innerHTML = s + `</svg>`;
-  $("fb-chips").innerHTML = (mode === "all") ? "" : info.map((n, i) => `<span class="nchip${i === 0 ? " root" : ""}">${esc(noteHint(n.name))}<small>${esc(n.label)}</small></span>`).join("");
-  $("fb-note").textContent = note;
-}
-function initFretboard() {
-  $("fb-root").innerHTML = ROOTS.map(r => `<option value="${r}">${bothNames(r)}</option>`).join(""); $("fb-root").value = "A";
-  const groups = [...new Set(SCALES.map(s => s.group))];
-  $("fb-scale").innerHTML = groups.map(g => `<optgroup label="${g}">` + SCALES.filter(s => s.group === g).map(s => `<option value="${s.id}">${s.name}</option>`).join("") + `</optgroup>`).join("");
-  $("fb-scale").value = "minpent";
-  $("fb-chord").innerHTML = typeOptions(false);
-  $("fb-tuning").innerHTML = TUNINGS.map(t => `<option value="${t.id}">${t.name}</option>`).join("");
-  const toggle = () => { const m = $("fb-mode").value; $("fb-scale-wrap").hidden = m !== "scale"; $("fb-chord-wrap").hidden = m !== "chord"; };
-  ["fb-mode","fb-root","fb-scale","fb-chord","fb-tuning","fb-label","fb-frets"].forEach(id => $(id).addEventListener("change", () => { toggle(); renderFretboard(); }));
-  toggle();
-}

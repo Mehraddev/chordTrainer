@@ -324,46 +324,9 @@ function findVoicings(root, typeId, bass) {
 // ---- Scales ----
 const SCALES = [
   { group: "Major and its modes", id: "major", name: "Major (Ionian)", f: ["1","2","3","4","5","6","7"] },
-  { group: "Major and its modes", id: "dorian", name: "Dorian", f: ["1","2","b3","4","5","6","b7"] },
-  { group: "Major and its modes", id: "phrygian", name: "Phrygian", f: ["1","b2","b3","4","5","b6","b7"] },
-  { group: "Major and its modes", id: "lydian", name: "Lydian", f: ["1","2","3","#4","5","6","7"] },
-  { group: "Major and its modes", id: "mixolydian", name: "Mixolydian", f: ["1","2","3","4","5","6","b7"] },
   { group: "Major and its modes", id: "minor", name: "Natural minor (Aeolian)", f: ["1","2","b3","4","5","b6","b7"] },
-  { group: "Major and its modes", id: "locrian", name: "Locrian", f: ["1","b2","b3","4","b5","b6","b7"] },
-  { group: "Pentatonic and blues", id: "majpent", name: "Major pentatonic", f: ["1","2","3","5","6"] },
-  { group: "Pentatonic and blues", id: "minpent", name: "Minor pentatonic", f: ["1","b3","4","5","b7"] },
-  { group: "Pentatonic and blues", id: "blues", name: "Minor blues", f: ["1","b3","4","b5","5","b7"] },
-  { group: "Pentatonic and blues", id: "majblues", name: "Major blues", f: ["1","2","b3","3","5","6"] },
-  { group: "Minor variations", id: "harmonic", name: "Harmonic minor", f: ["1","2","b3","4","5","b6","7"] },
-  { group: "Minor variations", id: "melodic", name: "Melodic minor", f: ["1","2","b3","4","5","6","7"] },
-  { group: "Egyptian and Middle Eastern", id: "egyptian", name: "Egyptian (suspended pentatonic)", f: ["1","2","4","5","b7"] },
-  { group: "Egyptian and Middle Eastern", id: "hijaz", name: "Hijaz (Phrygian dominant)", f: ["1","b2","3","4","5","b6","b7"] },
-  { group: "Egyptian and Middle Eastern", id: "doubleharm", name: "Double harmonic (Hijaz Kar)", f: ["1","b2","3","4","5","b6","7"] },
-  { group: "Egyptian and Middle Eastern", id: "nikriz", name: "Nikriz", f: ["1","2","b3","#4","5","6","b7"] },
-  { group: "Egyptian and Middle Eastern", id: "hungarian", name: "Hungarian minor", f: ["1","2","b3","#4","5","b6","7"] },
-  { group: "Egyptian and Middle Eastern", id: "persian", name: "Persian", f: ["1","b2","3","4","b5","b6","7"] },
-  { group: "Japanese", id: "hirajoshi", name: "Hirajoshi", f: ["1","2","b3","5","b6"] },
-  { group: "Japanese", id: "insen", name: "In Sen", f: ["1","b2","4","5","b7"] },
-  { group: "Japanese", id: "iwato", name: "Iwato", f: ["1","b2","4","b5","b7"] },
-  { group: "Symmetrical", id: "wholetone", name: "Whole tone", f: ["1","2","3","#4","#5","b7"] },
-  { group: "Symmetrical", id: "dimwh", name: "Diminished (whole-half)", f: ["1","2","b3","4","b5","b6","6","7"] },
-  { group: "Symmetrical", id: "dimhw", name: "Diminished (half-whole)", f: ["1","b2","b3","3","#4","5","6","b7"] },
 ];
 const SCALE = Object.fromEntries(SCALES.map(s => [s.id, s]));
-const SCALE_NOTES = {
-  egyptian: "Western guitar books call this the Egyptian scale. It has five notes and no half steps, so it sounds open and a bit unresolved.",
-  hijaz: "The scale most people mean by an Arabic or Middle Eastern sound. The step from the 2nd note to the 3rd is the big, exotic one. Also called Phrygian dominant, and it is the 5th mode of harmonic minor.",
-  doubleharm: "Like Hijaz but with two of the big, exotic steps. Known as Hijaz Kar in Arabic music and the Byzantine scale in Greek music.",
-  nikriz: "Dorian with a raised 4th. Used in Arabic and Turkish music and in some Eastern European folk music.",
-  hungarian: "Harmonic minor with a raised 4th.",
-  persian: "A dark, tense scale with a flat 2nd and flat 5th.",
-  hirajoshi: "A Japanese five-note scale with a sad, still sound.",
-  insen: "Japanese five-note scale. Often used for a bare, traditional feel.",
-  iwato: "Japanese five-note scale. Very tense because of the flat 5th.",
-  blues: "Minor pentatonic plus the flat 5th, the 'blue note'.",
-  minpent: "The first scale most guitarists learn for solos.",
-  majpent: "Bright and friendly. Used all over country, folk and pop.",
-};
 function scaleNotes(root, id) {
   return SCALE[id].f.map(l => ({ label: l, name: spell(root, l), pc: (pcOf(root) + parseLabel(l).semis) % 12 }));
 }
@@ -394,53 +357,8 @@ const PROGRESSIONS = [
   { name: "12-bar blues", mode: "major", steps: [1,1,1,1,4,4,1,1,5,4,1,5], note: "One chord per bar. Play them as 7th chords for a bluesy sound.", sevenths: true },
 ];
 
-// ---- Tunings ----
-const STD_FREQ = [82.41, 110.0, 146.83, 196.0, 246.94, 329.63];
+// ---- Standard tuning pitch classes ----
 const STD_PC = [4,9,2,7,11,4];
-const TUNINGS = [
-  { id: "std",   name: "Standard (E A D G B E)",    pcs: [4,9,2,7,11,4],  names: ["E","A","D","G","B","e"] },
-  { id: "dropd", name: "Drop D (D A D G B E)",      pcs: [2,9,2,7,11,4],  names: ["D","A","D","G","B","e"] },
-  { id: "half",  name: "Half step down (Eb)",       pcs: [3,8,1,6,10,3],  names: ["Eb","Ab","Db","Gb","Bb","eb"] },
-  { id: "dstd",  name: "Full step down (D standard)", pcs: [2,7,0,5,9,2], names: ["D","G","C","F","A","d"] },
-  { id: "dadgad",name: "DADGAD",                    pcs: [2,9,2,7,9,2],   names: ["D","A","D","G","A","d"] },
-  { id: "openg", name: "Open G (D G D G B D)",      pcs: [2,7,2,7,11,2],  names: ["D","G","D","G","B","d"] },
-  { id: "opend", name: "Open D (D A D F# A D)",     pcs: [2,9,2,6,9,2],   names: ["D","A","D","F#","A","d"] },
-  { id: "opene", name: "Open E (E B E G# B E)",     pcs: [4,11,4,8,11,4], names: ["E","B","E","G#","B","e"] },
-  { id: "openc", name: "Open C (C G C G C E)",      pcs: [0,7,0,7,0,4],   names: ["C","G","C","G","C","e"] },
-];
-function openFreq(tuning) {
-  return tuning.pcs.map((pc, i) => STD_FREQ[i] * Math.pow(2, (((pc - STD_PC[i] + 18) % 12) - 6) / 12));
-}
-const INTERVALS = [
-  ["1","Root","0"],["b2","Minor 2nd","1"],["2","Major 2nd","2"],["b3","Minor 3rd","3"],["3","Major 3rd","4"],["4","Perfect 4th","5"],
-  ["b5","Tritone","6"],["5","Perfect 5th","7"],["b6","Minor 6th","8"],["6","Major 6th","9"],["b7","Minor 7th","10"],["7","Major 7th","11"],
-];
-
-// ---- Pentatonic boxes ----
-// The five minor pentatonic boxes in A, as frets on [low E, A, D, G, B, high e]. Every other key is these shapes slid along the neck.
-// Checked against the guides: lowest frets 5, 7, 9, 12, 2 (onlineguitarbooks), and A minor box 1 = G minor box 1 two frets up (Guitar River).
-const A_MINOR_BOXES = [
-  [[5,8],[5,7],[5,7],[5,7],[5,8],[5,8]],
-  [[8,10],[7,10],[7,10],[7,9],[8,10],[8,10]],
-  [[10,12],[10,12],[10,12],[9,12],[10,13],[10,12]],
-  [[12,15],[12,15],[12,14],[12,14],[13,15],[12,15]],
-  [[15,17],[15,17],[14,17],[14,17],[15,17],[15,17]],
-];
-const OPEN_PC = [4, 9, 2, 7, 11, 4];
-function pentaBoxes(rootName, kind) {
-  const rp = pcOf(rootName);
-  const minorRoot = kind === "major" ? (rp + 9) % 12 : rp;      // a major pentatonic has the same notes as the minor one that starts 3 semitones lower
-  const d = (minorRoot - 9 + 12) % 12;
-  const order = kind === "major" ? [1, 2, 3, 4, 0] : [0, 1, 2, 3, 4];  // major box 1 is the minor box whose second shape starts on the major root
-  return order.map((bi, n) => {
-    let strings = A_MINOR_BOXES[bi].map(p => p.map(x => x + d));
-    const lo0 = Math.min(...strings.flat()); if (lo0 >= 12) strings = strings.map(p => p.map(x => x - 12));
-    const all = strings.flat();
-    return { number: n + 1, strings, lo: Math.min(...all), hi: Math.max(...all),
-      rootFrets: strings.map((p, s) => p.filter(fr => (OPEN_PC[s] + fr) % 12 === rp)) };
-  });
-}
-
 
 // ---- Typed chord names ("G5", "Am7", "D6/9", "C/G", "F#m7b5") ----
 const TYPE_ALIASES = {
@@ -490,4 +408,4 @@ function parseChordText(text) {
   if (bass && pcOf(bass) === pcOf(root.root)) bass = "";
   return { root: root.root, type, bass };
 }
-if (typeof module !== "undefined") module.exports = { fingerFrets, bestRoot, niceRoot, niceName, plainName, PROGRESSIONS, parseChordText, pcOf, spell, CHORD_TYPES, TYPE, ROOTS, chordVoicings, chordNotes, chordName, bassOptions, pentaBoxes, scaleNotes, SCALES, keyChords, TUNINGS, openFreq, STD_PC };
+if (typeof module !== "undefined") module.exports = { fingerFrets, bestRoot, niceRoot, niceName, plainName, PROGRESSIONS, parseChordText, pcOf, spell, CHORD_TYPES, TYPE, ROOTS, chordVoicings, chordNotes, chordName, bassOptions, scaleNotes, SCALES, keyChords, STD_PC };

@@ -1,4 +1,4 @@
-// ---- Keys, trainer, songs, tuning, reference, startup ----
+// ---- Keys, trainer, startup ----
 let keyRoot = "G", keyMode = "major", progIdx = 0;
 const MAJOR_RING = ["C","G","D","A","E","B","F#","Db","Ab","Eb","Bb","F"];
 const MINOR_RING = ["A","E","B","F#","C#","G#","Eb","Bb","F","C","G","D"];
@@ -76,17 +76,17 @@ function initKeys() {
 
 // ---- Trainer ----
 const PATTERNS = {
-  four:    { lvl: 1, name: "Four downs  ↓ ↓ ↓ ↓", note: "The simplest one. A single strum on every beat. Start here.", songs: "Achy Breaky Heart, lots of slow songs", s: ["D","","D","","D","","D",""] },
-  waltz:   { lvl: 1, name: "Waltz  ↓ ↓ ↓", note: "Three beats to the bar. Good for waltzes and other songs in three.", songs: "Silent Night", s: ["D","","D","","D",""] },
-  eights:  { lvl: 1, name: "Eight downs  ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓", note: "A down on every half beat, with your hand swinging up in between and missing the strings. Fast, so start slow.", songs: "Three Little Birds, Yellow, Blitzkrieg Bop", s: ["D","D","D","D","D","D","D","D"] },
-  rose:    { lvl: 2, name: "Four and a flick  ↓ ↓ ↓ ↓↑", note: "Four downs with one up at the very end of the bar. Good first step into adding ups.", songs: "Every Rose Has Its Thorn", s: ["D","","D","","D","","D","U"] },
-  dud:     { lvl: 2, name: "Down, down-up  ↓ ↓↑ ↓↑ ↓↑", note: "A good next step once four downs feel easy.", songs: "", s: ["D","","D","U","D","U","D","U"] },
-  eighths: { lvl: 2, name: "Steady eighths  ↓↑ ↓↑ ↓↑ ↓↑", note: "Constant down-up. Good for fast songs.", songs: "", s: ["D","U","D","U","D","U","D","U"] },
-  wtwo:    { lvl: 2, name: "Waltz with ups  ↓ ↓↑ ↓↑", note: "Three beats to the bar, with ups on beats 2 and 3.", songs: "Norwegian Wood, The Only Exception", s: ["D","","D","U","D","U"] },
-  ring:    { lvl: 3, name: "Gallop  ↓ ↓↑ ↓ ↓↑", note: "Down, down-up, down, down-up. Repeats twice a bar, so it feels like a horse trotting.", songs: "Ring of Fire, Sweet Home Alabama (verse)", s: ["D","","D","U","D","","D","U"] },
-  riptide: { lvl: 3, name: "Riptide verse  ↓ ↓ ↑↓↑", note: "Down on 1, down on 2, miss beat 3 and then up, down, up. Count 1 2 (3) & 4 & and keep your hand swinging the whole time. Listen to the song and adjust, as people play it a few ways.", songs: "Riptide (verse), Radioactive (verse), Take Me Home, Country Roads", s: ["D","","D","","","U","D","U"] },
-  folk:    { lvl: 3, name: "Folk strum  ↓ ↓↑ ↑↓↑", note: "The classic. Keep your hand swinging down and up the whole time and just miss the strings where there is a gap. If you only learn one, learn this one.", songs: "Brown Eyed Girl, Hotel California, Good Riddance, All of Me, Summer of 69, Riptide (chorus)", s: ["D","","D","U","","U","D","U"] },
-  offbeat: { lvl: 3, name: "Offbeat  · ↑ · ↑ · ↑ · ↑", note: "Strum only on the 'and'. Gives a reggae feel.", songs: "", s: ["","U","","U","","U","","U"] },
+  four:    { lvl: 1, name: "Four downs  ↓ ↓ ↓ ↓", note: "The simplest one. A single strum on every beat. Start here.", s: ["D","","D","","D","","D",""] },
+  waltz:   { lvl: 1, name: "Waltz  ↓ ↓ ↓", note: "Three beats to the bar. Good for waltzes and other songs in three.", s: ["D","","D","","D",""] },
+  eights:  { lvl: 1, name: "Eight downs  ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓", note: "A down on every half beat, with your hand swinging up in between and missing the strings. Fast, so start slow.", s: ["D","D","D","D","D","D","D","D"] },
+  rose:    { lvl: 2, name: "Four and a flick  ↓ ↓ ↓ ↓↑", note: "Four downs with one up at the very end of the bar. Good first step into adding ups.", s: ["D","","D","","D","","D","U"] },
+  dud:     { lvl: 2, name: "Down, down-up  ↓ ↓↑ ↓↑ ↓↑", note: "A good next step once four downs feel easy.", s: ["D","","D","U","D","U","D","U"] },
+  eighths: { lvl: 2, name: "Steady eighths  ↓↑ ↓↑ ↓↑ ↓↑", note: "Constant down-up. Good for fast songs.", s: ["D","U","D","U","D","U","D","U"] },
+  wtwo:    { lvl: 2, name: "Waltz with ups  ↓ ↓↑ ↓↑", note: "Three beats to the bar, with ups on beats 2 and 3.", s: ["D","","D","U","D","U"] },
+  ring:    { lvl: 3, name: "Gallop  ↓ ↓↑ ↓ ↓↑", note: "Down, down-up, down, down-up. Repeats twice a bar, so it feels like a horse trotting.", s: ["D","","D","U","D","","D","U"] },
+  riptide: { lvl: 3, name: "Riptide verse  ↓ ↓ ↑↓↑", note: "Down on 1, down on 2, miss beat 3 and then up, down, up. Count 1 2 (3) & 4 & and keep your hand swinging the whole time. Listen to the song and adjust, as people play it a few ways.", s: ["D","","D","","","U","D","U"] },
+  folk:    { lvl: 3, name: "Folk strum  ↓ ↓↑ ↑↓↑", note: "The classic. Keep your hand swinging down and up the whole time and just miss the strings where there is a gap. If you only learn one, learn this one.", s: ["D","","D","U","","U","D","U"] },
+  offbeat: { lvl: 3, name: "Offbeat  · ↑ · ↑ · ↑ · ↑", note: "Strum only on the 'and'. Gives a reggae feel.", s: ["","U","","U","","U","","U"] },
 };
 // Extra patterns. The name's arrows are worked out from the pattern itself.
 function arrowName(title, s) {
@@ -95,23 +95,23 @@ function arrowName(title, s) {
   for (let i = 0; i < s.length; i += 2) { const x = g(s[i]), y = g(s[i + 1]); out.push(!x && !y ? "·" : !x ? "·" + y : x + y); }
   return title + "  " + out.join(" ");
 }
-const mk = (lvl, title, note, songs, s) => ({ lvl, name: arrowName(title, s), note, songs, s });
+const mk = (lvl, title, note, s) => ({ lvl, name: arrowName(title, s), note, s });
 const _ = "";
 Object.assign(PATTERNS, {
-  one:     mk(1, "One per bar", "A single down on beat 1 and let it ring. Good for very slow songs, and a gentle way to practise changing chords on time.", "", ["D",_,_,_,_,_,_,_]),
-  two:     mk(1, "Two per bar", "Down on 1 and on 3. Slow ballad feel.", "", ["D",_,_,_,"D",_,_,_]),
-  back:    mk(1, "Backbeat", "Strum only on beats 2 and 4, the way a snare drum does. Common in soul, reggae and pop.", "", [_,_,"D",_,_,_,"D",_]),
-  three:   mk(1, "Three and a rest", "Three downs and a gap on beat 4. A gap gives you time to change chord.", "", ["D",_,"D",_,"D",_,_,_]),
-  wdown:   mk(1, "Waltz eighths", "Three beats to the bar with a down-up on every beat. Count 1 and 2 and 3 and.", "", ["D","U","D","U","D","U"]),
-  twoon:   mk(2, "Two on, two off", "Down-up-down-up for two beats, then rest for two. Good for learning to stop your hand without losing the rhythm.", "", ["D","U","D","U",_,_,_,_]),
-  push:    mk(2, "Push strum", "Down on 1, down on 2, then an up that lands just before beat 4's down. It leans into the next beat.", "", ["D",_,"D",_,_,"U","D",_]),
-  tres:    mk(2, "3-3-2", "Strums land on beat 1, the 'and' of 2 and beat 4 (counting 1 and 2 AND 3 and 4). Gives a Latin, bouncy feel.", "", ["D",_,_,"D",_,_,"D",_]),
-  wflick:  mk(2, "Waltz and flick", "Downs on 1, 2 and 3 with an up at the end of the bar.", "", ["D",_,"D",_,"D","U"]),
-  hang:    mk(3, "Down then ups", "One strong down on 1, then three ups spread over the bar. Light and fast.", "", ["D",_,_,"U",_,"U",_,"U"]),
-  ballad:  mk(3, "Pop ballad", "The folk strum with the last up left out. Softer and a bit less busy.", "", ["D",_,"D","U",_,"U","D",_]),
-  syncop:  mk(3, "Syncopated", "A down on 1, then ups on the 'and' of 2, 3 and 4, and a down on the 4. Lots of gaps, so keep the hand moving.", "", ["D",_,_,"U",_,"U","D","U"]),
-  gaps:    mk(3, "Eighths with gaps", "Steady down-up, but you skip the downs on beats 2 and 4 and only play the ups.", "", ["D","U",_,"U","D","U",_,"U"]),
-  wpush:   mk(3, "Waltz folk", "The folk strum squeezed into three beats. Down, down-up, then an up.", "", ["D",_,"D","U",_,"U"]),
+  one:     mk(1, "One per bar", "A single down on beat 1 and let it ring. Good for very slow songs, and a gentle way to practise changing chords on time.", ["D",_,_,_,_,_,_,_]),
+  two:     mk(1, "Two per bar", "Down on 1 and on 3. Slow ballad feel.", ["D",_,_,_,"D",_,_,_]),
+  back:    mk(1, "Backbeat", "Strum only on beats 2 and 4, the way a snare drum does. Common in soul, reggae and pop.", [_,_,"D",_,_,_,"D",_]),
+  three:   mk(1, "Three and a rest", "Three downs and a gap on beat 4. A gap gives you time to change chord.", ["D",_,"D",_,"D",_,_,_]),
+  wdown:   mk(1, "Waltz eighths", "Three beats to the bar with a down-up on every beat. Count 1 and 2 and 3 and.", ["D","U","D","U","D","U"]),
+  twoon:   mk(2, "Two on, two off", "Down-up-down-up for two beats, then rest for two. Good for learning to stop your hand without losing the rhythm.", ["D","U","D","U",_,_,_,_]),
+  push:    mk(2, "Push strum", "Down on 1, down on 2, then an up that lands just before beat 4's down. It leans into the next beat.", ["D",_,"D",_,_,"U","D",_]),
+  tres:    mk(2, "3-3-2", "Strums land on beat 1, the 'and' of 2 and beat 4 (counting 1 and 2 AND 3 and 4). Gives a Latin, bouncy feel.", ["D",_,_,"D",_,_,"D",_]),
+  wflick:  mk(2, "Waltz and flick", "Downs on 1, 2 and 3 with an up at the end of the bar.", ["D",_,"D",_,"D","U"]),
+  hang:    mk(3, "Down then ups", "One strong down on 1, then three ups spread over the bar. Light and fast.", ["D",_,_,"U",_,"U",_,"U"]),
+  ballad:  mk(3, "Pop ballad", "The folk strum with the last up left out. Softer and a bit less busy.", ["D",_,"D","U",_,"U","D",_]),
+  syncop:  mk(3, "Syncopated", "A down on 1, then ups on the 'and' of 2, 3 and 4, and a down on the 4. Lots of gaps, so keep the hand moving.", ["D",_,_,"U",_,"U","D","U"]),
+  gaps:    mk(3, "Eighths with gaps", "Steady down-up, but you skip the downs on beats 2 and 4 and only play the ups.", ["D","U",_,"U","D","U",_,"U"]),
+  wpush:   mk(3, "Waltz folk", "The folk strum squeezed into three beats. Down, down-up, then an up.", ["D",_,"D","U",_,"U"]),
 });
 Object.entries(PATTERNS).sort((x, y) => x[1].lvl - y[1].lvl).forEach(([k, v]) => { delete PATTERNS[k]; PATTERNS[k] = v; });
 let running = false, timer = null, slot = 0, bar = 0, current = 0, audio = null;
@@ -166,11 +166,6 @@ function initTrainer() {
   ["c1t","c2t"].forEach(id => $(id).innerHTML = typeOptions(false));
   $("c1r").value = "G"; $("c2r").value = "D";
   $("pattern").innerHTML = Object.entries(PATTERNS).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join("");
-  $("patterns").innerHTML = [[1, "Start here"], [2, "Next step"], [3, "Harder"]].map(([l, t]) => `<h4 class="lib-group">${t}</h4>` + Object.entries(PATTERNS).filter(([, p]) => p.lvl === l).map(([k, p]) => `<div class="pat"><h4>${p.name}</h4><p>${p.note}</p>${p.songs ? `<p class="songs">Used in: ${p.songs}</p>` : ""}<div class="strum">${slotsHTML(p.s)}</div><button type="button" class="mini try" data-p="${k}">Try it in the trainer</button></div>`).join("")).join("");
-  $("patterns").addEventListener("click", e => {
-    const b = e.target.closest("button[data-p]"); if (!b) return;
-    $("pattern").value = b.dataset.p; $("pattern").dispatchEvent(new Event("change")); goTab("practice");
-  });
   $("go").addEventListener("click", () => {
     if (running) { stopTrainer(); return; }
     try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) { audio = null; }
@@ -277,76 +272,6 @@ function initMine() {
   renderMine();
 }
 
-// ---- Songs (all traditional or 19th century, so free to share) ----
-const SONGS = [
-  { id: "clementine", title: "Oh My Darling, Clementine", meta: "Three beats to the bar, so use the waltz strum. Chords: G and D.", chords: ["G","D"], lines: [
-    "label:Verse", "In a [G]cavern, in a canyon,", "Excavating for a [D]mine,", "Dwelt a [D]miner, forty-[G]niner,", "And his [D]daughter, Clemen[G]tine.",
-    "gap", "label:Chorus", "Oh my [G]darling, oh my darling,", "Oh my darling, Clemen[D]tine,", "You are [D]lost and gone for[G]ever,", "Dreadful [D]sorry, Clemen[G]tine." ] },
-  { id: "susanna", title: "Oh! Susanna", meta: "Four beats to the bar, one strum per beat. Chords: G, D and C.", chords: ["G","D","C"], lines: [
-    "label:Verse", "I [G]come from Alabama with my banjo on my [D]knee,", "I'm [G]going to Louisiana, my true love [D]for to [G]see.",
-    "It [G]rained all night the day I left, the weather it was [D]dry,", "The [G]sun so hot I froze to death, Susanna, [D]don't you [G]cry.",
-    "gap", "label:Chorus", "[C]Oh! Susanna, oh [G]don't you cry for [D]me,", "For I [G]come from Alabama with my banjo [D]on my [G]knee." ] },
-  { id: "grace", title: "Amazing Grace", meta: "Slow, three beats to the bar. Chords: G, C and D.", chords: ["G","C","D"], lines: [
-    "label:Verse 1", "A[G]mazing grace, how [C]sweet the [G]sound,", "That [G]saved a wretch like [D]me;", "I [G]once was lost, but [C]now am [G]found,", "Was [G]blind but [D]now I [G]see.",
-    "gap", "label:Verse 2", "'Twas [G]grace that taught my [C]heart to [G]fear,", "And [G]grace my fears re[D]lieved;", "How [G]precious did that [C]grace ap[G]pear,", "The [G]hour I [D]first be[G]lieved." ] },
-  { id: "saints", title: "When the Saints Go Marching In", meta: "Four beats to the bar and a steady, happy tempo. Chords: G, C and D.", chords: ["G","C","D"], lines: [
-    "Oh when the [G]saints go marching in,", "Oh when the saints go marching [D]in,", "Oh [G]Lord I want to be in that [C]number,", "When the [G]saints go [D]marching [G]in." ] },
-  { id: "jingle", title: "Jingle Bells", meta: "Four beats to the bar, bouncy. Chords: G, C and D.", chords: ["G","C","D"], lines: [
-    "label:Chorus", "Jingle [G]bells, jingle bells, jingle all the way,", "Oh what [C]fun it is to [G]ride in a one-horse open [D]sleigh, hey!",
-    "Jingle [G]bells, jingle bells, jingle all the way,", "Oh what [C]fun it is to [G]ride in a [D]one-horse open [G]sleigh." ] },
-  { id: "greensleeves", title: "Greensleeves", meta: "A slow, rocking six. Count 1 2 3, 4 5 6. Chords: Am, G and E.", chords: ["Am","G","E"], lines: [
-    "label:Verse", "A[Am]las my love, you [G]do me wrong,", "To [Am]cast me off dis[E]courteously;", "For I have [Am]loved you [G]well and long,", "De[Am]lighting [E]in your [Am]company." ] },
-];
-let songIdx = 0;
-const SUFFIX = { "": "maj", m: "min", "7": "7", maj7: "maj7", m7: "m7" };
-function chordFromName(n) { const m = n.match(/^([A-G][b#]?)(maj7|m7|m|7)?$/); return { root: m[1], type: SUFFIX[m[2] || ""] }; }
-function renderSong() {
-  const s = SONGS[songIdx];
-  $("song-tabs").innerHTML = SONGS.map((x, i) => `<button class="chip" id="song-${x.id}" type="button" data-song="${i}" aria-pressed="${i === songIdx}">${x.title}</button>`).join("");
-  $("song-tabs").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { songIdx = +b.dataset.song; renderSong(); }));
-  $("song-meta").textContent = s.meta;
-  $("lyrics").innerHTML = s.lines.map(l => {
-    if (l === "gap") return `<div class="gap"></div>`;
-    if (l.startsWith("label:")) return `<div class="label">${l.slice(6)}</div>`;
-    return `<p class="line">` + esc(l).replace(/\[([^\]]+)\]/g, (_, c) => `<span class="ch"><b>${c}</b></span>`) + `</p>`;
-  }).join("");
-  $("used").innerHTML = s.chords.map(n => { const c = chordFromName(n); return `<div class="card"><h3>${n}</h3>${chordSVG(chordVoicings(c.root, c.type)[0], { names: false, label: n })}</div>`; }).join("");
-}
-
-// ---- Tuning ----
-const TUNE_NOTES = {
-  std: "Thickest to thinnest: E A D G B E. A way to remember it: Every Amateur Does Get Better Eventually.",
-  dropd: "Only the thickest string changes. Lower it a full step from E to D. Great for heavy riffs, because one finger can play a power chord.",
-  half: "Everything one fret lower. Easier on the fingers and a bit darker in sound. Used a lot in rock.",
-  dstd: "Everything two frets lower. Chord shapes stay the same, but they sound lower.",
-  dadgad: "Popular in Celtic and folk music. Strumming the open strings gives a calm, open sound that is neither major nor minor.",
-  openg: "Strum all six open strings and you get a G major chord. Slide-guitar players love it.",
-  opend: "Strum all six open strings and you get a D major chord.",
-  opene: "Strum all six open strings and you get an E major chord. Needs tighter strings than the others, so go carefully.",
-  openc: "Strum all six open strings and you get a C chord. The lowest strings are tuned a long way down, so you may need heavier strings.",
-};
-let ringTimer = null;
-function renderTuning() {
-  const t = TUNINGS.find(x => x.id === $("tune-sel").value), f = openFreq(t);
-  $("tune-strings").innerHTML = t.names.map((n, i) => `<button type="button" class="tbtn" id="tune-${i}" data-i="${i}">${esc(n)}<small>${f[i].toFixed(1)} Hz</small></button>`).join("");
-  $("tune-strings").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
-    try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) { return; }
-    const o = audio.createOscillator(), g = audio.createGain(), now = audio.currentTime;
-    o.type = "triangle"; o.frequency.value = f[+b.dataset.i];
-    g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.4, now + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
-    o.connect(g).connect(audio.destination); o.start(now); o.stop(now + 2.7);
-    document.querySelectorAll(".tbtn").forEach(x => x.classList.remove("ring")); b.classList.add("ring");
-    clearTimeout(ringTimer); ringTimer = setTimeout(() => b.classList.remove("ring"), 2600);
-  }));
-  $("tune-note").textContent = TUNE_NOTES[t.id];
-}
-function renderReference() {
-  $("intervals").innerHTML = `<tr><th>Short</th><th>Name</th><th>Semitones</th></tr>` + INTERVALS.map(i => `<tr><td class="hl">${i[0]}</td><td>${i[1]}</td><td>${i[2]}</td></tr>`).join("");
-  let g = `<tr><th></th>` + Array.from({ length: 13 }, (_, f) => `<th>${f}</th>`).join("") + `</tr>`;
-  [5,4,3,2,1,0].forEach(i => { g += `<tr><th>${STRING_LETTERS[i]}</th>` + Array.from({ length: 13 }, (_, f) => { const n = PCNAME[(STD_PC[i] + f) % 12]; return `<td class="${n.length === 1 ? "hl" : ""}">${n}</td>`; }).join("") + `</tr>`; });
-  $("notegrid").innerHTML = g;
-}
-
 // ---- Hand switch and startup ----
 function setHand(h) {
   hand = h;
@@ -355,12 +280,10 @@ function setHand(h) {
   $("hand-word").textContent = h === "left" ? "left-handed" : "right-handed";
   $("hero-cap").textContent = h === "left" ? "thickest string on the right" : "thickest string on the left";
   $("hero-svg").innerHTML = chordSVG(chordVoicings("G", "maj")[0], { label: "G major" }).replace('class="chord"', 'class="chord" style="max-width:190px"');
-  renderFinder(); renderFretboard(); renderKeys(); renderStage(); renderMine(); renderSong();
+  renderFinder(); renderKeys(); renderStage(); renderMine();
 }
 document.querySelectorAll("[data-hand]").forEach(b => b.addEventListener("click", () => setHand(b.dataset.hand)));
-$("tune-sel").innerHTML = TUNINGS.map(t => `<option value="${t.id}">${t.name}</option>`).join("");
-$("tune-sel").addEventListener("change", renderTuning);
-initFinder(); initFretboard(); initKeys(); initTrainer(); initMine(); renderTuning(); renderReference();
+initFinder(); initKeys(); initTrainer(); initMine();
 const SKINS = ["auto","light","blue","black","sand"];
 function setSkin(s) {
   if (!SKINS.includes(s)) s = "auto";

@@ -6,9 +6,8 @@ self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("chordtrainer-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", e => {
-  const req = e.request, url = new URL(req.url);
+  const req = e.request;
   if (req.method !== "GET") return;
-  if (/youtube|ytimg|googlevideo/.test(url.hostname)) return; // videos always come from the network
   if (req.mode === "navigate") {
     // Page: try the network first so updates show up, fall back to the saved copy when offline.
     e.respondWith(fetch(req).then(r => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put("index.html", copy)); } return r; })
