@@ -1582,7 +1582,7 @@ function renderMine() {
   $("mine-empty").hidden = mine.length > 0;
   $("mine-count").textContent = mine.length ? mine.length + (mine.length === 1 ? " chord" : " chords") : "";
   $("mine-grid").innerHTML = mine.map((c, i) => {
-    const vs = chordVoicings(c.root, c.type, c.bass), v = vs[c.vi % vs.length], nm = niceName(c.root, c.type, c.bass);
+    const vs = chordVoicings(c.root, c.type, c.bass, 10), v = vs[c.vi % vs.length], nm = niceName(c.root, c.type, c.bass);
     const key = c.root + "|" + c.type + "|" + (c.bass || ""), open = mode === "all" || revealed.has(key);
     const hideName = mode === "shape" && !open, hideShape = mode === "name" && !open;
     const notes = chordNotes(niceRoot(c.root, c.type), c.type).map(n => n.name.length > 2 ? plainName(n.name) : n.name).join(" ");
