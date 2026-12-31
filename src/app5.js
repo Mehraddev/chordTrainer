@@ -33,8 +33,8 @@ function spiderSeq() {
 }
 function spiderSVG(cur) {
   const start = +$("sp-fret").value, W = 190, top = 34, left = 40, gap = 22, fh = 30, rows = 4, H = top + fh * rows + 24;
-  const x = i => left + gap * (hand === "left" ? 5 - i : i);
-  let s = `<svg class="chord spider-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Spider exercise diagram, ${hand}-handed">`;
+  const x = i => left + gap * i;
+  let s = `<svg class="chord spider-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Spider exercise diagram">`;
   for (let i = 0; i < 6; i++) s += `<line class="grid-line" x1="${x(i)}" y1="${top}" x2="${x(i)}" y2="${top + fh * rows}"/>`;
   for (let r = 1; r <= rows; r++) s += `<line class="grid-line" x1="${left}" y1="${top + fh * r}" x2="${left + gap * 5}" y2="${top + fh * r}"/>`;
   s += start === 1 ? `<line class="nut" x1="${left - 1}" y1="${top}" x2="${left + gap * 5 + 1}" y2="${top}"/>` : `<line class="grid-line" x1="${left}" y1="${top}" x2="${left + gap * 5}" y2="${top}"/>`;
@@ -81,5 +81,4 @@ $("sp-go").addEventListener("click", () => {
   spSeq = spiderSeq(); spIdx = 0; $("sp-go").textContent = "Stop"; spiderTick();
 });
 ["sp-fret", "sp-order", "sp-dir"].forEach(id => $(id).addEventListener("change", () => { if (spTimer) { clearTimeout(spTimer); spTimer = null; spSeq = spiderSeq(); spIdx = 0; spTimer = 1; spiderTick(); } else renderSpider(); }));
-document.querySelectorAll("button[data-hand]").forEach(b => b.addEventListener("click", renderSpider));
 renderSpider();

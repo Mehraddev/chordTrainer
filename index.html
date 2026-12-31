@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Chords">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="description" content="Guitar chords, scales and practice tools with a left-handed and right-handed switch.">
+<meta name="description" content="Guitar chords, scales and practice tools.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
@@ -59,10 +59,6 @@ header.bar .wrap { display: flex; align-items: center; justify-content: space-be
 nav.jump { display: flex; gap: 4px; flex-wrap: wrap; }
 nav.jump a { color: var(--muted); text-decoration: none; font-size: .9rem; padding: 4px 10px; border-radius: 6px; }
 nav.jump a:hover { color: var(--ink); background: var(--bg); }
-
-.hand { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 999px; padding: 3px; gap: 2px; }
-.hand button { font: 700 .9rem var(--body); border: 0; background: transparent; color: var(--ink); padding: 6px 14px; border-radius: 999px; cursor: pointer; }
-.hand button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
 button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 main { padding-block: 28px 64px; display: grid; gap: 56px; }
@@ -237,13 +233,11 @@ button, .chip, select, .roots button { touch-action: manipulation; -webkit-tap-h
 .voicings { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; justify-items: center; }
 .voicing { width: 100%; }
 @media (max-width: 900px) {
-  header.bar .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand hand" "nav nav"; align-items: center; row-gap: 2px; padding-block: 8px 2px; }
+  header.bar .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand brand" "nav nav"; align-items: center; row-gap: 2px; padding-block: 8px 2px; }
   header.bar .brand { grid-area: brand; font-size: 1.2rem; }
-  header.bar .hand { grid-area: hand; }
   header.bar nav.jump { grid-area: nav; display: flex; flex-wrap: nowrap; overflow-x: auto; width: auto; order: 0; margin-inline: -6px; scrollbar-width: none; }
   header.bar nav.jump::-webkit-scrollbar { display: none; }
   nav.jump a { white-space: nowrap; padding: 10px 12px; }
-  .hand button { padding: 6px 12px; font-size: .85rem; }
   main { gap: 44px; padding-block: 20px 48px; }
 }
 @media (max-width: 760px) {
@@ -273,7 +267,7 @@ button, .chip, select, .roots button { touch-action: manipulation; -webkit-tap-h
   .capo-table { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (pointer: coarse) {
-  .chip, .roots button, nav.jump a, .hand button, select, .btn, .mini, .reveal.slim { min-height: 44px; }
+  .chip, .roots button, nav.jump a, select, .btn, .mini, .reveal.slim { min-height: 44px; }
   .roots button { min-width: 48px; }
   select, input { font-size: 16px; }
   input[type=range] { height: 32px; }
@@ -282,7 +276,7 @@ button, .chip, select, .roots button { touch-action: manipulation; -webkit-tap-h
 }
 @media (max-height: 500px) { header.bar { position: static; } body::before { display: none; } }
 header.bar .brand { white-space: nowrap; }
-@media (max-width: 520px) { .hh { display: none; } .hand button { padding-inline: 14px; } }
+@media (max-width: 520px) { }
 
 /* ---- colour themes (chosen with the swatches in the header) ---- */
 :root[data-skin="light"] { --bg: #EDF0F3; --surface: #FFFFFF; --ink: #18202C; --muted: #5A6576; --line: #C9D0DA; --accent: #A85A1C; --accent-soft: #F3E3D4; --on-accent: #FFFFFF; --good: #2F7D4F; color-scheme: light; }
@@ -293,9 +287,8 @@ header.bar .brand { white-space: nowrap; }
 .skin { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line); padding: 0; cursor: pointer; flex: none; }
 .skin[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 2px; border-color: var(--surface); }
 @media all {
-  header.bar .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand hand" "nav skins"; align-items: center; row-gap: 2px; padding-block: 8px 2px; }
+  header.bar .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand brand" "nav skins"; align-items: center; row-gap: 2px; padding-block: 8px 2px; }
   header.bar .brand { grid-area: brand; font-size: 1.2rem; }
-  header.bar .hand { grid-area: hand; }
   header.bar .skins { grid-area: skins; padding-right: 2px; }
   header.bar nav.jump { grid-area: nav; display: flex; flex-wrap: nowrap; overflow-x: auto; width: auto; min-width: 0; order: 0; margin-inline: -6px; scrollbar-width: none; }
 }
@@ -304,17 +297,16 @@ header.bar .brand { white-space: nowrap; }
 /* theme picker: swatches on wide screens, a compact menu on phones and tablets */
 .skin-select { display: none; font: 700 .85rem var(--body); padding: 6px 10px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--surface); color: var(--ink); min-height: 36px; }
 @media (max-width: 900px) {
-  header.bar .wrap { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "brand hand skinsel" "nav nav nav"; column-gap: 8px; }
+  header.bar .wrap { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "brand brand skinsel" "nav nav nav"; column-gap: 8px; }
   header.bar .skins { display: none; }
   header.bar .skin-select { display: block; grid-area: skinsel; }
   header.bar nav.jump { -webkit-mask-image: linear-gradient(to right, #000 88%, transparent); mask-image: linear-gradient(to right, #000 88%, transparent); padding-right: 24px; }
 }
 @media (pointer: coarse) { .skin-select { min-height: 44px; } }
-@media (max-width: 360px) { header.bar .brand { font-size: 1.05rem; } .hand button { padding-inline: 10px; } }
+@media (max-width: 360px) { header.bar .brand { font-size: 1.05rem; } }
 @media (max-width: 360px) {
   header.bar .brand { font-size: .95rem; }
   header.bar .wrap { column-gap: 6px; }
-  .hand button { padding-inline: 8px; font-size: .8rem; }
   .skin-select { padding-inline: 8px; font-size: .8rem; }
 }
 
@@ -480,6 +472,11 @@ button.kc:hover, button.pc:hover, button.kc:focus-visible, button.pc:focus-visib
 .note-neck .ln{stroke:var(--muted);stroke-width:1.2;opacity:.6}.note-neck .nt{stroke:var(--ink);stroke-width:5}
 .note-neck circle{fill:var(--accent)}.note-neck text{font:600 12px var(--mono);fill:var(--muted);text-anchor:middle}.note-neck text.on{fill:var(--on-accent);font-weight:700;font-size:11px}
 @media(max-width:620px){.note-box{padding:10px}}
+.tm-chord { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; border: 1px solid var(--line); border-radius: 8px; margin: 0; }
+.tm-chord select:nth-of-type(3) { grid-column: 1 / -1; }
+.tm-ticks { display: grid; gap: 4px; }
+.controls .tm-ticks label { display: flex; gap: 8px; align-items: center; font-weight: 400; min-height: 32px; }
+.controls input[type=number] { font: inherit; padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
 
 body { margin: 0; }
 </style>
@@ -492,10 +489,6 @@ body { margin: 0; }
     <nav class="jump" aria-label="Sections">
       <a href="#guide">Start here</a><a href="#chords" class="grp">Chords</a><a href="#mine">My chords</a><a href="#practice" class="grp">Trainer</a><a href="#exercises">Exercises</a><a href="#keys">Keys</a>
     </nav>
-    <div class="hand" role="group" aria-label="Which hand do you play with">
-      <button id="hand-left" type="button" data-hand="left">Left<span class="hh">-handed</span></button>
-      <button id="hand-right" type="button" data-hand="right">Right<span class="hh">-handed</span></button>
-    </div>
     <div class="skins" role="group" aria-label="Colour theme">
       <button type="button" class="skin" id="skin-auto" data-skin="auto" aria-label="Theme: match my device" title="Match my device" style="background:linear-gradient(135deg,#EDF0F3 50%,#10151C 50%)"></button>
       <button type="button" class="skin" id="skin-light" data-skin="light" aria-label="Theme: light" title="Light" style="background:#EDF0F3"></button>
@@ -513,12 +506,12 @@ body { margin: 0; }
 <main>
   <section class="intro" id="intro" aria-labelledby="intro-h">
     <div>
-      <h1 id="intro-h">Chords, scales and practice for <em id="hand-word">left-handed</em> players.</h1>
-      <p>Press the button at the top and every diagram on the page flips to suit you. Chord charts are drawn as if the guitar is standing up in front of you, with the thickest string (E) on the left or right.</p>
+      <h1 id="intro-h">Chords, scales and practice for guitar players.</h1>
+      <p>Chord charts are drawn as if the guitar is standing up in front of you, with the thickest string (E) on the left.</p>
     </div>
     <div class="hero-chord" aria-live="polite">
       <div id="hero-svg"></div>
-      <div class="cap">G major · <span id="hero-cap"></span></div>
+      <div class="cap">G major · thickest string on the left</div>
     </div>
   </section>
 
@@ -532,7 +525,7 @@ body { margin: 0; }
       <div>
         <p>Imagine the guitar standing up in front of you, strings facing you. This is a C chord.</p>
         <ul class="g-list">
-          <li><b>Lines going down</b> are the strings. The letters underneath name them. <span id="g-side"></span></li>
+          <li><b>Lines going down</b> are the strings. The letters underneath name them.</li>
           <li><b>Lines going across</b> are the frets. The thick line at the top is the nut, the end nearest the tuning pegs.</li>
           <li><b>Dots</b> show where to press. The number is the finger: 1 index, 2 middle, 3 ring, 4 little finger.</li>
           <li><b>o</b> means play that string without pressing it. <b>x</b> means don't play it.</li>
@@ -556,7 +549,6 @@ E|-------------|</pre>
           <li>A number is the fret to press. <b>0</b> means play the string open.</li>
           <li>Read left to right. Numbers stacked on top of each other are played together.</li>
           <li>This example picks a C chord one note at a time: A string fret 3, G open, B fret 1, thin e open.</li>
-          <li>Tab is the same for left-handed and right-handed players. Nothing needs flipping.</li>
         </ul>
       </div>
     </div>
@@ -753,14 +745,12 @@ E|-------------|</pre>
 
   <section id="practice" aria-labelledby="practice-h">
     <h2 id="practice-h">Chord change trainer</h2>
-    <p class="lede">Pick two chords and a strumming pattern. The metronome clicks and lights up each strum, and the chord switches every bar or two. Go slowly at first. Clean changes matter more than speed.</p>
-    <details class="fold how"><summary><span class="sub-h">How to use this</span></summary><ol class="g-list"><li>Choose two chords, ideally the change you find hardest.</li><li>Set the pattern to "Four downs" and the speed to 60 or slower.</li><li>Press Start. Watch "Up next" and get ready to move early. It is fine to lift your fingers during the last strum of the bar.</li><li>Never stop when you miss one. Keep the strumming hand moving and land the next chord.</li><li>When you can go two minutes without a miss, add 5 beats per minute or try the next strumming pattern.</li><li>Finish with One-minute changes below and write down your score.</li></ol></details>
+    <p class="lede">Choose a training mode and a strumming pattern. The metronome clicks and lights up each strum, and the chords change in order every bar or two. Go slowly at first. Clean changes matter more than speed.</p>
+    <details class="fold how"><summary><span class="sub-h">How to use this</span></summary><ol class="g-list"><li>Pick a training mode, then choose your chords or shapes.</li><li>Set the pattern to "Four downs" and the speed to 60 or slower.</li><li>Press Start. Watch "Up next" and get ready to move early. It is fine to lift your fingers during the last strum of the bar.</li><li>Never stop when you miss one. Keep the strumming hand moving and land the next chord.</li><li>When you can go two minutes without a miss, add 5 beats per minute or try the next strumming pattern.</li><li>Finish with One-minute changes below and write down your score.</li></ol></details>
     <div class="trainer">
       <div class="panel controls">
-        <div class="pair"><span class="pair-label">First chord</span>
-          <select id="c1r" aria-label="First chord note"></select><select id="c1t" aria-label="First chord type"></select></div>
-        <div class="pair"><span class="pair-label">Second chord</span>
-          <select id="c2r" aria-label="Second chord note"></select><select id="c2t" aria-label="Second chord type"></select></div>
+        <label for="tm-mode">Training mode<select id="tm-mode"></select></label>
+        <div id="tm-fields" class="controls"></div>
         <label for="pattern">Strumming pattern
           <select id="pattern"></select>
         </label>
@@ -773,6 +763,7 @@ E|-------------|</pre>
         <button class="btn" id="go" type="button">Start metronome</button>
       </div>
       <div class="panel">
+        <p class="muted" id="tm-list"></p>
         <div class="stage">
           <div class="now"><span class="lbl">Play now</span><span class="name" id="now-name">G</span><div id="now-svg"></div></div>
           <div class="next"><span class="lbl">Up next</span><span class="name" id="next-name">D</span><div id="next-svg"></div></div>
@@ -785,7 +776,7 @@ E|-------------|</pre>
     <div class="panel minute">
       <div>
         <h3>One-minute changes</h3>
-        <p>Switch between the two chords for 60 seconds. Tap "Clean change" each time the new chord rings out properly. Your best score for each pair of chords is saved in this browser.</p>
+        <p>Move through your chords for 60 seconds. Tap "Clean change" each time the new chord rings out properly. Your best score for each set of chords is saved in this browser.</p>
       </div>
       <div class="scoreboard">
         <div class="score"><b id="m-time">60</b><span>Seconds</span></div>
@@ -1264,8 +1255,6 @@ function parseChordText(text) {
 if (false && typeof module !== "undefined") module.exports = { fingerFrets, bestRoot, niceRoot, niceName, plainName, PROGRESSIONS, parseChordText, pcOf, spell, CHORD_TYPES, TYPE, ROOTS, chordVoicings, chordNotes, chordName, bassOptions, scaleNotes, SCALES, keyChords, STD_PC };
 
 // ---- UI helpers, chord diagrams, chord finder ----
-let hand = "left";
-try { hand = localStorage.getItem("ct-hand") || "left"; } catch (e) {}
 const $ = id => document.getElementById(id);
 const PCNAME = ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
 const PCBOTH = PCNAME.map(n => n.length === 1 ? n : { "C#": "C#/Db", Eb: "D#/Eb", "F#": "F#/Gb", Ab: "G#/Ab", Bb: "A#/Bb" }[n]);
@@ -1282,8 +1271,8 @@ function chordSVG(v, opts = {}) {
   const W = 130, top = 34, left = 26, gap = 18, fh = 26, rows = 4;
   const H = top + fh * rows + (names ? 22 : 8);
   const base = v.base || 1;
-  const x = i => left + gap * (hand === "left" ? 5 - i : i);
-  let s = `<svg class="chord" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.label || "Chord")} diagram, ${hand}-handed">`;
+  const x = i => left + gap * i;
+  let s = `<svg class="chord" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.label || "Chord")} diagram">`;
   for (let i = 0; i < 6; i++) s += `<line class="grid-line" x1="${x(i)}" y1="${top}" x2="${x(i)}" y2="${top + fh * rows}"/>`;
   for (let r = 1; r <= rows; r++) s += `<line class="grid-line" x1="${left}" y1="${top + fh * r}" x2="${left + gap * 5}" y2="${top + fh * r}"/>`;
   s += base === 1
@@ -1361,6 +1350,89 @@ $("cfind").addEventListener("input", e => {
   const r = readTyped(e.target.value, $("cfind-msg"));
   if (r) { cRoot = r.root; cType = r.type; cBass = r.bass; renderFinder(); }
 });
+
+// ---- Trainer modes: each one produces the list of chords (seq) the metronome cycles through ----
+const MODES = { custom: "My own chords", shapes: "One chord, many shapes", area: "One area of the neck", family: "Chord family" };
+const FAMILY = ["maj","5","sus2","sus4","add9","6","7","maj7","9","min","m7","m6","madd9","mmaj7"];
+const AREA_SETS = { "Major and minor": ["maj","min"], "Major": ["maj"], "Minor": ["min"], "7th chords": ["7","maj7","m7"], "Power chords": ["5"] };
+let tm = { mode: "custom", custom: [{ root: "G", type: "maj", vi: 0 }, { root: "D", type: "maj", vi: 0 }],
+  shapes: { root: "C", type: "maj", on: [0, 1, 2] }, area: { lo: 5, hi: 9, n: 3, set: "Major and minor", picks: [] },
+  family: { root: "D", on: ["maj","5","7"] } };
+try { const s = JSON.parse(localStorage.getItem("ct-modes")); if (s && MODES[s.mode]) tm = { ...tm, ...s }; } catch (e) {}
+let seq = [];
+const item = (root, type, v) => ({ name: niceName(root, type), v });
+const allShapes = (r, t) => chordVoicings(r, t, "", 10);
+// Open strings only count as "in the area" when the area starts at the nut.
+const inArea = v => v.frets.every(f => f === null || (f === 0 ? tm.area.lo === 1 : f >= tm.area.lo && f <= tm.area.hi));
+function areaPool() {
+  return AREA_SETS[tm.area.set].flatMap(t => ROOTS.map(r => ({ r, t, v: allShapes(r, t).find(inArea) }))).filter(x => x.v);
+}
+function buildSeq() {
+  if (tm.mode === "custom") return tm.custom.map(c => { const vs = allShapes(c.root, c.type); return item(c.root, c.type, vs[c.vi] || vs[0]); });
+  if (tm.mode === "shapes") { const { root, type, on } = tm.shapes, vs = allShapes(root, type); return on.filter(i => vs[i]).map(i => item(root, type, vs[i])); }
+  if (tm.mode === "family") return tm.family.on.map(t => item(tm.family.root, t, allShapes(tm.family.root, t)[0])).filter(c => c.v);
+  const pool = areaPool(), want = Math.min(tm.area.n, pool.length), id = x => x.r + "|" + x.t;
+  let picks = tm.area.picks.map(k => pool.find(x => id(x) === k)).filter(Boolean);
+  if (picks.length !== want) {
+    picks = [...pool].sort(() => Math.random() - 0.5).slice(0, want);
+    tm.area.picks = picks.map(id);
+  }
+  return picks.map(x => item(x.r, x.t, x.v));
+}
+const sel = (attrs, pairs, cur) => `<select ${attrs}>${pairs.map(([v, l]) => `<option value="${v}"${String(v) === String(cur) ? " selected" : ""}>${l}</option>`).join("")}</select>`;
+const rootSel = (attrs, cur) => sel(attrs, ROOTS.map(r => [r, bothNames(r)]), cur);
+const typeSel = (attrs, cur) => `<select ${attrs}>${typeOptions(false).replace(`value="${cur}"`, `value="${cur}" selected`)}</select>`;
+const tmTick = (k, val, on, text) => `<label class="tm-tick"><input type="checkbox" data-k="${k}" value="${val}"${on ? " checked" : ""}> ${text}</label>`;
+function modeFields() {
+  if (tm.mode === "custom") return tm.custom.map((c, i) => `<fieldset class="tm-chord"><legend>Chord ${i + 1}</legend>
+    ${rootSel(`data-k="root" data-i="${i}" aria-label="Note"`, c.root)}${typeSel(`data-k="type" data-i="${i}" aria-label="Quality"`, c.type)}
+    ${sel(`data-k="vi" data-i="${i}" aria-label="Shape"`, allShapes(c.root, c.type).map((v, n) => [n, `${n + 1}. ${esc(v.label)}`]), c.vi)}
+    ${tm.custom.length > 2 ? `<button type="button" class="mini" data-rm="${i}">Remove</button>` : ""}</fieldset>`).join("")
+    + (tm.custom.length < 12 ? `<button type="button" class="btn ghost" data-add="1">Add a chord</button>` : "");
+  if (tm.mode === "shapes") { const s = tm.shapes; return `<label>Note${rootSel('data-k="root"', s.root)}</label><label>Quality${typeSel('data-k="type"', s.type)}</label>
+    <div class="tm-ticks">${allShapes(s.root, s.type).map((v, i) => tmTick("on", i, s.on.includes(i), `${i + 1}. ${esc(v.label)}`)).join("")}</div>`; }
+  if (tm.mode === "family") return `<label>Note${rootSel('data-k="root"', tm.family.root)}</label>
+    <div class="tm-ticks">${FAMILY.map(t => tmTick("on", t, tm.family.on.includes(t), niceName(tm.family.root, t))).join("")}</div>`;
+  const a = tm.area, frets = Array.from({ length: 15 }, (_, i) => [i + 1, "Fret " + (i + 1)]), size = areaPool().length;
+  return `<label>From${sel('data-k="lo"', frets.slice(0, 12), a.lo)}</label><label>To${sel('data-k="hi"', frets.slice(2), a.hi)}</label>
+    <label>Chords${sel('data-k="set"', Object.keys(AREA_SETS).map(k => [k, k]), a.set)}</label>
+    <label>How many<input type="number" data-k="n" min="2" max="12" value="${a.n}"></label>
+    <p class="muted">${size} chords have a shape in this area.</p><button type="button" class="btn ghost" data-new="1">Pick other chords</button>`;
+}
+function initModes(changed) {
+  const box = $("tm-fields");
+  const update = () => {
+    seq = buildSeq();
+    $("tm-mode").value = tm.mode; box.innerHTML = modeFields();
+    try { localStorage.setItem("ct-modes", JSON.stringify(tm)); } catch (e) {}
+    changed();
+  };
+  $("tm-mode").innerHTML = Object.entries(MODES).map(([k, l]) => `<option value="${k}">${l}</option>`).join("");
+  $("tm-mode").addEventListener("change", e => { tm.mode = e.target.value; update(); });
+  box.addEventListener("change", e => {
+    const el = e.target, k = el.dataset.k, s = tm[tm.mode];
+    if (tm.mode === "custom") { const c = s[+el.dataset.i]; c[k] = k === "vi" ? +el.value : el.value; if (k !== "vi") c.vi = 0; }
+    else if (k === "on") { const v = tm.mode === "shapes" ? +el.value : el.value; s.on = el.checked ? [...s.on, v] : s.on.filter(x => x !== v); }
+    else if (tm.mode === "area") {
+      s[k] = k === "set" ? el.value : +el.value;
+      if (k === "n") s.n = Math.max(2, Math.min(12, Math.round(s.n) || 2));
+      if (s.hi < s.lo + 2) { if (k === "hi") s.lo = Math.max(1, s.hi - 2); else s.hi = s.lo + 2; }
+      s.picks = [];
+    } else { s[k] = el.value; if (tm.mode === "shapes") s.on = [0, 1, 2]; }
+    update();
+  });
+  box.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.add) tm.custom.push({ root: "A", type: "min", vi: 0 });
+    else if (b.dataset.rm) tm.custom.splice(+b.dataset.rm, 1);
+    else if (b.dataset.new) tm.area.picks = [];
+    else return;
+    update();
+  });
+  update();
+  // Used by "Open in trainer" on the daily pairs.
+  return p => { tm.mode = "custom"; tm.custom = [{ root: p[0], type: p[1], vi: 0 }, { root: p[2], type: p[3], vi: 0 }]; update(); };
+}
 
 // ---- Keys, trainer, startup ----
 let keyRoot = "G", keyMode = "major", progIdx = 0;
@@ -1487,12 +1559,15 @@ function slotsHTML(pat, active = -1, tap = false) {
   }).join("");
 }
 let work = [...PATTERNS.four.s];
-function trainerChords() { return [{ root: $("c1r").value, type: $("c1t").value }, { root: $("c2r").value, type: $("c2t").value }]; }
+let setPair = null;
 function renderStage() {
-  const cs = trainerChords(), now = cs[current], next = cs[1 - current];
-  $("now-name").textContent = niceName(now.root, now.type); $("next-name").textContent = niceName(next.root, next.type);
-  $("now-svg").innerHTML = chordSVG(chordVoicings(now.root, now.type)[0], { label: niceName(now.root, now.type) });
-  $("next-svg").innerHTML = chordSVG(chordVoicings(next.root, next.type)[0], { names: false, label: niceName(next.root, next.type) });
+  if (!seq.length) { ["now", "next"].forEach(k => { $(k + "-name").textContent = "–"; $(k + "-svg").innerHTML = ""; }); return; }
+  current %= seq.length;
+  const now = seq[current], next = seq[(current + 1) % seq.length];
+  $("now-name").textContent = now.name; $("next-name").textContent = next.name;
+  $("now-svg").innerHTML = chordSVG(now.v, { label: now.name });
+  $("next-svg").innerHTML = chordSVG(next.v, { names: false, label: next.name });
+  $("tm-list").textContent = seq.map((c, i) => i === current ? `[${c.name}]` : c.name).join("  ");
 }
 function renderStrum(active = -1) { $("strum").innerHTML = slotsHTML(work, active, true); }
 function click(strong) {
@@ -1511,7 +1586,7 @@ function tick() {
   const left = barsPer - (bar % barsPer);
   $("count").textContent = `Bar ${bar % barsPer + 1} of ${barsPer} · change in ${left} bar${left > 1 ? "s" : ""}`;
   slot++;
-  if (slot % barLen === 0) { bar++; if (bar % barsPer === 0) { current = 1 - current; setTimeout(() => { if (running) renderStage(); }, 30000 / +$("tempo").value - 20); } }
+  if (slot % barLen === 0) { bar++; if (bar % barsPer === 0) { current = (current + 1) % seq.length; setTimeout(() => { if (running) renderStage(); }, 30000 / +$("tempo").value - 20); } }
   if (slot >= pat.length) slot = 0;
   // Aim at a fixed clock instead of "wait again after the work is done", so the beat does not drift.
   const step = 60000 / +$("tempo").value / 2, now = performance.now();
@@ -1522,21 +1597,18 @@ function stopTrainer() {
   if (!running) return;
   clearTimeout(timer); running = false; nextAt = 0; renderStage(); renderStrum(); $("go").textContent = "Start metronome"; $("count").textContent = "Stopped.";
 }
-function bestKey() { const [a, b] = trainerChords(); return "ct-best-" + chordName(a.root, a.type) + "-" + chordName(b.root, b.type); }
+function bestKey() { return "ct-best-" + seq.map(c => c.name + (c.v === undefined ? "" : "@" + c.v.frets.join("."))).join("-"); }
 function loadBest() { let b = null; try { b = localStorage.getItem(bestKey()); } catch (e) {} $("m-best").textContent = b || "–"; }
 let mKey = "", mTimer = null, mLeft = 60, mCount = 0;
 function initTrainer() {
-  ["c1r","c2r"].forEach(id => $(id).innerHTML = optionsOf(ROOTS, bothNames));
-  ["c1t","c2t"].forEach(id => $(id).innerHTML = typeOptions(false));
-  $("c1r").value = "G"; $("c2r").value = "D";
   $("pattern").innerHTML = Object.entries(PATTERNS).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join("");
   $("go").addEventListener("click", () => {
     if (running) { stopTrainer(); return; }
+    if (seq.length < 2) { $("count").textContent = "Choose at least two chords or shapes first."; return; }
     try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) { audio = null; }
     running = true; nextAt = 0; slot = 0; bar = 0; current = 0; renderStage(); $("go").textContent = "Stop"; tick();
   });
   $("tempo").addEventListener("input", e => $("bpm-val").textContent = e.target.value);
-  ["c1r","c1t","c2r","c2t"].forEach(id => $(id).addEventListener("change", () => { current = 0; renderStage(); loadBest(); }));
   $("pattern").addEventListener("change", () => { work = [...PATTERNS[$("pattern").value].s]; slot = 0; bar = 0; renderStrum(); });
   $("strum").addEventListener("click", e => {
     const b = e.target.closest("button[data-i]"); if (!b) return;
@@ -1562,7 +1634,8 @@ function initTrainer() {
     }, 1000);
   });
   $("m-tap").addEventListener("click", () => { mCount++; $("m-count").textContent = mCount; });
-  renderStrum(); loadBest();
+  renderStrum();
+  setPair = initModes(() => { stopTrainer(); clearInterval(mTimer); $("m-tap").disabled = true; $("m-start").textContent = "Start minute"; current = 0; renderStage(); loadBest(); });
 }
 
 // ---- My chords ----
@@ -1636,17 +1709,7 @@ function initMine() {
   renderMine();
 }
 
-// ---- Hand switch and startup ----
-function setHand(h) {
-  hand = h;
-  try { localStorage.setItem("ct-hand", h); } catch (e) {}
-  document.querySelectorAll("[data-hand]").forEach(b => b.setAttribute("aria-pressed", b.dataset.hand === h));
-  $("hand-word").textContent = h === "left" ? "left-handed" : "right-handed";
-  $("hero-cap").textContent = h === "left" ? "thickest string on the right" : "thickest string on the left";
-  $("hero-svg").innerHTML = chordSVG(chordVoicings("G", "maj")[0], { label: "G major" }).replace('class="chord"', 'class="chord" style="max-width:190px"');
-  renderFinder(); renderKeys(); renderStage(); renderMine();
-}
-document.querySelectorAll("[data-hand]").forEach(b => b.addEventListener("click", () => setHand(b.dataset.hand)));
+// ---- Startup ----
 initFinder(); initKeys(); initTrainer(); initMine();
 const SKINS = ["auto","light","blue","black","sand"];
 function setSkin(s) {
@@ -1660,7 +1723,8 @@ $("skin-select").addEventListener("change", e => setSkin(e.target.value));
 document.querySelectorAll("button[data-skin]").forEach(b => b.addEventListener("click", () => setSkin(b.dataset.skin)));
 let savedSkin = "auto"; try { savedSkin = localStorage.getItem("ct-skin") || "auto"; } catch (e) {}
 setSkin(savedSkin);
-setHand(hand);
+$("hero-svg").innerHTML = chordSVG(chordVoicings("G", "maj")[0], { label: "G major" }).replace('class="chord"', 'class="chord" style="max-width:190px"');
+renderFinder(); renderKeys(); renderStage(); renderMine();
 
 // ---- Daily exercises ----
 const ROUTINE = [
@@ -1779,7 +1843,7 @@ function todaysPairs() {
   return [0, 1, 2].map(i => PAIRS[(s + i) % PAIRS.length]);
 }
 function loadPair(p) {
-  [["c1r", p[0]], ["c1t", p[1]], ["c2r", p[2]], ["c2t", p[3]]].forEach(([id, v]) => { $(id).value = v; $(id).dispatchEvent(new Event("change")); });
+  setPair(p);
   goTab("practice");
 }
 function renderRoutine() {
@@ -1957,8 +2021,8 @@ function spiderSeq() {
 }
 function spiderSVG(cur) {
   const start = +$("sp-fret").value, W = 190, top = 34, left = 40, gap = 22, fh = 30, rows = 4, H = top + fh * rows + 24;
-  const x = i => left + gap * (hand === "left" ? 5 - i : i);
-  let s = `<svg class="chord spider-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Spider exercise diagram, ${hand}-handed">`;
+  const x = i => left + gap * i;
+  let s = `<svg class="chord spider-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Spider exercise diagram">`;
   for (let i = 0; i < 6; i++) s += `<line class="grid-line" x1="${x(i)}" y1="${top}" x2="${x(i)}" y2="${top + fh * rows}"/>`;
   for (let r = 1; r <= rows; r++) s += `<line class="grid-line" x1="${left}" y1="${top + fh * r}" x2="${left + gap * 5}" y2="${top + fh * r}"/>`;
   s += start === 1 ? `<line class="nut" x1="${left - 1}" y1="${top}" x2="${left + gap * 5 + 1}" y2="${top}"/>` : `<line class="grid-line" x1="${left}" y1="${top}" x2="${left + gap * 5}" y2="${top}"/>`;
@@ -2005,7 +2069,6 @@ $("sp-go").addEventListener("click", () => {
   spSeq = spiderSeq(); spIdx = 0; $("sp-go").textContent = "Stop"; spiderTick();
 });
 ["sp-fret", "sp-order", "sp-dir"].forEach(id => $(id).addEventListener("change", () => { if (spTimer) { clearTimeout(spTimer); spTimer = null; spSeq = spiderSeq(); spIdx = 0; spTimer = 1; spiderTick(); } else renderSpider(); }));
-document.querySelectorAll("button[data-hand]").forEach(b => b.addEventListener("click", renderSpider));
 renderSpider();
 
 // ---- Start here ----
@@ -2045,7 +2108,6 @@ let pathDone = [];
 try { const l = JSON.parse(localStorage.getItem("ct-path")); if (Array.isArray(l)) pathDone = l; } catch (e) {}
 function renderGuide() {
   $("g-chord").innerHTML = chordSVG(chordVoicings("C", "maj")[0], { label: "C major" });
-  $("g-side").textContent = hand === "left" ? "Left-handed view: the thickest string (E) is on the right." : "Right-handed view: the thickest string (E) is on the left.";
   const next = PATH.find(p => !pathDone.includes(p[0]));
   $("g-path").innerHTML = PATH.map(([id, t, d, tab]) => `<li class="${pathDone.includes(id) ? "done" : ""}${next && next[0] === id ? " upnext" : ""}"><label><input type="checkbox" data-step="${id}"${pathDone.includes(id) ? " checked" : ""}> <b>${t}</b></label><span class="muted">${d}</span><a href="#${tab}" data-go="${tab}">Open ${TAB_INFO.find(x => x[0] === tab)[1]}</a></li>`).join("");
 }
@@ -2058,7 +2120,6 @@ $("g-path").addEventListener("change", e => {
   renderGuide();
 });
 document.addEventListener("click", e => { const a = e.target.closest("a[data-go]"); if (a) { e.preventDefault(); goTab(a.dataset.go); } });
-document.querySelectorAll("button[data-hand]").forEach(b => b.addEventListener("click", renderGuide));
 renderGuide();
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});

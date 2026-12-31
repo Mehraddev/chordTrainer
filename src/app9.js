@@ -35,7 +35,6 @@ let pathDone = [];
 try { const l = JSON.parse(localStorage.getItem("ct-path")); if (Array.isArray(l)) pathDone = l; } catch (e) {}
 function renderGuide() {
   $("g-chord").innerHTML = chordSVG(chordVoicings("C", "maj")[0], { label: "C major" });
-  $("g-side").textContent = hand === "left" ? "Left-handed view: the thickest string (E) is on the right." : "Right-handed view: the thickest string (E) is on the left.";
   const next = PATH.find(p => !pathDone.includes(p[0]));
   $("g-path").innerHTML = PATH.map(([id, t, d, tab]) => `<li class="${pathDone.includes(id) ? "done" : ""}${next && next[0] === id ? " upnext" : ""}"><label><input type="checkbox" data-step="${id}"${pathDone.includes(id) ? " checked" : ""}> <b>${t}</b></label><span class="muted">${d}</span><a href="#${tab}" data-go="${tab}">Open ${TAB_INFO.find(x => x[0] === tab)[1]}</a></li>`).join("");
 }
@@ -48,5 +47,4 @@ $("g-path").addEventListener("change", e => {
   renderGuide();
 });
 document.addEventListener("click", e => { const a = e.target.closest("a[data-go]"); if (a) { e.preventDefault(); goTab(a.dataset.go); } });
-document.querySelectorAll("button[data-hand]").forEach(b => b.addEventListener("click", renderGuide));
 renderGuide();

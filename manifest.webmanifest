@@ -1,7 +1,7 @@
 {
   "name": "Chord Trainer",
   "short_name": "Chords",
-  "description": "Guitar chords, scales and practice tools with a left-handed and right-handed switch.",
+  "description": "Guitar chords, scales and practice tools.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

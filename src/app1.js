@@ -1,6 +1,4 @@
 // ---- UI helpers, chord diagrams, chord finder ----
-let hand = "left";
-try { hand = localStorage.getItem("ct-hand") || "left"; } catch (e) {}
 const $ = id => document.getElementById(id);
 const PCNAME = ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
 const PCBOTH = PCNAME.map(n => n.length === 1 ? n : { "C#": "C#/Db", Eb: "D#/Eb", "F#": "F#/Gb", Ab: "G#/Ab", Bb: "A#/Bb" }[n]);
@@ -17,8 +15,8 @@ function chordSVG(v, opts = {}) {
   const W = 130, top = 34, left = 26, gap = 18, fh = 26, rows = 4;
   const H = top + fh * rows + (names ? 22 : 8);
   const base = v.base || 1;
-  const x = i => left + gap * (hand === "left" ? 5 - i : i);
-  let s = `<svg class="chord" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.label || "Chord")} diagram, ${hand}-handed">`;
+  const x = i => left + gap * i;
+  let s = `<svg class="chord" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.label || "Chord")} diagram">`;
   for (let i = 0; i < 6; i++) s += `<line class="grid-line" x1="${x(i)}" y1="${top}" x2="${x(i)}" y2="${top + fh * rows}"/>`;
   for (let r = 1; r <= rows; r++) s += `<line class="grid-line" x1="${left}" y1="${top + fh * r}" x2="${left + gap * 5}" y2="${top + fh * r}"/>`;
   s += base === 1

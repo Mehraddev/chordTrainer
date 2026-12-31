@@ -3,7 +3,7 @@ import pathlib, hashlib
 root = pathlib.Path(__file__).parent
 s = root / "src"
 css = "html { color-scheme: light; }\n" + (s / "styles.css").read_text() + "\nbody { margin: 0; }\n"
-js = "\n".join((s / f).read_text().replace("if (typeof module", "if (false && typeof module") for f in ["shapes.js", "theory.js", "app1.js", "app2.js", "app3.js", "app4.js", "app5.js", "app9.js"])
+js = "\n".join((s / f).read_text().replace("if (typeof module", "if (false && typeof module") for f in ["shapes.js", "theory.js", "app1.js", "modes.js", "app2.js", "app3.js", "app4.js", "app5.js", "app9.js"])
 page = f'''<!doctype html>
 <html lang="en">
 <head>
@@ -19,7 +19,7 @@ page = f'''<!doctype html>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Chords">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="description" content="Guitar chords, scales and practice tools with a left-handed and right-handed switch.">
+<meta name="description" content="Guitar chords, scales and practice tools.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">

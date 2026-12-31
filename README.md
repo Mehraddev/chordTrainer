@@ -1,6 +1,6 @@
 # chordTrainer
 
-Guitar chords, scales and practice tools, with a left-handed and right-handed switch.
+Guitar chords, scales and practice tools.
 
 - Chord finder for every note and 16 chord types
 - My chords: save the chords you are learning and quiz yourself

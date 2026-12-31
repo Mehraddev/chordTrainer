@@ -5,10 +5,6 @@
     <nav class="jump" aria-label="Sections">
       <a href="#guide">Start here</a><a href="#chords" class="grp">Chords</a><a href="#mine">My chords</a><a href="#practice" class="grp">Trainer</a><a href="#exercises">Exercises</a><a href="#keys">Keys</a>
     </nav>
-    <div class="hand" role="group" aria-label="Which hand do you play with">
-      <button id="hand-left" type="button" data-hand="left">Left<span class="hh">-handed</span></button>
-      <button id="hand-right" type="button" data-hand="right">Right<span class="hh">-handed</span></button>
-    </div>
     <div class="skins" role="group" aria-label="Colour theme">
       <button type="button" class="skin" id="skin-auto" data-skin="auto" aria-label="Theme: match my device" title="Match my device" style="background:linear-gradient(135deg,#EDF0F3 50%,#10151C 50%)"></button>
       <button type="button" class="skin" id="skin-light" data-skin="light" aria-label="Theme: light" title="Light" style="background:#EDF0F3"></button>
@@ -26,12 +22,12 @@
 <main>
   <section class="intro" id="intro" aria-labelledby="intro-h">
     <div>
-      <h1 id="intro-h">Chords, scales and practice for <em id="hand-word">left-handed</em> players.</h1>
-      <p>Press the button at the top and every diagram on the page flips to suit you. Chord charts are drawn as if the guitar is standing up in front of you, with the thickest string (E) on the left or right.</p>
+      <h1 id="intro-h">Chords, scales and practice for guitar players.</h1>
+      <p>Chord charts are drawn as if the guitar is standing up in front of you, with the thickest string (E) on the left.</p>
     </div>
     <div class="hero-chord" aria-live="polite">
       <div id="hero-svg"></div>
-      <div class="cap">G major · <span id="hero-cap"></span></div>
+      <div class="cap">G major · thickest string on the left</div>
     </div>
   </section>
 
@@ -45,7 +41,7 @@
       <div>
         <p>Imagine the guitar standing up in front of you, strings facing you. This is a C chord.</p>
         <ul class="g-list">
-          <li><b>Lines going down</b> are the strings. The letters underneath name them. <span id="g-side"></span></li>
+          <li><b>Lines going down</b> are the strings. The letters underneath name them.</li>
           <li><b>Lines going across</b> are the frets. The thick line at the top is the nut, the end nearest the tuning pegs.</li>
           <li><b>Dots</b> show where to press. The number is the finger: 1 index, 2 middle, 3 ring, 4 little finger.</li>
           <li><b>o</b> means play that string without pressing it. <b>x</b> means don't play it.</li>
@@ -69,7 +65,6 @@ E|-------------|</pre>
           <li>A number is the fret to press. <b>0</b> means play the string open.</li>
           <li>Read left to right. Numbers stacked on top of each other are played together.</li>
           <li>This example picks a C chord one note at a time: A string fret 3, G open, B fret 1, thin e open.</li>
-          <li>Tab is the same for left-handed and right-handed players. Nothing needs flipping.</li>
         </ul>
       </div>
     </div>
@@ -266,14 +261,12 @@ E|-------------|</pre>
 
   <section id="practice" aria-labelledby="practice-h">
     <h2 id="practice-h">Chord change trainer</h2>
-    <p class="lede">Pick two chords and a strumming pattern. The metronome clicks and lights up each strum, and the chord switches every bar or two. Go slowly at first. Clean changes matter more than speed.</p>
-    <details class="fold how"><summary><span class="sub-h">How to use this</span></summary><ol class="g-list"><li>Choose two chords, ideally the change you find hardest.</li><li>Set the pattern to "Four downs" and the speed to 60 or slower.</li><li>Press Start. Watch "Up next" and get ready to move early. It is fine to lift your fingers during the last strum of the bar.</li><li>Never stop when you miss one. Keep the strumming hand moving and land the next chord.</li><li>When you can go two minutes without a miss, add 5 beats per minute or try the next strumming pattern.</li><li>Finish with One-minute changes below and write down your score.</li></ol></details>
+    <p class="lede">Choose a training mode and a strumming pattern. The metronome clicks and lights up each strum, and the chords change in order every bar or two. Go slowly at first. Clean changes matter more than speed.</p>
+    <details class="fold how"><summary><span class="sub-h">How to use this</span></summary><ol class="g-list"><li>Pick a training mode, then choose your chords or shapes.</li><li>Set the pattern to "Four downs" and the speed to 60 or slower.</li><li>Press Start. Watch "Up next" and get ready to move early. It is fine to lift your fingers during the last strum of the bar.</li><li>Never stop when you miss one. Keep the strumming hand moving and land the next chord.</li><li>When you can go two minutes without a miss, add 5 beats per minute or try the next strumming pattern.</li><li>Finish with One-minute changes below and write down your score.</li></ol></details>
     <div class="trainer">
       <div class="panel controls">
-        <div class="pair"><span class="pair-label">First chord</span>
-          <select id="c1r" aria-label="First chord note"></select><select id="c1t" aria-label="First chord type"></select></div>
-        <div class="pair"><span class="pair-label">Second chord</span>
-          <select id="c2r" aria-label="Second chord note"></select><select id="c2t" aria-label="Second chord type"></select></div>
+        <label for="tm-mode">Training mode<select id="tm-mode"></select></label>
+        <div id="tm-fields" class="controls"></div>
         <label for="pattern">Strumming pattern
           <select id="pattern"></select>
         </label>
@@ -286,6 +279,7 @@ E|-------------|</pre>
         <button class="btn" id="go" type="button">Start metronome</button>
       </div>
       <div class="panel">
+        <p class="muted" id="tm-list"></p>
         <div class="stage">
           <div class="now"><span class="lbl">Play now</span><span class="name" id="now-name">G</span><div id="now-svg"></div></div>
           <div class="next"><span class="lbl">Up next</span><span class="name" id="next-name">D</span><div id="next-svg"></div></div>
@@ -298,7 +292,7 @@ E|-------------|</pre>
     <div class="panel minute">
       <div>
         <h3>One-minute changes</h3>
-        <p>Switch between the two chords for 60 seconds. Tap "Clean change" each time the new chord rings out properly. Your best score for each pair of chords is saved in this browser.</p>
+        <p>Move through your chords for 60 seconds. Tap "Clean change" each time the new chord rings out properly. Your best score for each set of chords is saved in this browser.</p>
       </div>
       <div class="scoreboard">
         <div class="score"><b id="m-time">60</b><span>Seconds</span></div>

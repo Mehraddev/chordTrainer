@@ -115,7 +115,7 @@ function todaysPairs() {
   return [0, 1, 2].map(i => PAIRS[(s + i) % PAIRS.length]);
 }
 function loadPair(p) {
-  [["c1r", p[0]], ["c1t", p[1]], ["c2r", p[2]], ["c2t", p[3]]].forEach(([id, v]) => { $(id).value = v; $(id).dispatchEvent(new Event("change")); });
+  setPair(p);
   goTab("practice");
 }
 function renderRoutine() {

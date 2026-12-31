@@ -123,12 +123,15 @@ function slotsHTML(pat, active = -1, tap = false) {
   }).join("");
 }
 let work = [...PATTERNS.four.s];
-function trainerChords() { return [{ root: $("c1r").value, type: $("c1t").value }, { root: $("c2r").value, type: $("c2t").value }]; }
+let setPair = null;
 function renderStage() {
-  const cs = trainerChords(), now = cs[current], next = cs[1 - current];
-  $("now-name").textContent = niceName(now.root, now.type); $("next-name").textContent = niceName(next.root, next.type);
-  $("now-svg").innerHTML = chordSVG(chordVoicings(now.root, now.type)[0], { label: niceName(now.root, now.type) });
-  $("next-svg").innerHTML = chordSVG(chordVoicings(next.root, next.type)[0], { names: false, label: niceName(next.root, next.type) });
+  if (!seq.length) { ["now", "next"].forEach(k => { $(k + "-name").textContent = "–"; $(k + "-svg").innerHTML = ""; }); return; }
+  current %= seq.length;
+  const now = seq[current], next = seq[(current + 1) % seq.length];
+  $("now-name").textContent = now.name; $("next-name").textContent = next.name;
+  $("now-svg").innerHTML = chordSVG(now.v, { label: now.name });
+  $("next-svg").innerHTML = chordSVG(next.v, { names: false, label: next.name });
+  $("tm-list").textContent = seq.map((c, i) => i === current ? `[${c.name}]` : c.name).join("  ");
 }
 function renderStrum(active = -1) { $("strum").innerHTML = slotsHTML(work, active, true); }
 function click(strong) {
@@ -147,7 +150,7 @@ function tick() {
   const left = barsPer - (bar % barsPer);
   $("count").textContent = `Bar ${bar % barsPer + 1} of ${barsPer} · change in ${left} bar${left > 1 ? "s" : ""}`;
   slot++;
-  if (slot % barLen === 0) { bar++; if (bar % barsPer === 0) { current = 1 - current; setTimeout(() => { if (running) renderStage(); }, 30000 / +$("tempo").value - 20); } }
+  if (slot % barLen === 0) { bar++; if (bar % barsPer === 0) { current = (current + 1) % seq.length; setTimeout(() => { if (running) renderStage(); }, 30000 / +$("tempo").value - 20); } }
   if (slot >= pat.length) slot = 0;
   // Aim at a fixed clock instead of "wait again after the work is done", so the beat does not drift.
   const step = 60000 / +$("tempo").value / 2, now = performance.now();
@@ -158,21 +161,18 @@ function stopTrainer() {
   if (!running) return;
   clearTimeout(timer); running = false; nextAt = 0; renderStage(); renderStrum(); $("go").textContent = "Start metronome"; $("count").textContent = "Stopped.";
 }
-function bestKey() { const [a, b] = trainerChords(); return "ct-best-" + chordName(a.root, a.type) + "-" + chordName(b.root, b.type); }
+function bestKey() { return "ct-best-" + seq.map(c => c.name + (c.v === undefined ? "" : "@" + c.v.frets.join("."))).join("-"); }
 function loadBest() { let b = null; try { b = localStorage.getItem(bestKey()); } catch (e) {} $("m-best").textContent = b || "–"; }
 let mKey = "", mTimer = null, mLeft = 60, mCount = 0;
 function initTrainer() {
-  ["c1r","c2r"].forEach(id => $(id).innerHTML = optionsOf(ROOTS, bothNames));
-  ["c1t","c2t"].forEach(id => $(id).innerHTML = typeOptions(false));
-  $("c1r").value = "G"; $("c2r").value = "D";
   $("pattern").innerHTML = Object.entries(PATTERNS).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join("");
   $("go").addEventListener("click", () => {
     if (running) { stopTrainer(); return; }
+    if (seq.length < 2) { $("count").textContent = "Choose at least two chords or shapes first."; return; }
     try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) { audio = null; }
     running = true; nextAt = 0; slot = 0; bar = 0; current = 0; renderStage(); $("go").textContent = "Stop"; tick();
   });
   $("tempo").addEventListener("input", e => $("bpm-val").textContent = e.target.value);
-  ["c1r","c1t","c2r","c2t"].forEach(id => $(id).addEventListener("change", () => { current = 0; renderStage(); loadBest(); }));
   $("pattern").addEventListener("change", () => { work = [...PATTERNS[$("pattern").value].s]; slot = 0; bar = 0; renderStrum(); });
   $("strum").addEventListener("click", e => {
     const b = e.target.closest("button[data-i]"); if (!b) return;
@@ -198,7 +198,8 @@ function initTrainer() {
     }, 1000);
   });
   $("m-tap").addEventListener("click", () => { mCount++; $("m-count").textContent = mCount; });
-  renderStrum(); loadBest();
+  renderStrum();
+  setPair = initModes(() => { stopTrainer(); clearInterval(mTimer); $("m-tap").disabled = true; $("m-start").textContent = "Start minute"; current = 0; renderStage(); loadBest(); });
 }
 
 // ---- My chords ----
@@ -272,17 +273,7 @@ function initMine() {
   renderMine();
 }
 
-// ---- Hand switch and startup ----
-function setHand(h) {
-  hand = h;
-  try { localStorage.setItem("ct-hand", h); } catch (e) {}
-  document.querySelectorAll("[data-hand]").forEach(b => b.setAttribute("aria-pressed", b.dataset.hand === h));
-  $("hand-word").textContent = h === "left" ? "left-handed" : "right-handed";
-  $("hero-cap").textContent = h === "left" ? "thickest string on the right" : "thickest string on the left";
-  $("hero-svg").innerHTML = chordSVG(chordVoicings("G", "maj")[0], { label: "G major" }).replace('class="chord"', 'class="chord" style="max-width:190px"');
-  renderFinder(); renderKeys(); renderStage(); renderMine();
-}
-document.querySelectorAll("[data-hand]").forEach(b => b.addEventListener("click", () => setHand(b.dataset.hand)));
+// ---- Startup ----
 initFinder(); initKeys(); initTrainer(); initMine();
 const SKINS = ["auto","light","blue","black","sand"];
 function setSkin(s) {
@@ -296,4 +287,5 @@ $("skin-select").addEventListener("change", e => setSkin(e.target.value));
 document.querySelectorAll("button[data-skin]").forEach(b => b.addEventListener("click", () => setSkin(b.dataset.skin)));
 let savedSkin = "auto"; try { savedSkin = localStorage.getItem("ct-skin") || "auto"; } catch (e) {}
 setSkin(savedSkin);
-setHand(hand);
+$("hero-svg").innerHTML = chordSVG(chordVoicings("G", "maj")[0], { label: "G major" }).replace('class="chord"', 'class="chord" style="max-width:190px"');
+renderFinder(); renderKeys(); renderStage(); renderMine();
