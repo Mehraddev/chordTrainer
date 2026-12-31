@@ -231,10 +231,10 @@ function bassOptions(root, typeId) {
 function chordNotes(root, typeId) { return TYPE[typeId].f.map(l => ({ label: l, name: spell(root, l), pc: (pcOf(root) + parseLabel(l).semis) % 12 })); }
 
 
-// Voicings for chord types with no hand-picked shape: search every fingering inside a 4-fret window.
+// Generated voicings are calculated within a 4-fret window.
 const GEN_CACHE = {};
-function generatedVoicings(root, typeId, bass) {
-  const key = root + "|" + typeId + "|" + (bass || ""); if (GEN_CACHE[key]) return GEN_CACHE[key];
+function generatedVoicings(root, typeId, bass, limit = 3) {
+  const key = root + "|" + typeId + "|" + (bass || "") + "|" + limit; if (GEN_CACHE[key]) return GEN_CACHE[key];
   const f = TYPE[typeId].f, rp = pcOf(root), bp = bass ? pcOf(bass) : rp;
   const semis = f.map(l => parseLabel(l).semis);
   const has = l => f.includes(l);
@@ -289,7 +289,7 @@ function generatedVoicings(root, typeId, bass) {
   }
   const seen = new Set(), out = [];
   found.sort((a, b) => a.score - b.score).forEach(v => {
-    const k = v.frets.join(","); if (seen.has(k) || out.length >= 3) return; seen.add(k);
+    const k = v.frets.join(","); if (seen.has(k) || out.length >= limit) return; seen.add(k);
     const lo = v.frets.find(x => x !== null) , minF = Math.min(...v.frets.filter(x => x > 0));
     v.label = v.open && !v.barre && v.base === 1 ? "Open" : (v.barre ? "Barre" : "Shape") + ", fret " + minF;
     delete v.score; delete v.open; out.push(v);
@@ -299,26 +299,33 @@ function generatedVoicings(root, typeId, bass) {
 
 const calculated = list => list.map(v => ({ ...v, calc: true }));
 // Guitar shapes often drop a note, usually the 5. Say which one, so the picture and the note list never disagree.
-function chordVoicings(root, typeId, bass) {
+function chordVoicings(root, typeId, bass, limit) {
   const tones = chordNotes(niceRoot(root, typeId), typeId);
-  return findVoicings(root, typeId, bass).map(v => {
+  return findVoicings(root, typeId, bass, limit).map(v => {
     const has = new Set(v.frets.map((f, i) => f === null ? -1 : (STD_PC[i] + f) % 12)), left = tones.filter(n => !has.has(n.pc)).map(n => n.name.length > 2 ? plainName(n.name) : n.name);
     return left.length ? { ...v, label: v.label + ", leaves out " + left.join(" and ") } : v;
   });
 }
-function findVoicings(root, typeId, bass) {
+function findVoicings(root, typeId, bass, limit) {
   root = ROOTS.find(r => pcOf(r) === pcOf(root));   // "Fb" and "E" are the same shapes
   if (bass && pcOf(bass) !== pcOf(root)) {
     const list = PUB.slash[root + "|" + typeId + "|" + ROOTS.find(r => pcOf(r) === pcOf(bass))];
-    return list ? list.split(" ").map(c => readShape(c, root)) : calculated(generatedVoicings(root, typeId, bass));
+    if (!list) return calculated(generatedVoicings(root, typeId, bass, limit || 3));
+    const shapes = list.split(" ").map(c => readShape(c, root));
+    return limit && shapes.length < limit
+      ? [...shapes, ...calculated(generatedVoicings(root, typeId, bass, limit)).filter(v => !shapes.some(s => s.frets.join(",") === v.frets.join(",")))].slice(0, limit)
+      : shapes.slice(0, limit || shapes.length);
   }
   const list = PUB.chords[root + "|" + typeId];
-  if (!list) return calculated(generatedVoicings(root, typeId));
-  return list.split(" ").map(c => {
+  if (!list) return calculated(generatedVoicings(root, typeId, bass, limit || 3));
+  const shapes = list.split(" ").map(c => {
     const v = readShape(c, root, typeId);
     if (root === "F" && typeId === "maj" && c.startsWith("xx3211")) v.label = "Easy version";
     return v;
   });
+  return limit && shapes.length < limit
+    ? [...shapes, ...calculated(generatedVoicings(root, typeId, bass, limit)).filter(v => !shapes.some(s => s.frets.join(",") === v.frets.join(",")))].slice(0, limit)
+    : shapes.slice(0, limit || shapes.length);
 }
 
 // ---- Scales ----

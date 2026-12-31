@@ -41,7 +41,7 @@ function chordSVG(v, opts = {}) {
   return s + `</svg>`;
 }
 const shapeLabel = v => v.label + (v.calc ? " (calculated)" : "");
-const CALC_NOTE = `<p class="muted calc-note"><b>Calculated:</b> this rare chord is not in the published chord lists this site uses, so the shape was worked out from its notes. The notes are right and it can be fingered, but you may see a different shape elsewhere.</p>`;
+const CALC_NOTE = `<p class="muted calc-note"><b>Calculated:</b> extra shapes are worked out from the chord notes when the published lists don't include enough options. The notes are right and the shapes can be fingered.</p>`;
 const STRING_LETTERS = ["E","A","D","G","B","e"];
 
 // ---- Chord finder ----
@@ -59,11 +59,11 @@ function renderFinder() {
   if (cBass) cBass = bo.find(o => pcOf(o.name) === pcOf(cBass)).name;
   $("cbass").innerHTML = `<option value="">${nr} (normal)</option><optgroup label="Notes from the chord">` + bo.filter(o => o.tone).map(o => `<option value="${o.name}">${o.name}</option>`).join("") + `</optgroup><optgroup label="Other notes">` + bo.filter(o => !o.tone).map(o => `<option value="${o.name}">${o.name}</option>`).join("") + `</optgroup>`;
   $("cbass").value = cBass;
-  const vs = chordVoicings(cRoot, cType, cBass), name = niceName(cRoot, cType, cBass);
+  const vs = chordVoicings(cRoot, cType, cBass, 10), name = niceName(cRoot, cType, cBass);
   $("res-name").textContent = name;
   $("res-type").textContent = nr + " " + TYPE[cType].name.toLowerCase() + (cBass ? ", with " + cBass + " as the lowest note" : "") + (other ? ", also written " + chordName(other, cType) : "");
   $("res-notes").textContent = chordNotes(nr, cType).map(n => noteHint(n.name)).join(" ") + (cBass && !chordNotes(nr, cType).some(n => n.pc === pcOf(cBass)) ? " + " + cBass + " in the bass" : "");
-  $("voicings").innerHTML = !vs.length ? `<p class="muted">No playable shape found for this one within a four-fret reach.</p>` : vs.map(v => `<div class="voicing">${chordSVG(v, { label: name })}<span class="vlabel">${esc(shapeLabel(v))}</span></div>`).join("") + (vs[0].calc ? CALC_NOTE : "");
+  $("voicings").innerHTML = !vs.length ? `<p class="muted">No playable shape found for this one within a four-fret reach.</p>` : vs.map(v => `<div class="voicing">${chordSVG(v, { label: name })}<span class="vlabel">${esc(shapeLabel(v))}</span></div>`).join("") + (vs.some(v => v.calc) ? CALC_NOTE : "");
   $("all-h").textContent = "Every chord on " + bothNames(cRoot);
   let lastG = "";
   $("library").innerHTML = CHORD_TYPES.map(t => {
