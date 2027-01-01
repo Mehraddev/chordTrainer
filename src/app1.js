@@ -43,7 +43,7 @@ const CALC_NOTE = `<p class="muted calc-note"><b>Calculated:</b> extra shapes ar
 const STRING_LETTERS = ["E","A","D","G","B","e"];
 
 // ---- Chord finder ----
-let cRoot = "G", cType = "maj", cBass = "";
+let cRoot = "G", cType = "maj", cBass = "", cVoicing = "full";
 function renderRoots() {
   $("roots").innerHTML = ROOTS.map(r => `<button type="button" id="root-${r.replace("#", "s")}" data-root="${r}" aria-pressed="${r === cRoot}">${r}${ROOT_ALT[r] ? `<small>${ROOT_ALT[r]}</small>` : "<small>&nbsp;</small>"}</button>`).join("");
   $("roots").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { cRoot = b.dataset.root; renderFinder(); }));
@@ -52,12 +52,14 @@ function renderFinder() {
   renderRoots();
   $("ctype").value = cType;
   const nr = niceRoot(cRoot, cType), other = nr === cRoot ? ROOT_ALT[cRoot] : cRoot;
-  const bo = bassOptions(nr, cType);
+  if (!hasTriads(cType)) cVoicing = "full";
+  $("cvoicing").value = cVoicing; $("cvoicing").disabled = !hasTriads(cType);
+  const bo = bassOptions(nr, cType).filter(o => cVoicing === "full" || chordNotes(nr, cType).some(n => n.pc === pcOf(o.name)));
   if (cBass && !bo.some(o => pcOf(o.name) === pcOf(cBass))) cBass = "";
   if (cBass) cBass = bo.find(o => pcOf(o.name) === pcOf(cBass)).name;
   $("cbass").innerHTML = `<option value="">${nr} (normal)</option><optgroup label="Notes from the chord">` + bo.filter(o => o.tone).map(o => `<option value="${o.name}">${o.name}</option>`).join("") + `</optgroup><optgroup label="Other notes">` + bo.filter(o => !o.tone).map(o => `<option value="${o.name}">${o.name}</option>`).join("") + `</optgroup>`;
   $("cbass").value = cBass;
-  const vs = chordVoicings(cRoot, cType, cBass, Infinity), name = niceName(cRoot, cType, cBass);
+  const vs = chordVoicings(cRoot, cType, cBass, Infinity, cVoicing), name = niceName(cRoot, cType, cBass);
   $("res-name").textContent = name;
   $("res-type").textContent = nr + " " + TYPE[cType].name.toLowerCase() + (cBass ? ", with " + cBass + " as the lowest note" : "") + (other ? ", also written " + chordName(other, cType) : "");
   $("res-notes").textContent = chordNotes(nr, cType).map(n => noteHint(n.name)).join(" ") + (cBass && !chordNotes(nr, cType).some(n => n.pc === pcOf(cBass)) ? " + " + cBass + " in the bass" : "");
@@ -76,6 +78,8 @@ function initFinder() {
   const quick = QUICK;
   $("ctype").innerHTML = typeOptions(true);
   $("ctype").addEventListener("change", e => { cType = e.target.value; renderFinder(); });
+  $("cvoicing").innerHTML = Object.entries(VOICING_TYPES).map(([k, l]) => `<option value="${k}">${l}</option>`).join("");
+  $("cvoicing").addEventListener("change", e => { cVoicing = e.target.value; renderFinder(); });
   $("cbass").addEventListener("change", e => { cBass = e.target.value; renderFinder(); });
   $("quick").innerHTML = quick.map(([r, t]) => `<button type="button" class="chip" id="q-${r}${t}" data-r="${r}" data-t="${t}">${chordName(r, t)}</button>`).join("");
   $("quick").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { cRoot = b.dataset.r; cType = b.dataset.t; cBass = ""; renderFinder(); }));

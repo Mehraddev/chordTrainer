@@ -229,20 +229,20 @@ function initTrainer() {
 let mine = [{ root: "G", type: "maj", vi: 0 }, { root: "C", type: "maj", vi: 0 }, { root: "D", type: "maj", vi: 0 }, { root: "E", type: "min", vi: 0 }];
 try {
   const saved = JSON.parse(localStorage.getItem("ct-mine"));
-  if (Array.isArray(saved)) mine = saved.filter(c => c && ROOTS.includes(c.root) && TYPE[c.type]).map(c => ({ root: c.root, type: c.type, vi: +c.vi || 0, bass: typeof c.bass === "string" && ROOTS.concat(Object.values(ROOT_ALT), ["Cb","Fb","E#","B#"]).includes(c.bass) ? c.bass : "" }));
+  if (Array.isArray(saved)) mine = saved.filter(c => c && ROOTS.includes(c.root) && TYPE[c.type]).map(c => ({ root: c.root, type: c.type, vi: +c.vi || 0, voicing: c.voicing === "triad" && hasTriads(c.type) ? "triad" : "full", bass: typeof c.bass === "string" && ROOTS.concat(Object.values(ROOT_ALT), ["Cb","Fb","E#","B#"]).includes(c.bass) ? c.bass : "" }));
 } catch (e) {}
 const revealed = new Set();
 function saveMine() { try { localStorage.setItem("ct-mine", JSON.stringify(mine)); } catch (e) {} }
-function addMine(root, type, bass = "") {
-  if (mine.some(c => c.root === root && c.type === type && (c.bass ? pcOf(c.bass) : -1) === (bass ? pcOf(bass) : -1))) return false;
-  mine.push({ root, type, vi: 0, bass }); saveMine(); renderMine(); return true;
+function addMine(root, type, bass = "", voicing = "full") {
+  if (mine.some(c => (c.voicing || "full") === voicing && c.root === root && c.type === type && (c.bass ? pcOf(c.bass) : -1) === (bass ? pcOf(bass) : -1))) return false;
+  mine.push({ root, type, vi: 0, bass, voicing }); saveMine(); renderMine(); return true;
 }
 function renderMine() {
   const mode = $("mine-mode").value;
   $("mine-empty").hidden = mine.length > 0;
   $("mine-count").textContent = mine.length ? mine.length + (mine.length === 1 ? " chord" : " chords") : "";
   $("mine-grid").innerHTML = mine.map((c, i) => {
-    const vs = chordVoicings(c.root, c.type, c.bass, Infinity), v = vs[c.vi % vs.length], nm = niceName(c.root, c.type, c.bass);
+    const vs = chordVoicings(c.root, c.type, c.bass, Infinity, c.voicing), v = vs[c.vi % vs.length], nm = niceName(c.root, c.type, c.bass);
     const key = c.root + "|" + c.type + "|" + (c.bass || ""), open = mode === "all" || revealed.has(key);
     const hideName = mode === "shape" && !open, hideShape = mode === "name" && !open;
     const notes = chordNotes(niceRoot(c.root, c.type), c.type).map(n => n.name.length > 2 ? plainName(n.name) : n.name).join(" ");
@@ -274,7 +274,7 @@ function initMine() {
       $("mine-find-msg").textContent = ok ? `Added ${niceName(r, t)}.` : `${niceName(r, t)} is already in your list.`;
     }
   });
-  $("add-mine").addEventListener("click", () => { const ok = addMine(cRoot, cType, cBass); $("add-mine").textContent = ok ? "Added" : "Already in your list"; setTimeout(() => $("add-mine").textContent = "Add to my chords", 1200); });
+  $("add-mine").addEventListener("click", () => { const ok = addMine(cRoot, cType, cBass, cVoicing); $("add-mine").textContent = ok ? "Added" : "Already in your list"; setTimeout(() => $("add-mine").textContent = "Add to my chords", 1200); });
   $("mine-mode").addEventListener("change", () => { revealed.clear(); renderMine(); });
   $("mine-shuffle").addEventListener("click", () => {
     for (let i = mine.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [mine[i], mine[j]] = [mine[j], mine[i]]; }

@@ -8,15 +8,16 @@ let tm = { mode: "custom", custom: [{ root: "G", type: "maj", vi: 0 }, { root: "
 try { const s = JSON.parse(localStorage.getItem("ct-modes")); if (s && MODES[s.mode]) tm = { ...tm, ...s }; } catch (e) {}
 let seq = [];
 const item = (root, type, v) => ({ name: niceName(root, type), v });
-const allShapes = (r, t) => chordVoicings(r, t, "", Infinity);
+const allShapes = (r, t, vt) => chordVoicings(r, t, "", Infinity, vt);
+const voicingSel = (attrs, type, cur) => sel(`${attrs} aria-label="Voicing"${hasTriads(type) ? "" : " disabled"}`, Object.entries(VOICING_TYPES), hasTriads(type) ? cur : "full");
 // Open strings only count as "in the area" when the area starts at the nut.
 const inArea = v => v.frets.every(f => f === null || (f === 0 ? tm.area.lo === 1 : f >= tm.area.lo && f <= tm.area.hi));
 function areaPool() {
   return AREA_SETS[tm.area.set].flatMap(t => ROOTS.map(r => ({ r, t, v: allShapes(r, t).find(inArea) }))).filter(x => x.v);
 }
 function buildSeq() {
-  if (tm.mode === "custom") return tm.custom.map(c => { const vs = allShapes(c.root, c.type); return item(c.root, c.type, vs[c.vi] || vs[0]); });
-  if (tm.mode === "shapes") { const { root, type, on } = tm.shapes, vs = allShapes(root, type); return on.filter(i => vs[i]).map(i => item(root, type, vs[i])); }
+  if (tm.mode === "custom") return tm.custom.map(c => { const vs = allShapes(c.root, c.type, c.voicing); return item(c.root, c.type, vs[c.vi] || vs[0]); });
+  if (tm.mode === "shapes") { const { root, type, on, voicing } = tm.shapes, vs = allShapes(root, type, voicing); return on.filter(i => vs[i]).map(i => item(root, type, vs[i])); }
   if (tm.mode === "family") return tm.family.on.map(t => item(tm.family.root, t, allShapes(tm.family.root, t)[0])).filter(c => c.v);
   if (tm.mode === "caged") return tm.caged.on.map(p => {
     const c = cagedVoicing(tm.caged.form, tm.caged.type, p);
@@ -37,11 +38,12 @@ const tmTick = (k, val, on, text) => `<label class="tm-tick"><input type="checkb
 function modeFields() {
   if (tm.mode === "custom") return tm.custom.map((c, i) => `<fieldset class="tm-chord"><legend>Chord ${i + 1}</legend>
     ${rootSel(`data-k="root" data-i="${i}" aria-label="Note"`, c.root)}${typeSel(`data-k="type" data-i="${i}" aria-label="Quality"`, c.type)}
-    ${sel(`data-k="vi" data-i="${i}" aria-label="Shape"`, allShapes(c.root, c.type).map((v, n) => [n, `${n + 1}. ${esc(v.label)}`]), c.vi)}
+    ${voicingSel(`data-k="voicing" data-i="${i}"`, c.type, c.voicing)}
+    ${sel(`data-k="vi" data-i="${i}" aria-label="Shape"`, allShapes(c.root, c.type, c.voicing).map((v, n) => [n, `${n + 1}. ${esc(v.label)}`]), c.vi)}
     ${tm.custom.length > 2 ? `<button type="button" class="mini" data-rm="${i}">Remove</button>` : ""}</fieldset>`).join("")
     + (tm.custom.length < 12 ? `<button type="button" class="btn ghost" data-add="1">Add a chord</button>` : "");
-  if (tm.mode === "shapes") { const s = tm.shapes; return `<label>Note${rootSel('data-k="root"', s.root)}</label><label>Quality${typeSel('data-k="type"', s.type)}</label>
-    <div class="tm-ticks">${allShapes(s.root, s.type).map((v, i) => tmTick("on", i, s.on.includes(i), `${i + 1}. ${esc(v.label)}`)).join("")}</div>`; }
+  if (tm.mode === "shapes") { const s = tm.shapes; return `<label>Note${rootSel('data-k="root"', s.root)}</label><label>Quality${typeSel('data-k="type"', s.type)}</label><label>Voicing${voicingSel('data-k="voicing"', s.type, s.voicing)}</label>
+    <div class="tm-ticks">${allShapes(s.root, s.type, s.voicing).map((v, i) => tmTick("on", i, s.on.includes(i), `${i + 1}. ${esc(v.label)}`)).join("")}</div>`; }
   if (tm.mode === "family") return `<label>Note${rootSel('data-k="root"', tm.family.root)}</label>
     <div class="tm-ticks">${FAMILY.map(t => tmTick("on", t, tm.family.on.includes(t), niceName(tm.family.root, t))).join("")}</div>`;
   if (tm.mode === "caged") {

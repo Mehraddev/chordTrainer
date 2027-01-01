@@ -452,7 +452,7 @@ button.kc:hover, button.pc:hover, button.kc:focus-visible, button.pc:focus-visib
 .note-neck circle{fill:var(--accent)}.note-neck text{font:600 12px var(--mono);fill:var(--muted);text-anchor:middle}.note-neck text.on{fill:var(--on-accent);font-weight:700;font-size:11px}
 @media(max-width:620px){.note-box{padding:10px}}
 .tm-chord { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; border: 1px solid var(--line); border-radius: 8px; margin: 0; }
-.tm-chord select:nth-of-type(3) { grid-column: 1 / -1; }
+.tm-chord select:nth-of-type(4) { grid-column: 1 / -1; }
 .tm-ticks { display: grid; gap: 4px; }
 .controls .tm-ticks label { display: flex; gap: 8px; align-items: center; font-weight: 400; min-height: 32px; }
 .controls input[type=number] { font: inherit; padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }

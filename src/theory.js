@@ -308,9 +308,35 @@ function generatedVoicings(root, typeId, bass, limit = 3) {
 
 const calculated = list => list.map(v => ({ ...v, calc: true }));
 // Guitar shapes often drop a note, usually the 5. Say which one, so the picture and the note list never disagree.
-function chordVoicings(root, typeId, bass, limit) {
+// ---- Voicing types: a way of playing a chord, kept separate from the chord type ----
+const VOICING_TYPES = { full: "Full shapes", triad: "Triads" };
+const TRIAD_TYPES = ["maj", "min", "dim"];
+const hasTriads = typeId => TRIAD_TYPES.includes(typeId);
+// Close-position triads: 3 neighbouring strings x 3 inversions, each at its lowest playable place.
+const OPEN_PITCH = [40, 45, 50, 55, 59, 64];
+const INVERSIONS = ["Root position", "1st inversion", "2nd inversion"];
+function triadVoicings(root, typeId, bass) {
+  const pcs = TYPE[typeId].f.map(l => (pcOf(root) + parseLabel(l).semis) % 12), out = [];
+  for (let low = 0; low < 4; low++) for (let inv = 0; inv < 3; inv++) {
+    if (bass && pcOf(bass) !== pcs[inv]) continue;
+    let pitch = OPEN_PITCH[low] + (pcs[inv] - OPEN_PITCH[low] % 12 + 12) % 12;
+    const rel = [0, 1, 2].map(i => {
+      if (i) pitch += (pcs[(inv + i) % 3] - pitch % 12 + 12) % 12;
+      return pitch - OPEN_PITCH[low + i];
+    });
+    const up = Math.min(...rel) < 0 ? 12 : 0, frets = Array(6).fill(null);
+    rel.forEach((f, i) => { frets[low + i] = f + up; });
+    const hand = fingerFrets(frets); if (!hand) continue;
+    const pressed = frets.filter(f => f > 0), min = Math.min(...pressed), max = Math.max(...pressed);
+    out.push({ frets, fingers: hand.fingers, barre: hand.barre, base: max <= 4 ? 1 : min, voicingType: "triad", inversion: inv,
+      label: `${INVERSIONS[inv]}, strings ${["E", "A", "D", "G", "B", "e"].slice(low, low + 3).join(" ")}, fret ${min}` });
+  }
+  return out;
+}
+function chordVoicings(root, typeId, bass, limit, voicingType = "full") {
+  if (voicingType === "triad" && hasTriads(typeId)) return triadVoicings(root, typeId, bass).slice(0, limit || 12);
   const tones = chordNotes(niceRoot(root, typeId), typeId);
-  return findVoicings(root, typeId, bass, limit).map(v => {
+  return findVoicings(root, typeId, bass, limit).map(x => ({ ...x, voicingType: "full" })).map(v => {
     const has = new Set(v.frets.map((f, i) => f === null ? -1 : (STD_PC[i] + f) % 12)), left = tones.filter(n => !has.has(n.pc)).map(n => n.name.length > 2 ? plainName(n.name) : n.name);
     return left.length ? { ...v, label: v.label + ", leaves out " + left.join(" and ") } : v;
   });
@@ -447,4 +473,4 @@ function parseChordText(text) {
   if (bass && pcOf(bass) === pcOf(root.root)) bass = "";
   return { root: root.root, type, bass };
 }
-if (typeof module !== "undefined") module.exports = { fingerFrets, bestRoot, niceRoot, niceName, plainName, PROGRESSIONS, parseChordText, pcOf, spell, CHORD_TYPES, TYPE, ROOTS, chordVoicings, chordNotes, chordName, bassOptions, scaleNotes, SCALES, keyChords, STD_PC, CAGED_FORMS, CAGED_TYPES, cagedVoicing };
+if (typeof module !== "undefined") module.exports = { VOICING_TYPES, hasTriads, fingerFrets, bestRoot, niceRoot, niceName, plainName, PROGRESSIONS, parseChordText, pcOf, spell, CHORD_TYPES, TYPE, ROOTS, chordVoicings, chordNotes, chordName, bassOptions, scaleNotes, SCALES, keyChords, STD_PC, CAGED_FORMS, CAGED_TYPES, cagedVoicing };
