@@ -57,7 +57,7 @@ function renderFinder() {
   if (cBass) cBass = bo.find(o => pcOf(o.name) === pcOf(cBass)).name;
   $("cbass").innerHTML = `<option value="">${nr} (normal)</option><optgroup label="Notes from the chord">` + bo.filter(o => o.tone).map(o => `<option value="${o.name}">${o.name}</option>`).join("") + `</optgroup><optgroup label="Other notes">` + bo.filter(o => !o.tone).map(o => `<option value="${o.name}">${o.name}</option>`).join("") + `</optgroup>`;
   $("cbass").value = cBass;
-  const vs = chordVoicings(cRoot, cType, cBass, 10), name = niceName(cRoot, cType, cBass);
+  const vs = chordVoicings(cRoot, cType, cBass, Infinity), name = niceName(cRoot, cType, cBass);
   $("res-name").textContent = name;
   $("res-type").textContent = nr + " " + TYPE[cType].name.toLowerCase() + (cBass ? ", with " + cBass + " as the lowest note" : "") + (other ? ", also written " + chordName(other, cType) : "");
   $("res-notes").textContent = chordNotes(nr, cType).map(n => noteHint(n.name)).join(" ") + (cBass && !chordNotes(nr, cType).some(n => n.pc === pcOf(cBass)) ? " + " + cBass + " in the bass" : "");

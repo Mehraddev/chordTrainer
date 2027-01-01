@@ -330,7 +330,15 @@ function cagedVoicing(form, typeId, position) {
     },
   };
 }
+// Two shapes count as the same when one's pressed notes are all part of the other's: the hand is in the same place,
+// and only which open or muted strings get strummed differs. The first one listed wins (published before calculated).
+const pressedIn = (a, b) => a.frets.every((f, i) => !(f > 0) || b.frets[i] === f);
+const distinct = list => list.reduce((kept, v) => kept.some(k => pressedIn(v, k) || pressedIn(k, v)) ? kept : [...kept, v], []);
 function findVoicings(root, typeId, bass, limit) {
+  const all = rawVoicings(root, typeId, bass, limit ? Infinity : undefined);
+  return distinct(all).slice(0, limit || all.length);
+}
+function rawVoicings(root, typeId, bass, limit) {
   root = ROOTS.find(r => pcOf(r) === pcOf(root));   // "Fb" and "E" are the same shapes
   if (bass && pcOf(bass) !== pcOf(root)) {
     const list = PUB.slash[root + "|" + typeId + "|" + ROOTS.find(r => pcOf(r) === pcOf(bass))];

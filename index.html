@@ -1167,7 +1167,15 @@ function cagedVoicing(form, typeId, position) {
     },
   };
 }
+// Two shapes count as the same when one's pressed notes are all part of the other's: the hand is in the same place,
+// and only which open or muted strings get strummed differs. The first one listed wins (published before calculated).
+const pressedIn = (a, b) => a.frets.every((f, i) => !(f > 0) || b.frets[i] === f);
+const distinct = list => list.reduce((kept, v) => kept.some(k => pressedIn(v, k) || pressedIn(k, v)) ? kept : [...kept, v], []);
 function findVoicings(root, typeId, bass, limit) {
+  const all = rawVoicings(root, typeId, bass, limit ? Infinity : undefined);
+  return distinct(all).slice(0, limit || all.length);
+}
+function rawVoicings(root, typeId, bass, limit) {
   root = ROOTS.find(r => pcOf(r) === pcOf(root));   // "Fb" and "E" are the same shapes
   if (bass && pcOf(bass) !== pcOf(root)) {
     const list = PUB.slash[root + "|" + typeId + "|" + ROOTS.find(r => pcOf(r) === pcOf(bass))];
@@ -1337,7 +1345,7 @@ function renderFinder() {
   if (cBass) cBass = bo.find(o => pcOf(o.name) === pcOf(cBass)).name;
   $("cbass").innerHTML = `<option value="">${nr} (normal)</option><optgroup label="Notes from the chord">` + bo.filter(o => o.tone).map(o => `<option value="${o.name}">${o.name}</option>`).join("") + `</optgroup><optgroup label="Other notes">` + bo.filter(o => !o.tone).map(o => `<option value="${o.name}">${o.name}</option>`).join("") + `</optgroup>`;
   $("cbass").value = cBass;
-  const vs = chordVoicings(cRoot, cType, cBass, 10), name = niceName(cRoot, cType, cBass);
+  const vs = chordVoicings(cRoot, cType, cBass, Infinity), name = niceName(cRoot, cType, cBass);
   $("res-name").textContent = name;
   $("res-type").textContent = nr + " " + TYPE[cType].name.toLowerCase() + (cBass ? ", with " + cBass + " as the lowest note" : "") + (other ? ", also written " + chordName(other, cType) : "");
   $("res-notes").textContent = chordNotes(nr, cType).map(n => noteHint(n.name)).join(" ") + (cBass && !chordNotes(nr, cType).some(n => n.pc === pcOf(cBass)) ? " + " + cBass + " in the bass" : "");
@@ -1385,7 +1393,7 @@ let tm = { mode: "custom", custom: [{ root: "G", type: "maj", vi: 0 }, { root: "
 try { const s = JSON.parse(localStorage.getItem("ct-modes")); if (s && MODES[s.mode]) tm = { ...tm, ...s }; } catch (e) {}
 let seq = [];
 const item = (root, type, v) => ({ name: niceName(root, type), v });
-const allShapes = (r, t) => chordVoicings(r, t, "", 10);
+const allShapes = (r, t) => chordVoicings(r, t, "", Infinity);
 // Open strings only count as "in the area" when the area starts at the nut.
 const inArea = v => v.frets.every(f => f === null || (f === 0 ? tm.area.lo === 1 : f >= tm.area.lo && f <= tm.area.hi));
 function areaPool() {
@@ -1693,7 +1701,7 @@ function renderMine() {
   $("mine-empty").hidden = mine.length > 0;
   $("mine-count").textContent = mine.length ? mine.length + (mine.length === 1 ? " chord" : " chords") : "";
   $("mine-grid").innerHTML = mine.map((c, i) => {
-    const vs = chordVoicings(c.root, c.type, c.bass, 10), v = vs[c.vi % vs.length], nm = niceName(c.root, c.type, c.bass);
+    const vs = chordVoicings(c.root, c.type, c.bass, Infinity), v = vs[c.vi % vs.length], nm = niceName(c.root, c.type, c.bass);
     const key = c.root + "|" + c.type + "|" + (c.bass || ""), open = mode === "all" || revealed.has(key);
     const hideName = mode === "shape" && !open, hideShape = mode === "name" && !open;
     const notes = chordNotes(niceRoot(c.root, c.type), c.type).map(n => n.name.length > 2 ? plainName(n.name) : n.name).join(" ");

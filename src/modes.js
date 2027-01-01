@@ -8,7 +8,7 @@ let tm = { mode: "custom", custom: [{ root: "G", type: "maj", vi: 0 }, { root: "
 try { const s = JSON.parse(localStorage.getItem("ct-modes")); if (s && MODES[s.mode]) tm = { ...tm, ...s }; } catch (e) {}
 let seq = [];
 const item = (root, type, v) => ({ name: niceName(root, type), v });
-const allShapes = (r, t) => chordVoicings(r, t, "", 10);
+const allShapes = (r, t) => chordVoicings(r, t, "", Infinity);
 // Open strings only count as "in the area" when the area starts at the nut.
 const inArea = v => v.frets.every(f => f === null || (f === 0 ? tm.area.lo === 1 : f >= tm.area.lo && f <= tm.area.hi));
 function areaPool() {
