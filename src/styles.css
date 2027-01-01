@@ -456,3 +456,22 @@ button.kc:hover, button.pc:hover, button.kc:focus-visible, button.pc:focus-visib
 .tm-ticks { display: grid; gap: 4px; }
 .controls .tm-ticks label { display: flex; gap: 8px; align-items: center; font-weight: 400; min-height: 32px; }
 .controls input[type=number] { font: inherit; padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+
+/* Fullscreen practice view */
+#stage-panel { position: relative; }
+#fs-toggle { display: block; margin-left: auto; }
+body.fs-open { overflow: hidden; }
+#stage-panel.fs { position: fixed; inset: 0; z-index: 100; margin: 0; border: 0; border-radius: 0; display: flex; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); }
+#stage-panel.fs > :not(.stage):not(#fs-toggle) { display: none; }
+#stage-panel.fs #fs-toggle { position: absolute; top: max(8px, env(safe-area-inset-top)); right: 8px; min-height: 44px; }
+#stage-panel.fs .stage { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 4vh; cursor: pointer; }
+#stage-panel.fs .lbl { display: none; }
+#stage-panel.fs .now .name { font-size: min(14vw, 9vh); }
+#stage-panel.fs .next .name { font-size: min(8vw, 5vh); }
+#stage-panel.fs .now svg.chord { width: auto; max-width: 90vw; height: 46vh; }
+#stage-panel.fs .next svg.chord { width: auto; max-width: 60vw; height: 22vh; }
+@media (orientation: landscape) {
+  #stage-panel.fs .stage { flex-direction: row; gap: 8vw; }
+  #stage-panel.fs .now svg.chord { max-width: 50vw; height: 72vh; }
+  #stage-panel.fs .next svg.chord { max-width: 30vw; height: 48vh; }
+}

@@ -478,6 +478,25 @@ button.kc:hover, button.pc:hover, button.kc:focus-visible, button.pc:focus-visib
 .controls .tm-ticks label { display: flex; gap: 8px; align-items: center; font-weight: 400; min-height: 32px; }
 .controls input[type=number] { font: inherit; padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
 
+/* Fullscreen practice view */
+#stage-panel { position: relative; }
+#fs-toggle { display: block; margin-left: auto; }
+body.fs-open { overflow: hidden; }
+#stage-panel.fs { position: fixed; inset: 0; z-index: 100; margin: 0; border: 0; border-radius: 0; display: flex; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); }
+#stage-panel.fs > :not(.stage):not(#fs-toggle) { display: none; }
+#stage-panel.fs #fs-toggle { position: absolute; top: max(8px, env(safe-area-inset-top)); right: 8px; min-height: 44px; }
+#stage-panel.fs .stage { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 4vh; cursor: pointer; }
+#stage-panel.fs .lbl { display: none; }
+#stage-panel.fs .now .name { font-size: min(14vw, 9vh); }
+#stage-panel.fs .next .name { font-size: min(8vw, 5vh); }
+#stage-panel.fs .now svg.chord { width: auto; max-width: 90vw; height: 46vh; }
+#stage-panel.fs .next svg.chord { width: auto; max-width: 60vw; height: 22vh; }
+@media (orientation: landscape) {
+  #stage-panel.fs .stage { flex-direction: row; gap: 8vw; }
+  #stage-panel.fs .now svg.chord { max-width: 50vw; height: 72vh; }
+  #stage-panel.fs .next svg.chord { max-width: 30vw; height: 48vh; }
+}
+
 body { margin: 0; }
 </style>
 </head>
@@ -762,7 +781,8 @@ E|-------------|</pre>
         </label>
         <button class="btn" id="go" type="button">Start metronome</button>
       </div>
-      <div class="panel">
+      <div class="panel" id="stage-panel">
+        <button type="button" class="mini" id="fs-toggle" aria-pressed="false">Fullscreen</button>
         <p class="muted" id="tm-list"></p>
         <div class="stage">
           <div class="now"><span class="lbl">Play now</span><span class="name" id="now-name">G</span><div id="now-svg"></div></div>
@@ -1646,7 +1666,30 @@ function stopTrainer() {
 function bestKey() { return "ct-best-" + seq.map(c => c.name + (c.v === undefined ? "" : "@" + c.v.frets.join("."))).join("-"); }
 function loadBest() { let b = null; try { b = localStorage.getItem(bestKey()); } catch (e) {} $("m-best").textContent = b || "–"; }
 let mKey = "", mTimer = null, mLeft = 60, mCount = 0;
+// ---- Fullscreen practice view: just the two chords. Tap them to start or stop. ----
+let wake = null;
+async function keepAwake() { try { if (navigator.wakeLock && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); } } catch (e) {} }
+function setFullscreen(on) {
+  const p = $("stage-panel"); if (p.classList.contains("fs") === on) return;
+  p.classList.toggle("fs", on); document.body.classList.toggle("fs-open", on);
+  $("fs-toggle").textContent = on ? "Exit" : "Fullscreen"; $("fs-toggle").setAttribute("aria-pressed", on);
+  // The real fullscreen hides the phone's bars. Where a browser has none (iPhone), the panel still covers the page.
+  try {
+    if (on && p.requestFullscreen) p.requestFullscreen().catch(() => {});
+    if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  } catch (e) {}
+  if (on) keepAwake(); else if (wake) wake.release().catch(() => {});
+}
+function initFullscreen() {
+  $("fs-toggle").addEventListener("click", () => setFullscreen(!$("stage-panel").classList.contains("fs")));
+  document.querySelector(".stage").addEventListener("click", () => { if ($("stage-panel").classList.contains("fs")) $("go").click(); });
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) setFullscreen(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") setFullscreen(false); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && $("stage-panel").classList.contains("fs")) keepAwake(); });
+  window.addEventListener("hashchange", () => setFullscreen(false));
+}
 function initTrainer() {
+  initFullscreen();
   $("pattern").innerHTML = Object.entries(PATTERNS).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join("");
   $("go").addEventListener("click", () => {
     if (running) { stopTrainer(); return; }

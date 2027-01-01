@@ -164,7 +164,30 @@ function stopTrainer() {
 function bestKey() { return "ct-best-" + seq.map(c => c.name + (c.v === undefined ? "" : "@" + c.v.frets.join("."))).join("-"); }
 function loadBest() { let b = null; try { b = localStorage.getItem(bestKey()); } catch (e) {} $("m-best").textContent = b || "–"; }
 let mKey = "", mTimer = null, mLeft = 60, mCount = 0;
+// ---- Fullscreen practice view: just the two chords. Tap them to start or stop. ----
+let wake = null;
+async function keepAwake() { try { if (navigator.wakeLock && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); } } catch (e) {} }
+function setFullscreen(on) {
+  const p = $("stage-panel"); if (p.classList.contains("fs") === on) return;
+  p.classList.toggle("fs", on); document.body.classList.toggle("fs-open", on);
+  $("fs-toggle").textContent = on ? "Exit" : "Fullscreen"; $("fs-toggle").setAttribute("aria-pressed", on);
+  // The real fullscreen hides the phone's bars. Where a browser has none (iPhone), the panel still covers the page.
+  try {
+    if (on && p.requestFullscreen) p.requestFullscreen().catch(() => {});
+    if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  } catch (e) {}
+  if (on) keepAwake(); else if (wake) wake.release().catch(() => {});
+}
+function initFullscreen() {
+  $("fs-toggle").addEventListener("click", () => setFullscreen(!$("stage-panel").classList.contains("fs")));
+  document.querySelector(".stage").addEventListener("click", () => { if ($("stage-panel").classList.contains("fs")) $("go").click(); });
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) setFullscreen(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") setFullscreen(false); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && $("stage-panel").classList.contains("fs")) keepAwake(); });
+  window.addEventListener("hashchange", () => setFullscreen(false));
+}
 function initTrainer() {
+  initFullscreen();
   $("pattern").innerHTML = Object.entries(PATTERNS).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join("");
   $("go").addEventListener("click", () => {
     if (running) { stopTrainer(); return; }
